@@ -3,6 +3,8 @@ import { motion, useReducedMotion } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../context/ScreenContext.jsx';
 import { getMonitoringVisit } from '../data/monitoring.js';
+import { helperDirectory } from '../data/workflow.js';
+import HelperPortrait from '../components/HelperPortrait.jsx';
 import '../styles/tracking.css';
 
 function Icon({ name, ...props }) {
@@ -19,7 +21,7 @@ function Icon({ name, ...props }) {
 
 export default function TrackingPage() {
   const app = useApp(), go = useNavigate(), reduced = useReducedMotion();
-  const visit = getMonitoringVisit(app);
+  const visit = getMonitoringVisit(app, helperDirectory);
   const demoSteps = ['Booking confirmed', 'On the way', 'Arrived', 'Service started', 'Service completed'];
   const savedSteps = ['Request sent', 'Helper accepted', 'Visit confirmed', 'Service started', 'Service completed'];
   const steps = visit.isDemo ? demoSteps : savedSteps;
@@ -36,7 +38,7 @@ export default function TrackingPage() {
 
   return <main className="tracking-page" aria-label="Service tracking">
     <section className="tracking-visit-card" aria-label={`${visit.service} with ${visit.helperName}`}>
-      <img className="tracking-helper-photo" src={visit.image} alt={visit.helperName}/>
+      <HelperPortrait className="tracking-helper-photo" photo={visit.image} name={visit.helperName} alt={visit.helperName}/>
       <div className="tracking-visit-copy"><h2>{visit.service}</h2><span className={'tracking-status' + (visit.progressIndex < 0 ? ' is-paused' : '')}><i/>{visit.status}</span><p>{visit.startLabel} – {visit.endLabel}</p><small>{visit.helperName}</small></div>
       <img className="tracking-spray" src="/assets/4d9d1.png" alt=""/>
     </section>

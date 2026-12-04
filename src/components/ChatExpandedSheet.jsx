@@ -1,15 +1,18 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { BrandIcon } from './BrandVisual.jsx';
 import { helperThreadKey } from '../data/helperDashboard.js';
+import { helperDirectory } from '../data/workflow.js';
+import { bookingHelperPortrait } from '../data/helperPortrait.js';
+import HelperPortrait from './HelperPortrait.jsx';
 
 const PEEK_Y = 192;
 const chats = [
-  { name: 'Souad Ibrahim', service: 'Housekeeper · Cook', status: 'Online', time: '12:42 PM', image: 'b2a63.png' },
-  { name: 'Fatma EL-Sayed', service: 'Housekeeper · Cook', status: 'Online', time: '9:25 PM', image: 'e91be.png' },
-  { name: 'Shaimaa Ali', service: 'Housekeeper · Cook', status: 'Offline', time: '29/5/2025', image: '6a1c3.png' },
-  { name: 'Amal Mostafa', service: 'Housekeeper · Cook', status: 'Online', time: '27/5/2025', image: '8526c.png' },
-  { name: 'Eman Ragab', service: 'Nanny', status: 'Offline', time: '26/5/2025', image: '6ceb4.png' },
-  { name: 'Hoda Mahmoud', service: 'Elderly care · Nursing', status: 'Online', time: '22/5/2025', image: '867ad.png' },
+  { name: 'Souad Ibrahim', service: 'Housekeeper · Cook', status: 'Online', time: '12:42 PM' },
+  { name: 'Fatma El-Sayed', service: 'Housekeeper · Cook', status: 'Online', time: '9:25 PM' },
+  { name: 'Shaimaa Ali', service: 'Housekeeper · Cook', status: 'Offline', time: '29/5/2025' },
+  { name: 'Amal Mostafa', service: 'Housekeeper · Cook', status: 'Online', time: '27/5/2025' },
+  { name: 'Eman Ragab', service: 'Nanny', status: 'Offline', time: '26/5/2025' },
+  { name: 'Hoda Mahmoud', service: 'Elderly care · Nursing', status: 'Online', time: '22/5/2025' },
 ];
 
 const unreadCount = (app, name) =>
@@ -26,13 +29,15 @@ function getChatRows(app) {
     if (active.has(name) && active.get(name).at > at) continue;
     active.set(name, {
       name: booking.helper, bookingId: booking.id, service: latest.text, at,
-      image: booking.helperImage || '/assets/home-avatar.svg',
+      image: bookingHelperPortrait(booking, app.workflow, helperDirectory),
       time: new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
     });
   }
   return [
     ...Array.from(active.values()).sort((a, b) => b.at.localeCompare(a.at)),
-    ...chats.filter(chat => !active.has(chat.name.toLowerCase())).map(chat => ({ ...chat, image: '/assets/' + chat.image })),
+    ...chats.filter(chat => !active.has(chat.name.toLowerCase())).map(chat => ({
+      ...chat, image: bookingHelperPortrait({ helper: chat.name }, app.workflow, helperDirectory),
+    })),
   ];
 }
 
@@ -204,7 +209,7 @@ export default function ChatExpandedSheet({ app, expanded, onExpandedChange }) {
             className="chat-sheet-row"
             onClick={() => app.act({ action: 'chat', label: `Chat with ${chat.name}`, person: chat.name, bookingId: chat.bookingId }, chat.name)}
           >
-            <img src={chat.image} alt="" />
+            <HelperPortrait name={chat.name} photo={chat.image}/>
             <span className="chat-sheet-details">
               <strong>{chat.name}</strong>
               <small>{chat.service}</small>

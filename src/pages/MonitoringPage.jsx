@@ -4,7 +4,9 @@ import { useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useApp } from '../context/ScreenContext.jsx';
 import Dialog from '../components/Dialog.jsx';
+import HelperPortrait from '../components/HelperPortrait.jsx';
 import { getMonitoringVisit } from '../data/monitoring.js';
+import { helperDirectory } from '../data/workflow.js';
 import '../styles/monitoring.css';
 
 function Icon({ name = 'arrow', ...props }) {
@@ -14,7 +16,7 @@ function Icon({ name = 'arrow', ...props }) {
 const positions = { living: [76, 43], kitchen: [28, 64], bedroom: [42, 26], entrance: [17, 45] };
 export default function MonitoringPage() {
   const app = useApp(), go = useNavigate(), reduced = useReducedMotion();
-  const visit = getMonitoringVisit(app);
+  const visit = getMonitoringVisit(app, helperDirectory);
   const devices = app.workflow.devices || [], online = devices.filter(d => d.online).length;
   const [selected, setSelected] = useState(null), [closing, setClosing] = useState(false), [activityOpen, setActivityOpen] = useState(false);
   const closeTimer = useRef();
@@ -46,7 +48,7 @@ export default function MonitoringPage() {
         <h3 className="monitor-service-title" style={visit.service.length > 12 ? {fontSize:18} : undefined}>{visit.service}</h3>
         <span className="monitor-visit-status"><i/>{visit.status}</span>
         <p className="monitor-visit-time">{visit.startLabel} –<br/>{visit.endLabel}</p>
-        <img className="monitor-visit-avatar" src={visit.image} alt={visit.helperName}/>
+        <HelperPortrait className="monitor-visit-avatar" photo={visit.image} name={visit.helperName} alt={visit.helperName}/>
         <motion.button whileTap={reduced ? undefined : {scale:.95}} className="monitor-track-button" onClick={() => go('/monitoring/tracking')} aria-label={`Track ${visit.helperName}'s visit`}><img src="/assets/dfcf3.png" alt=""/><span>Track</span></motion.button>
         <div className="monitor-visit-actions"><motion.button whileTap={reduced ? undefined : {scale:.94}} onClick={() => {app.setPerson(visit.helperName);app.setModal('call')}} aria-label={`Call ${visit.helperName}`}><svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.5 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-2.5a1 1 0 0 0-.7-1l-3.5-1a1 1 0 0 0-1 .3l-1.5 1.5a15 15 0 0 1-7.6-7.6L8.2 8a1 1 0 0 0 .3-1l-1-3.3a1 1 0 0 0-1-.7Z"/></svg><span>Call</span></motion.button><motion.button whileTap={reduced ? undefined : {scale:.94}} onClick={chat} aria-label={`Chat with ${visit.helperName}`}><Icon name="chat"/><span>Chat</span></motion.button></div>
       </section>

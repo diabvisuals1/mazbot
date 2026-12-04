@@ -1,4 +1,6 @@
 import catalog from './catalog.json';
+import { featuredHelpers } from './featuredHelpers.js';
+import { registeredHelperId } from './helperDashboard.js';
 
 export const services = ['Cleaning', 'Housekeeping', 'Gardening', 'Dog walking', 'House management', 'Driving', 'Cooking', 'Nursing', 'Caretaking', 'Nanny'];
 export const roleNames = { owner: 'House Owner', helper: 'House Helper', company: 'Company' };
@@ -13,31 +15,25 @@ export const initialWorkflow = {
     { id: 'kitchen', name: 'Kitchen', online: true }, { id: 'bedroom', name: 'Bedroom', online: false }
   ], cameraAlerts: true, reports: [],
 };
-export const helperDirectory = Object.entries(catalog.helpers).filter(([id]) => Number(id.split(':')[1]) < 1594)
+const legacyDirectory = Object.entries(catalog.helpers).filter(([id]) => Number(id.split(':')[1]) < 1594)
   .filter(([, h], i, arr) => arr.findIndex(([, a]) => a.name === h.name) === i)
   .map(([id, h], i) => ({ ...h, id, services: [...new Set([services[i % services.length], 'Cleaning'])], days: [0,1,2,3,4], experience: i + 2, jobs: 24 + i * 13, location: ['Giza', 'Nasr City', 'New Cairo'][i % 3] }));
-// Canonical preview profiles shared by discovery, categories and profile details.
-const featured = [
- ['Souad Ibrahim','e91be.png',['Housekeeping','Cooking','Cleaning'],'Nasr City',8,4.9,475],
- ['Fatma El-Sayed','8526c.png',['Caretaking','Nursing'],'Heliopolis',9,4.9,550],
- ['Amal Mostafa','b2a63.png',['Nanny','Housekeeping','Cleaning'],'Nasr City',4,4.7,475],
- ['Hoda Mahmoud','e91be.png',['Caretaking','Nursing'],'New Cairo',6,4.6,450],
- ['Eman Ragab','8526c.png',['Nanny','Cleaning'],'New Cairo',5,4.6,400],
- ['Shaimaa Ali','867ad.png',['Housekeeping','Cleaning'],'Sheikh Zayed',4,4.4,430]
+export const topHelpers = featuredHelpers.map(helper => ({
+  ...legacyDirectory.find(entry => entry.id === helper.legacyId), ...helper,
+}));
+export const helperDirectory = [
+  ...topHelpers,
+  ...topHelpers.map(helper => ({ ...helper, id: helper.legacyId, canonicalId: helper.id })),
+  ...legacyDirectory.filter(entry => !topHelpers.some(helper => helper.legacyId === entry.id)),
 ];
-export const topHelpers=featured.map(([name,image,services,location,experience,rating,price])=>{
- let helper=helperDirectory.find(h=>h.name.toLowerCase()===name.toLowerCase());
- if(!helper){helper={id:'featured-'+name.toLowerCase().replaceAll(' ','-'),days:[0,1,2,3,4]};helperDirectory.push(helper)}
- Object.assign(helper,{name,image:'/assets/'+image,services,location,experience,rating,price});
- return helper;
-});
-// Sample providers for categories not represented in the original cleaner catalog.
-services.forEach((service, i) => {
-  if (!helperDirectory.some(h => h.services.includes(service))) {
-    const base = helperDirectory[i % helperDirectory.length];
-    helperDirectory.push({ ...base, id: 'sample-' + i, name: ['Omar Ali', 'Mariam Adel'][i % 2], services: [service], price: 450, rating: 4.8 });
-  }
-});
+
+export function discoveryHelpers(workflow) {
+  const team = workflow.team || [];
+  const featured = topHelpers.map(helper => team.find(member => member.id === helper.id) || helper);
+  const extra = team.filter(member => !topHelpers.some(helper => helper.id === member.id) &&
+    !(member.id === registeredHelperId && workflow.helper?.sample && !member.companyId));
+  return [...featured, ...extra];
+}
 export function localDate(value = new Date()) { const d = new Date(value); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 export const uid = () => globalThis.crypto?.randomUUID?.() || String(Date.now()) + Math.random().toString(16).slice(2);
 export { matchesHelper, normalizeService, serviceRate } from './helperDashboard.js';

@@ -44,9 +44,12 @@ const FlowPages = lazy(() => import("./pages/FlowPages.jsx"));
 const HelperHome = lazy(() => import("./pages/HelperHome.jsx"));
 const HelperInbox = lazy(() => import("./pages/HelperInbox.jsx"));
 import { initialWorkflow, helperDirectory, matchesHelper, uid } from "./data/workflow.js";
+import { bookingHelperPortrait, isSameHelperName, profilePortrait } from "./data/helperPortrait.js";
 import { getCameraPreview } from './data/camera-route.js';
 import { getOwnerBookings, updateOwnerProfile } from './data/ownerBookings.js';
 import { usesHandsetLayout } from './data/handsetLayout.js';
+import { companyBookings, helperWorkspace, persistHelperWorkspace } from './data/companyWorkspace.js';
+import { isFocusedCompanyPath } from './data/roleAccess.js';
 import { helperHomePath } from './data/helperDashboard.js';
 import { authPaths, canShowModal, roleHomes, roleRouteRedirect } from './data/roleAccess.js';
 const Home = lazy(() => import("./pages/Screen2051_1878.jsx"));
@@ -102,7 +105,13 @@ export default function App({ launchVariant }) {
   const location = useLocation();
   const [launching, setLaunching] = useState(launchVariant != null);
   const finishLaunch = useCallback(() => setLaunching(false), []);
-  const [workflow, setWorkflow] = usePersistent("workflow", initialWorkflow);
+  const [savedWorkflow, setSavedWorkflow] = usePersistent("workflow", initialWorkflow);
+  const workflow = helperWorkspace(savedWorkflow);
+  const setWorkflow = useCallback(update => setSavedWorkflow(current => {
+    const effective = helperWorkspace(current);
+    const next = typeof update === 'function' ? update(effective) : update;
+    return persistHelperWorkspace(current, next);
+  }), [setSavedWorkflow]);
   const [bookings, setBookings] = usePersistent("bookings", []);
   const [savedProfile, setSavedProfile] = usePersistent("profile", { name: "Diab" });
   const [ownerId] = useState(uid);
@@ -113,7 +122,8 @@ export default function App({ launchVariant }) {
   const setProfile = useCallback(update => {
     setSavedProfile(current => updateOwnerProfile(current, update, ownerId));
   }, [ownerId, setSavedProfile]);
-  const visibleBookings = workflow.role === "owner" ? getOwnerBookings(bookings, profile) : bookings;
+  const visibleBookings = workflow.role === "owner" ? getOwnerBookings(bookings, profile)
+    : workflow.role === 'company' ? companyBookings(bookings, workflow) : bookings;
   const bookingId = location.pathname.match(/^\/flow\/bookings\/([^/]+)\/?$/)?.[1];
   const redirect = roleRouteRedirect(location, workflow, visibleBookings) ||
     (workflow.role === "owner" && bookingId && !visibleBookings.some(booking => String(booking.id) === bookingId) ? "/schedule" : null);
@@ -364,22 +374,14 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
           services: [service],
           price: 475,
           rating: 4.8,
-          image: ({
-            "Souad Ibrahim": "/assets/e91be.png",
-            "Fatma El-Sayed": "/assets/8526c.png",
-            "Amal Mostafa": "/assets/b2a63.png",
-            "Hoda Mahmoud": "/assets/e91be.png",
-            "Eman Ragab": "/assets/8526c.png",
-            "Shaimaa Ali": "/assets/867ad.png",
-          })[name] || "/assets/b2a63.png",
           experience: 5,
           jobs: 42,
           location: "Cairo",
           days: [0, 1, 2, 3, 4],
         };
-        const selected = helperDirectory.find(x=>x.name===name) || { ...fallback, ...h };
+        const selected = helperDirectory.find(x=>isSameHelperName(x.name,name)) || { ...fallback, ...h };
         setPerson(name);
-        setHelperImage(selected.image || "/assets/b2a63.png");
+        setHelperImage(profilePortrait(selected));
         setHelperPrice(selected.price || 475);
         setWorkflow(old=>({...old,selectedBooking:null,selectedHelper:selected}));
         navigate("/helpers/profile");
@@ -415,13 +417,11 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
         if (c.label === "Ask AI") { navigate("/flow/assistant"); break; }
         if (c.person) {
           const personName = helperDirectory.find((helper) => helper.name.toLowerCase() === c.person.toLowerCase())?.name || c.person;
-          const helper = helperDirectory.find((entry) => entry.name.toLowerCase() === personName.toLowerCase());
           const relatedBooking = c.bookingId != null
             ? bookings.find(booking => String(booking.id) === String(c.bookingId) && booking.helper?.toLowerCase() === personName.toLowerCase())
             : [...bookings].reverse().find((booking) => booking.helper?.toLowerCase() === personName.toLowerCase());
           setPerson(personName);
-          const image = relatedBooking?.helperImage || helper?.image;
-          if (image) setHelperImage(image);
+          setHelperImage(bookingHelperPortrait(relatedBooking || { helper:personName }, workflow, helperDirectory));
           setWorkflow((current) => ({ ...current, selectedBooking: relatedBooking?.id || null }));
           setChatMeta((current) => ({ ...current, unread: { ...(current.unread || {}), [personName]: 0 } }));
         }
@@ -641,7 +641,7 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
           </AnimatePresence>
         </div>
         {location.pathname === "/chats" && !isHelperInbox && <ChatExpandedSheet app={app} expanded={chatListExpanded} onExpandedChange={setChatListExpanded} />}
-        {!cameraPreview && !isFilters && !(workflow.role==="helper" && location.pathname==="/chats/conversation") && ![...authPaths,"/complete-profile","/roles"].includes(location.pathname) && <Navigation />}
+        {!cameraPreview && !isFilters && !(workflow.role==='company' && isFocusedCompanyPath(location.pathname)) && !(workflow.role==="helper" && location.pathname==="/chats/conversation") && ![...authPaths,"/complete-profile","/roles"].includes(location.pathname) && <Navigation />}
         <AnimatePresence>{isFilters && <FilterSheet key="helper-filters" />}</AnimatePresence>
         <AnimatePresence>
           {toast && (

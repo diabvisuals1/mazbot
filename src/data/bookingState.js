@@ -19,6 +19,7 @@ export const transitions = {
   confirmCompletion: { from:['Completion pending'], roles:['owner'], to:'Completed' },
   review: { from:['Completed'], roles:['owner'], to:'Reviewed' },
   cancel: { from:['Requested','Changes proposed','Accepted'], roles:['owner'], to:'Cancelled' },
+  assign: { from:['Requested','Replacement requested'], roles:['company'], to:b=>b.status==='Replacement requested'?'Accepted':'Requested' },
 };
 const party = role => role === 'owner' ? 'owner' : 'helper';
 
@@ -77,7 +78,10 @@ export function transitionBooking(booking, event, role, data={}) {
       if (booking.agreementAccepted?.[actor]) throw new Error('You have already accepted this agreement.');
       const agreementAccepted = { ...booking.agreementAccepted, [actor]: now };
       changes.agreementAccepted = agreementAccepted;
-      if (agreementAccepted.owner && agreementAccepted.helper) changes.agreedAt = now;
+      if (agreementAccepted.owner && agreementAccepted.helper) {
+        changes.agreedAt = now;
+        if (booking.replacementAssignment && Number(booking.paid) >= Number(booking.price) + Number(booking.equipmentTotal || 0)) status = 'Confirmed';
+      }
       else status = 'Accepted';
     }
   }
@@ -89,6 +93,7 @@ export function transitionBooking(booking, event, role, data={}) {
   const entry = {
     event, status, role, at: now,
     ...(event === 'propose' && { proposal: data.proposal }),
+    ...(event === 'assign' && { helperId: data.helperId, helper: data.helper, previousHelper: booking.helper }),
   };
   return { ...booking, ...data, ...changes, status, history: [...(booking.history || []), entry] };
 }

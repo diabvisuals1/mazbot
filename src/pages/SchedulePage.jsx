@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { BrandIcon, BrandVisual } from '../components/BrandVisual.jsx';
+import { BookingHelperPortrait } from '../components/HelperPortrait.jsx';
 import HomeWeek from '../components/HomeWeek.jsx';
 import { useApp } from '../context/ScreenContext.jsx';
 import { getHelperBookings, getServiceEarnings } from '../data/helperDashboard.js';
@@ -20,7 +21,7 @@ const priceLabel = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 2 });
 const MotionLink = motion.create(Link);
 const ease = [.22, 1, .36, 1];
 
-function useScheduleClock() {
+export function useScheduleClock() {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     let timer;
@@ -36,7 +37,7 @@ function useScheduleClock() {
   return now;
 }
 
-function ScheduleWeek({ selected, today, bookings, selectDay }) {
+export function ScheduleWeek({ selected, today, bookings, selectDay }) {
   const reduced = useReducedMotion();
   const touch = useRef(null);
   const start = weekStart(selected);
@@ -88,7 +89,7 @@ function durationLabel(milliseconds) {
   return [hours && hours + (hours === 1 ? ' hour' : ' hours'), remaining && remaining + (remaining === 1 ? ' minute' : ' minutes')].filter(Boolean).join(' ');
 }
 
-function timeRange({ start, end }) {
+export function timeRange({ start, end }) {
   if (start == null) return 'Time to confirm';
   if (end == null) return clock.format(start) + ' · Duration to confirm';
   const startText = clock.format(start), endText = clock.format(end);
@@ -105,7 +106,7 @@ function bookingTone(booking, now) {
   return group === 'Cancelled' ? 'closed' : 'pending';
 }
 
-function BookingTile({ booking, time, role, now, returnPath, showDate, concurrent, outsideAvailability }) {
+export function BookingTile({ booking, time, role, now, returnPath, showDate, concurrent, outsideAvailability }) {
   const reduced = useReducedMotion();
   const helper = role === 'helper';
   const person = helper ? booking.owner || 'House owner' : booking.helper || 'Helper to be assigned';
@@ -118,13 +119,16 @@ function BookingTile({ booking, time, role, now, returnPath, showDate, concurren
   const date = parseDate(booking.date ?? booking.requirements?.date);
   return <MotionLink className={'schedule-booking ' + tone} whileTap={reduced ? undefined : { scale: .985 }}
     to={'/flow/bookings/' + encodeURIComponent(booking.id)} state={{ scheduleReturn: returnPath }}>
-    <span className="schedule-booking-art"><BrandVisual context={booking.service || 'booking'}/></span>
+    <span className="schedule-booking-art">{!helper && booking.helper
+      ? <BookingHelperPortrait booking={booking}/>
+      : <BrandVisual context={booking.service || 'booking'}/>}</span>
     <span className="schedule-booking-copy">
       <span className="schedule-booking-heading">
         <strong>{booking.service || 'Home service'}</strong><span className="schedule-booking-status">{status}</span>
       </span>
       <span className="schedule-booking-line"><BrandIcon name="person"/><span>{person}</span></span>
-      {helper && booking.address && <span className="schedule-booking-line"><BrandIcon name="pin"/><span>{booking.address}</span></span>}
+      {role==='company' && booking.owner && <span className="schedule-booking-line"><BrandIcon name="person"/><span>{booking.owner}</span></span>}
+      {(helper || role==='company') && booking.address && <span className="schedule-booking-line"><BrandIcon name="pin"/><span>{booking.address}</span></span>}
       <span className="schedule-booking-meta">
         <span className="schedule-booking-line"><BrandIcon name="clock"/><span>{showDate && date ? dayLabel.format(date) + ' · ' : ''}{timeRange(time)}</span></span>
         {showAmount && <span className="schedule-booking-price"><strong>EGP {priceLabel.format(payable)}</strong>
@@ -173,7 +177,7 @@ function TimeRail({ entry }) {
   </span>;
 }
 
-function Timeline({ day, ...cardProps }) {
+export function Timeline({ day, ...cardProps }) {
   return <>
     <div className="schedule-timeline" aria-label="Daily timeline">
       {day.rows.map(entry => {

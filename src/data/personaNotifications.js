@@ -2,6 +2,7 @@ import {
   getHelperBookings, getHelperSupportReports, getHelperUnread, helperBookingStatus,
   helperConversationPath, helperThreadKey, verificationState,
 } from './helperDashboard.js';
+import { companyBookings, companyId, companyTeam } from './companyWorkspace.js';
 
 function helperNotifications({ workflow, bookings, messages, chatMeta }, today) {
   const helper = workflow.helper;
@@ -74,6 +75,27 @@ function helperNotifications({ workflow, bookings, messages, chatMeta }, today) 
 
 export function getPersonaNotifications(app, today) {
   if (app.workflow.role === 'helper') return helperNotifications(app, today);
+  if (app.workflow.role === 'company') {
+    const items = companyBookings(app.bookings, app.workflow).map(booking => ({
+      key: 'booking-' + booking.id,
+      title: booking.service + ' · ' + (booking.status === 'Requested' ? (booking.assignedAt ? 'Helper assigned' : 'New booking request') : booking.status),
+      detail: [booking.owner, booking.helper, booking.date].filter(Boolean).join(' · '),
+      to: (['Requested','Replacement requested'].includes(booking.status) ? '/company/requests/' : '/flow/bookings/') + booking.id,
+      visual: 'booking', at: booking.history?.at(-1)?.at || booking.createdAt,
+    }));
+    for (const member of companyTeam(app.workflow)) {
+      if (!member.verificationUpdatedAt) continue;
+      items.push({ key: 'verification-' + member.id, title: member.name + ' · ' + verificationState(member.verification),
+        detail: 'Helper verification', to: '/company/helpers/' + member.id + '/verification', visual: 'verification', at: member.verificationUpdatedAt });
+    }
+    if (app.workflow.company.verificationUpdatedAt) items.push({ key: 'company-verification', title: 'Company verification',
+      detail: verificationState(app.workflow.company.verification), to: '/company/verification', visual: 'verification', at: app.workflow.company.verificationUpdatedAt });
+    for (const report of app.workflow.reports || []) {
+      if (report.companyId !== companyId(app.workflow) && !items.some(item => item.key === 'booking-' + report.bookingId)) continue;
+      items.push({key:'support-'+report.id,title:'Support request · '+report.status,detail:'Company support',visual:'support',to:'/company/active',at:report.updatedAt||report.createdAt});
+    }
+    return items.sort((a,b)=>(b.at||'').localeCompare(a.at||''));
+  }
   const bookings = app.bookings.slice(-5).reverse().map(booking => ({
     key: 'booking-' + booking.id, title: booking.service + ' · ' + booking.status,
     detail: (booking.helper || app.person) + ' · ' + (booking.date || 'Booking update'),

@@ -1,0 +1,18 @@
+.helper-portrait { object-fit: cover; flex-shrink: 0; }
+.helper-portrait-placeholder {
+  display: inline-grid;
+  place-items: center;
+  background: var(--cream);
+  color: var(--dark-petrol);
+  font-size: 12px;
+  font-weight: 800;
+}
+.schedule-booking-art .helper-portrait { width: min(44px, 90%); height: auto; aspect-ratio: 1; border-radius: 50%; object-fit: cover; }
+.chat-sheet-row > .helper-portrait-placeholder { width: 76px; height: 76px; border-radius: 50%; }
+.helper-card > .helper-portrait-placeholder { width: 80px; height: 80px; border-radius: 50%; }
+.flow-booking-helper { display: flex; align-items: center; gap: 9px; margin: 0 0 12px; font-size: 13px; }
+.flow-booking-helper .helper-portrait { width: 41px; height: 41px; border-radius: 50%; }
+.flow-provider > .helper-portrait { width: 74px; height: 74px; border-radius: 50%; }
+.chat-intro > .helper-portrait-placeholder { width: 58px; height: 58px; margin: 0 auto; border-radius: 50%; }
+.account-activity .account-activity-portrait { width: 45px; height: 45px; border-radius: 50%; flex: none; }
+.editor-photo > .helper-portrait { width: 73px; height: 73px; border: 3px solid #fffdfa; border-radius: 50%; }

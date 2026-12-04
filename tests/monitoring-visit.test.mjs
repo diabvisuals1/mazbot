@@ -2,6 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { getMonitoringVisit } from '../src/data/monitoring.js';
 
+const directory = [
+  { name: 'Amal Mostafa', image: '/assets/b2a63.png' },
+  { name: 'Fatma El-Sayed', image: '/assets/8526c.png' },
+];
+
 test('an empty workspace shows an explicitly labelled sample visit', () => {
   const visit = getMonitoringVisit({ bookings: [], workflow: {} });
   assert.equal(visit.isDemo, true);
@@ -14,7 +19,7 @@ test('selected visit wins and saved data does not claim live room activity', () 
   const visit = getMonitoringVisit({ workflow: { selectedBooking: 'chosen' }, bookings: [
     { id: 'chosen', helper: 'Amal Mostafa', service: 'Nanny', status: 'Requested', time: '23:30', hours: 2 },
     { id: 'latest', helper: 'Souad Ibrahim', status: 'Active' },
-  ] });
+  ] }, directory);
   assert.equal(visit.bookingId, 'chosen');
   assert.equal(visit.image, '/assets/b2a63.png');
   assert.equal(visit.status, 'Requested');
@@ -27,7 +32,7 @@ test('selected visit wins and saved data does not claim live room activity', () 
 test('active visit is selected when no booking was selected; missing time stays unknown', () => {
   const visit = getMonitoringVisit({ workflow: {}, bookings: [
     { id: 'old', status: 'Active' }, { id: 'current', status: 'Trial', helper: 'Fatma El-Sayed' },
-  ] });
+  ] }, directory);
   assert.equal(visit.bookingId, 'current');
   assert.equal(visit.status, 'Trial');
   assert.equal(visit.startLabel, 'Not set');

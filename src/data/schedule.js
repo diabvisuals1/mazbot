@@ -84,8 +84,13 @@ export function scheduleHistory(bookings, filter, now) {
 
 export function helperWorkHours(key, profile) {
   const day = parseDate(key);
-  if (profile.available === false || profile.unavailableDates?.includes(key) ||
-      (profile.days && !profile.days.includes(day.getDay()))) return { kind: 'unavailable' };
+  if (!day) return { kind: 'unknown' };
+  const outsideAvailability = profile.availabilityType === 'dates'
+    ? !profile.availableDates?.includes(key)
+    : profile.days && !profile.days.includes(day.getDay());
+  if (profile.available === false || profile.unavailableDates?.includes(key) || outsideAvailability) {
+    return { kind: 'unavailable' };
+  }
   const start = atTime(day, profile.workWindow?.start);
   const end = atTime(day, profile.workWindow?.end);
   return start != null && end != null && end > start ? { kind: 'working', start, end } : { kind: 'unknown' };

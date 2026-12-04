@@ -5,6 +5,7 @@ import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { AnimatedNumber, LivingArt } from "../components/Experience.jsx";
 import { useApp } from "../context/ScreenContext.jsx";
 import { BrandVisual, BrandIcon } from "../components/BrandVisual.jsx";
+import { BookingHelperPortrait } from "../components/HelperPortrait.jsx";
 import { Header, Button, Field } from "../components/Primitives.jsx";
 import { getHelperConversation, helperThreadKey } from "../data/helperDashboard.js";
 export function Booking() {
@@ -72,7 +73,7 @@ export function Booking() {
         ) : (
           <form onSubmit={submit}>
             <div className="helper-summary">
-              <img src={app.helperImage} alt="" />
+              <BookingHelperPortrait booking={{ helper:app.person, helperId:app.workflow.selectedHelper?.name===app.person ? app.workflow.selectedHelper.id : undefined }}/>
               <div>
                 <h2>{app.person}</h2>
                 <p>{app.service}</p>
@@ -246,6 +247,8 @@ export function Conversation() {
   useEffect(()=>{const el=list.current;if(!el||!stickToBottom.current)return;const frame=requestAnimationFrame(()=>el.scrollTo({top:el.scrollHeight,behavior:reduced?'auto':'smooth'}));return()=>cancelAnimationFrame(frame);},[messages.length,reduced]);
   const onMessageScroll=()=>{const el=list.current;if(!el)return;const near=el.scrollHeight-el.scrollTop-el.clientHeight<64;stickToBottom.current=near;setShowLatest(!near&&messages.length>1);};
   const recipient = app.workflow.role==='helper' ? booking?.owner || 'Home owner' : app.person;
+  const selectedHelper=app.workflow.selectedHelper;
+  const conversationHelper=booking || { helper:recipient, helperId:selectedHelper?.name===recipient ? selectedHelper.id : undefined };
   const send = (e) => {
     e.preventDefault();
     if (!thread || !text.trim()) return;
@@ -262,7 +265,8 @@ export function Conversation() {
       <Header title={recipient} subtitle="Conversation" />
       <main className="conversation">
         <div className="chat-intro">
-          <img src={isHelper ? '/assets/home-avatar.svg' : app.helperImage} alt="" />
+          {isHelper ? <img src="/assets/home-avatar.svg" alt="" /> :
+            <BookingHelperPortrait booking={conversationHelper}/>}
           <h3>{recipient}</h3>
           <p>{booking ? booking.service + ' · ' + booking.status : isHelper ? 'Discuss this booking with the house owner.' : 'Ask about services and availability.'}</p>
         </div>

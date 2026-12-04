@@ -3,6 +3,8 @@ import {useNavigate,useLocation} from 'react-router-dom';
 import {useApp} from '../context/ScreenContext.jsx';
 import {BrandVisual} from '../components/BrandVisual.jsx';
 import {services,localDate,serviceRate,uid} from '../data/workflow.js';
+import { appointmentFits, canDiscoverHelper } from '../data/helperDashboard.js';
+import { profilePortrait } from '../data/helperPortrait.js';
 import '../styles/booking-form.css';
 const BookingMap=lazy(()=>import('../components/BookingMap.jsx'));
 const taskOptions={Nanny:['School runs','Kids’ meals','Homework help','Bath & bedtime','Light tidying','Overnight care'],Cleaning:['Floors & surfaces','Kitchen','Bathrooms','Laundry','Deep cleaning','Windows'],Cooking:['Daily meals','Meal prep','Special diet','Grocery planning'],Nursing:['Personal care','Medication reminders','Mobility support','Overnight care'],Gardening:['Watering','Pruning','Plant care','Lawn care'],Driving:['School runs','Daily commute','Errands','Long journeys']};
@@ -20,11 +22,13 @@ export default function BookingForm(){
  app.setService(service);app.setBookingDraft({...r});
  if(!direct){app.setFilters({service,budget:Number(r.budget),rating:0,date:r.date,days:r.days,hours:r.hours,minBudget:Number(r.minBudget||0)});go('/helpers');return;}
  const helper=app.workflow.team.find(member=>member.id===app.workflow.selectedHelper?.id)||app.workflow.selectedHelper;
- if(helper?.name===app.person&&helper.active===false){setError('This helper is currently unavailable. Choose another helper.');return;}
- const rate=serviceRate(helper?.name===app.person?helper:null,service);
+ const selected=helper?.name===app.person?helper:app.workflow.team.find(member=>member.name===app.person);
+ if(selected&&(!canDiscoverHelper(selected)||selected.active===false)){setError('This helper is currently unavailable. Choose another helper.');return;}
+ if(selected?.companyId&&!appointmentFits({helperId:selected.id,helper:selected.name},r,app.bookings,selected)){setError('Choose a time within the helper’s availability.');return;}
+ const rate=serviceRate(selected,service);
  const price=rate.amount == null ? app.helperPrice : Number(rate.amount)*(rate.unit==='hour'?Number(r.hours):1);
  if(sending)return;setSending(true);
- const b={...r,id:uid(),agreementVersion:2,replacementFor:app.workflow.replacementFor||null,helper:app.person,helperId:helper?.name===app.person?helper.id:undefined,helperImage:app.helperImage,ownerId:app.profile.id,owner:app.profile.name,service,price,trialRequired:!!r.trial,notes:[r.notes,(r.tasks||[]).join(', '),(r.mustHaves||[]).join(', ')].filter(Boolean).join('\n'),requirements:{...r,service},status:'Requested',createdAt:new Date().toISOString(),history:[{status:'Requested',role:'owner',at:new Date().toISOString()}]};
+ const b={...r,id:uid(),agreementVersion:2,replacementFor:app.workflow.replacementFor||null,helper:app.person,helperId:selected?.id,companyId:selected?.companyId,helperImage:profilePortrait(selected),ownerId:app.profile.id,owner:app.profile.name,service,price,trialRequired:!!r.trial,notes:[r.notes,(r.tasks||[]).join(', '),(r.mustHaves||[]).join(', ')].filter(Boolean).join('\n'),requirements:{...r,service},status:'Requested',createdAt:new Date().toISOString(),history:[{status:'Requested',role:'owner',at:new Date().toISOString()}]};
  app.setBookings(old=>[...old,b]);app.setWorkflow(w=>({...w,selectedBooking:b.id,replacementFor:null}));app.setBookingDraft(null);go('/flow/bookings/'+b.id);
  }
  return <main className={"booking-form booking-step-"+step}><section className="booking-hero"><div><span className="booking-eyebrow">{direct?'MADE FOR YOUR HOME':'MAZBOT \u00b7 PERSONAL MATCH'}</span><h1>{step===2?'Your place.\nYour pace.':direct?'Your perfect\nhelping hand.':'Let’s find your\nperson.'}</h1><p>{direct?'Your request for '+app.person:step===1?'You choose. I’ll help.':'A place. A time. All set.'}</p></div><div className="booking-hero-art"><span className="booking-art-orbit"/><BrandVisual src={step===1?'/assets/05d09.png':'/assets/a362e.png'}/><span className="booking-art-spark">&#10022;</span></div></section><div className="booking-assurance"><span>&#10022; Tailored to you</span><span>Two simple steps</span></div><div className="booking-steps"><span className="active">01 · Your needs</span><span className={step===2?'active':''}>02 · Where & when</span></div><form onSubmit={submit}>

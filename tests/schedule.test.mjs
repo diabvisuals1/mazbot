@@ -61,6 +61,8 @@ test('helper gaps reflect configured hours, unavailable days and unconfigured av
   assert.equal(helperWorkHours(day, { ...helper, available: false }).kind, 'unavailable');
   assert.equal(helperWorkHours(day, {}).kind, 'unknown');
   assert.equal(helperWorkHours(day, { ...helper, days: [] }).kind, 'unavailable');
+  assert.equal(helperWorkHours(day, { ...helper, days: [], availabilityType: 'dates', availableDates: [day] }).kind, 'working');
+  assert.equal(helperWorkHours(day, { ...helper, availabilityType: 'dates', availableDates: [] }).kind, 'unavailable');
 });
 
 test('cross-midnight bookings keep the same record and clip occupied time to each calendar day', () => {

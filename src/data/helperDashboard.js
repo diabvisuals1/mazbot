@@ -5,7 +5,7 @@ export const registeredHelperId = 'registered-helper';
 
 export function isAssignedHelper(booking, helper) {
   if (!helper.name) return false;
-  if (booking.helperId) return booking.helperId === registeredHelperId;
+  if (booking.helperId) return booking.helperId === (helper.id || registeredHelperId);
   const bookedName = booking.helper?.trim().toLowerCase();
   return [helper.name, ...(helper.previousNames || [])].some(name => name.trim().toLowerCase() === bookedName);
 }
@@ -82,12 +82,13 @@ export function appointmentFits(booking, terms, bookings, helper) {
   const end = start + hours * 3_600_000;
   const day = new Date(date + 'T12:00:00').getDay();
   const { workWindow, unavailableDates = [], days } = helper;
-  if (!Number.isFinite(start) || !Number.isFinite(end) || hours <= 0 || unavailableDates.includes(date) || (days && !days.includes(day))) return false;
+  if (!Number.isFinite(start) || !Number.isFinite(end) || hours <= 0 || unavailableDates.includes(date) ||
+      (helper.availabilityType === 'dates' ? !helper.availableDates?.includes(date) : days && !days.includes(day))) return false;
   if (workWindow?.start && (time < workWindow.start || end > new Date(date + 'T' + workWindow.end).getTime())) return false;
   return !getHelperBookings(bookings, helper).some(other => {
-    if (other.id === booking.id || !['Accepted', 'Agreement signed', 'Summary ready', 'Confirmed', 'Trial', 'Active', 'Issue reported'].includes(other.status)) return false;
+    if (other.id === booking.id || !['Accepted', 'Agreement signed', 'Summary ready', 'Confirmed', 'Trial', 'Active', 'Issue reported', 'Completion pending'].includes(other.status)) return false;
     const otherStart = new Date(other.date + 'T' + other.time).getTime();
-    return start < otherStart + Number(other.requirements?.hours ?? 2) * 3_600_000 && otherStart < end;
+    return start < otherStart + Number(other.requirements?.hours ?? other.hours ?? 2) * 3_600_000 && otherStart < end;
   });
 }
 
@@ -104,41 +105,56 @@ export function updateProfessionalProfile(workflow, changes, fallbackImage) {
   if (workflow.helper.name && helper.name !== workflow.helper.name) {
     helper.previousNames = [...new Set([workflow.helper.name, ...(helper.previousNames || [])])];
   }
-  const original = workflow.team.find(member => member.id === registeredHelperId);
+  const id = helper.id || registeredHelperId;
+  const original = workflow.team.find(member => member.id === id);
   if (!helper.ready) return { ...workflow, helper };
   const record = {
     ...original,
-    id: registeredHelperId,
+    id,
     name: helper.name,
     services: helper.services,
     price: helper.rate,
     serviceRates: helper.serviceRates,
     days: helper.days || [0, 1, 2, 3, 4],
     workWindow: helper.workWindow,
+    availabilityType: helper.availabilityType,
+    availableDates: helper.availableDates,
     unavailableDates: helper.unavailableDates || [],
     experience: helper.experience,
     bio: helper.bio,
     verification: verificationState(helper.verification),
-    image: helper.avatar || original?.image || fallbackImage,
+    image: changes.avatar === '' ? '' : helper.avatar || original?.image || fallbackImage,
     location: helper.area || original?.location,
     rating: original?.rating || 0,
     active: helper.available ?? original?.active ?? true,
   };
-  return { ...workflow, helper, team: [...workflow.team.filter(member => member.id !== registeredHelperId), record] };
+  return { ...workflow, helper, team: [...workflow.team.filter(member => member.id !== id), record] };
 }
 
 export const normalizeService = s => ({ Chef:'Cooking', Gardener:'Gardening', Nurse:'Nursing', Driver:'Driving', BabySitter:'Nanny', Cleaner:'Cleaning' }[s] || s);
 export function serviceRate(helper, service) {
   return helper?.serviceRates?.[normalizeService(service)] || { amount: helper?.price, unit: 'day' };
 }
+export const canDiscoverHelper = helper => !helper.companyId || (helper.published === true && verificationState(helper.verification) === 'Verified');
+
+export function publicHelperProfile(helper) {
+  const { id, name, image, services, price, serviceRates, days, workWindow, unavailableDates,
+    availableDates, availabilityType, experience, bio, location, rating, active, jobs, languages,
+    verification, companyId, published } = helper;
+  return { id, name, image, services, price, serviceRates, days, workWindow, unavailableDates,
+    availableDates, availabilityType, experience, bio, location, rating, active, jobs, languages,
+    verification, companyId, published };
+}
+
 export function matchesHelper(h, filters) {
   const service = normalizeService(filters.service || 'Cleaning');
   const { amount, unit } = serviceRate(h, service);
   const price = Number(amount) * (unit === 'hour' ? Number(filters.hours || 2) : 1);
   const days = h.days || [0,1,2,3,4,5,6];
   const budget = filters.budget == null || filters.budget === '' ? Infinity : Number(filters.budget);
-  return h.active !== false && (h.services || []).some(entry => normalizeService(entry) === service) &&
+  return canDiscoverHelper(h) && h.active !== false && (h.services || []).some(entry => normalizeService(entry) === service) &&
     price <= budget && price >= Number(filters.minBudget || 0) && Number(h.rating || 0) >= Number(filters.rating || 0) &&
-    (!filters.days?.length || filters.days.every(day => days.includes(day))) &&
-    (!filters.date || (!h.unavailableDates?.includes(filters.date) && days.includes(new Date(filters.date + 'T12:00:00').getDay())));
+    (h.availabilityType === 'dates' || !filters.days?.length || filters.days.every(day => days.includes(day))) &&
+    (!filters.date || (!h.unavailableDates?.includes(filters.date) && (h.availabilityType === 'dates'
+      ? h.availableDates?.includes(filters.date) : days.includes(new Date(filters.date + 'T12:00:00').getDay()))));
 }

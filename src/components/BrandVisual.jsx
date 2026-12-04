@@ -28,6 +28,10 @@ export function BrandIcon({name='arrow',filled=false}) {
   person:'M15.5 7.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0ZM5 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2',
   check:'m5 12 4 4L19 6',
   pause:'M9 5v14m6-14v14',
+  camera:'M7 5h2l2-2h3l2 2h2a3 3 0 0 1 3 3v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a3 3 0 0 1 3-3Zm5 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z',
+  search:'M10.5 18a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15Zm5.5-2 4 4',
+  filter:'M4 6h16M4 12h16M4 18h16M8 3v6m8 0v6m-6 0v6',
+  add:'M12 5v14m-7-7h14',
   pin:'M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Zm-5 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
  };
  return <svg className="brand-icon" width="22" height="22" viewBox="0 0 24 24" fill={filled?'currentColor':'none'} stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[name]||paths.arrow}/></svg>;

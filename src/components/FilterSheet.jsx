@@ -4,13 +4,13 @@ import { useNavigate } from "react-router-dom";
 import { motion, useDragControls, useReducedMotion } from "motion/react";
 import { useApp } from "../context/ScreenContext.jsx";
 import { Button, Field } from "./Primitives.jsx";
-import { services, localDate, helperDirectory, matchesHelper, normalizeService } from "../data/workflow.js";
+import { services, localDate, discoveryHelpers, matchesHelper, normalizeService } from "../data/workflow.js";
 export default function FilterSheet() {
   const ref = useRef(null),dragControls=useDragControls(),reduced=useReducedMotion();
   const app = useApp();
   const navigate = useNavigate();
   const [draft, setDraft] = useState(app.filters);
-  const matches=[...helperDirectory,...app.workflow.team.filter(h=>h.active!==false)].filter(h=>matchesHelper(h,draft)).length;
+  const matches=discoveryHelpers(app.workflow).filter(h=>matchesHelper(h,draft)).length;
   const set = (key, value) => setDraft((v) => ({ ...v, [key]: value }));
   useEffect(() => {
     const el = ref.current;

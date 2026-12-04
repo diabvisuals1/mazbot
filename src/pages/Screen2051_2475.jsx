@@ -1,10 +1,7 @@
 import React from "react";
 import { useScreen } from "../context/ScreenContext.jsx";
-const imgImage142 = "/assets/b2a63.png";
-const imgImage118 = "/assets/e91be.png";
-const imgImage131 = "/assets/6a1c3.png";
-const imgImage128 = "/assets/8526c.png";
-const imgImage130 = "/assets/6ceb4.png";
+import {helperDirectory} from "../data/workflow.js";
+import {bookingHelperPortrait} from "../data/helperPortrait.js";
 const imgFrame275 = "/assets/11275.svg";
 const imgIconShield2 = "/assets/14680.svg";
 const imgFrame247 = "/assets/320f3.svg";
@@ -23,7 +20,8 @@ const imgVector4 = "/assets/b01e3.svg";
 const imgVector5 = "/assets/e08de.svg";
 
 export default function ChatsMainHomeOwner() {
-  const { bind } = useScreen("2051:2475");
+  const { bind, workflow } = useScreen("2051:2475");
+  const photo = helper => bookingHelperPortrait({helper}, workflow, helperDirectory);
   return (
     <div
       className="d70d903686"
@@ -175,7 +173,7 @@ export default function ChatsMainHomeOwner() {
                       <img
                         alt=""
                         className="d629627208"
-                        src={imgImage142}
+                        src={photo("Souad Ibrahim")}
                         style={{
                           position: "absolute",
                           left: "0.00000%",
@@ -296,7 +294,7 @@ export default function ChatsMainHomeOwner() {
                       <img
                         alt=""
                         className="d629627208"
-                        src={imgImage118}
+                        src={photo("Fatma El-Sayed")}
                         style={{
                           position: "absolute",
                           left: "0.00000%",
@@ -417,7 +415,7 @@ export default function ChatsMainHomeOwner() {
                       <img
                         alt=""
                         className="d629627208"
-                        src={imgImage131}
+                        src={photo("Shaimaa Ali")}
                         style={{
                           position: "absolute",
                           left: "0.00000%",
@@ -538,7 +536,7 @@ export default function ChatsMainHomeOwner() {
                       <img
                         alt=""
                         className="d629627208"
-                        src={imgImage128}
+                        src={photo("Amal Mostafa")}
                         style={{
                           position: "absolute",
                           left: "0.00000%",
@@ -666,7 +664,7 @@ export default function ChatsMainHomeOwner() {
               <img
                 alt=""
                 className="d629627208"
-                src={imgImage142}
+                src={photo("Souad Ibrahim")}
                 style={{
                   position: "absolute",
                   left: "0.00000%",
@@ -713,7 +711,7 @@ export default function ChatsMainHomeOwner() {
               <img
                 alt=""
                 className="d629627208"
-                src={imgImage142}
+                src={photo("Fatma El-Sayed")}
                 style={{
                   position: "absolute",
                   left: "0.00000%",
@@ -733,7 +731,7 @@ export default function ChatsMainHomeOwner() {
               <img
                 alt=""
                 className="d629627208"
-                src={imgImage118}
+                src={photo("Fatma El-Sayed")}
                 style={{
                   position: "absolute",
                   left: "0.00000%",
@@ -780,7 +778,7 @@ export default function ChatsMainHomeOwner() {
               <img
                 alt=""
                 className="d629627208"
-                src={imgImage142}
+                src={photo("Shaimaa Ali")}
                 style={{
                   position: "absolute",
                   left: "0.00000%",
@@ -800,7 +798,7 @@ export default function ChatsMainHomeOwner() {
               <img
                 alt=""
                 className="d629627208"
-                src={imgImage131}
+                src={photo("Shaimaa Ali")}
                 style={{
                   position: "absolute",
                   left: "0.00000%",
@@ -847,7 +845,7 @@ export default function ChatsMainHomeOwner() {
               <img
                 alt=""
                 className="d629627208"
-                src={imgImage142}
+                src={photo("Amal Mostafa")}
                 style={{
                   position: "absolute",
                   left: "0.00000%",
@@ -867,7 +865,7 @@ export default function ChatsMainHomeOwner() {
               <img
                 alt=""
                 className="d629627208"
-                src={imgImage128}
+                src={photo("Amal Mostafa")}
                 style={{
                   position: "absolute",
                   left: "0.00000%",
@@ -914,7 +912,7 @@ export default function ChatsMainHomeOwner() {
               <img
                 alt=""
                 className="d629627208"
-                src={imgImage142}
+                src={photo("Eman Ragab")}
                 style={{
                   position: "absolute",
                   left: "0.00000%",
@@ -934,7 +932,7 @@ export default function ChatsMainHomeOwner() {
               <img
                 alt=""
                 className="d629627208"
-                src={imgImage130}
+                src={photo("Eman Ragab")}
                 style={{
                   position: "absolute",
                   left: "0.00000%",

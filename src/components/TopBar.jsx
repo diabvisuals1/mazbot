@@ -4,7 +4,10 @@ import {useReducedMotion} from 'motion/react';
 import {useLocation,useNavigate} from 'react-router-dom';
 import {useApp} from '../context/ScreenContext.jsx';
 import NotificationScreen from './NotificationScreen.jsx';
+import HelperPortrait from './HelperPortrait.jsx';
+import { profilePortrait } from '../data/helperPortrait.js';
 import { getHelperConversation, helperHomePath } from '../data/helperDashboard.js';
+import { isFocusedCompanyPath } from '../data/roleAccess.js';
 
 const helperTitles = {
  '/schedule':'Bookings', '/flow/bookings':'Bookings', '/account':'Helper Profile', '/chats':'Messages',
@@ -22,9 +25,15 @@ export default function TopBar(){
  if(open) lastPanel.current=cartOpen?'cart':'notifications';
  const account=app.workflow.role==='owner'?app.profile:app.workflow[app.workflow.role];
  const isHelper = app.workflow.role === 'helper';
+ const isCompany = app.workflow.role === 'company';
+ const isCompanyHome = isCompany && pathname === '/company/dashboard';
+ const focusedCompany = isCompany && isFocusedCompanyPath(pathname);
  const isHelperHome = isHelper && pathname === helperHomePath;
  const showHelperGreeting = isHelperHome && !open;
- const greetingName = isHelperHome ? account.name?.trim().split(/\s+/)[0] || 'Seif' : app.profile.name;
+ const defaultCompanyAvatar = isCompanyHome && !account.avatar;
+ const greetingName = isHelperHome || isCompanyHome
+   ? account.name?.trim().split(/\s+/)[0] || (isHelperHome ? 'Seif' : 'Company')
+   : app.profile.name;
  const activeConversationBooking=isHelper&&pathname==='/chats/conversation' ? getHelperConversation(app.bookings,account,search) : null;
  const conversationPerson=isHelper?activeConversationBooking?.owner||'House owner':app.person;
  const cartCount=app.cart.reduce((sum,p)=>sum+p.quantity,0);
@@ -33,24 +42,26 @@ export default function TopBar(){
  const isBooking=pathname.startsWith('/flow/bookings/');
  const booking=isBooking&&app.bookings.find(item=>String(item.id)===pathname.split('/').at(-1));
  const routeTitle=(isHelper&&helperTitles[pathname])||titles[pathname]||pathname.split('/').filter(Boolean).at(-1)?.replaceAll('-',' ');
- const title=open?(cartOpen?'Your cart':'Notifications'):home?'Hello, '+greetingName:pathname==='/chats/conversation'?conversationPerson:pathname==='/chats/all'?(isHelper?'Messages':'Chats'):isBooking?(bookingTitles[booking?.status]||'Booking Details'):pathname.startsWith('/flow/device/')?(app.workflow.devices.find(d=>d.id===pathname.split('/').at(-1))?.name||'Your cameras'):routeTitle;
- const subtitle=open?(cartOpen?cartCount+' items':'Your latest updates'):pathname==='/flow/assistant'?'A little clarity. A lot of care.':pathname==='/chats/conversation'?'Private conversation':new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+ const companyTitles = {'/company/helpers':'My Helpers','/company/requests':'Booking Requests','/company/bookings':'Bookings','/company/active':'Active Services','/company/completion':'Service History','/company/profile':'Company Profile','/company/verification':'Company Verification','/account':'Company Profile'};
+ const companyTitle = companyTitles[pathname] || (pathname.startsWith('/company/helpers/new') ? 'Add New Helper' : pathname.endsWith('/edit') ? 'Edit Helper' : pathname.endsWith('/verification') ? 'Helper Verification' : pathname.startsWith('/company/helpers/') ? 'Helper Details' : pathname.startsWith('/company/requests/') ? 'Request Details' : null);
+ const title=open?(cartOpen?'Your cart':'Notifications'):home?'Hello, '+greetingName:pathname==='/chats/conversation'?conversationPerson:pathname==='/chats/all'?(isHelper?'Messages':'Chats'):isBooking?(bookingTitles[booking?.status]||'Booking Details'):pathname.startsWith('/flow/device/')?(app.workflow.devices.find(d=>d.id===pathname.split('/').at(-1))?.name||'Your cameras'):(isCompany&&companyTitle)||routeTitle;
+ const subtitle=open?(cartOpen?cartCount+' items':'Your latest updates'):isCompany&&pathname==='/company/helpers'?'Manage your team and their availability.':focusedCompany?null:pathname==='/flow/assistant'?'A little clarity. A lot of care.':pathname==='/chats/conversation'?'Private conversation':new Date().toLocaleDateString('en-GB',{day:'numeric',month:'short'});
  const dismiss=()=>app.setModal(null);
  if(app.cameraPreview) return <header className="shared-topbar shared-topbar-preview">
   <div className="shared-topbar-row"><button aria-label="Go back" onClick={()=>app.goBack('/monitoring/cameras')}><img src="/assets/top-back.svg" alt=""/></button><div><h1>{app.cameraPreview.name}</h1></div><span className="topbar-spacer" aria-hidden="true"/></div>
  </header>;
  return <header className={'shared-topbar'+(open?' notifications-open':'')+(isHelperHome?' shared-topbar--helper-home':'')} style={{height:open?'100%':'var(--phone-topbar-height, 129px)',borderBottomLeftRadius:open?0:35,borderBottomRightRadius:open?0:35,transition:reduced?'none':'height 420ms cubic-bezier(.4,0,.2,1), border-radius 420ms cubic-bezier(.4,0,.2,1)'}}>
-  <div className={showHelperGreeting ? 'shared-topbar-row helper-home-greeting' : 'shared-topbar-row'}>
+  <div className={'shared-topbar-row'+(showHelperGreeting?' helper-home-greeting':'')}>
    <button aria-label={open?(cartOpen?'Close cart':'Close notifications'):app.chatListExpanded?'Collapse chat list':home?'Open profile':'Go back'} onClick={()=>open?dismiss():app.chatListExpanded?app.setChatListExpanded(false):home?go('/account'):app.goBack()}>
-    {showHelperGreeting && !account.avatar
-      ? <span className="helper-home-avatar"><img src="/assets/helper-home/final/avatar.svg" alt="" /></span>
-      : <img className={!open&&home?'top-account-avatar':undefined} src={open||!home?'/assets/top-back.svg':account.avatar||'/assets/home-avatar.svg'} alt=""/>}
+    {showHelperGreeting
+      ? <HelperPortrait photo={profilePortrait(account)} name={account.name} className="top-account-avatar" />
+      : <img className={!open&&home?'top-account-avatar'+(isCompanyHome?' company-home-avatar':'')+(defaultCompanyAvatar?' company-avatar-fallback':''):undefined} src={open||!home?'/assets/top-back.svg':account.avatar||(isCompany?'/assets/roles-company.svg':'/assets/home-avatar.svg')} alt=""/>}
    </button>
    <div>
     <h1>{title}</h1>
-    <p>{showHelperGreeting ? 'Today ' + subtitle : subtitle}</p>
+    {subtitle&&<p>{showHelperGreeting ? 'Today ' + subtitle : subtitle}</p>}
    </div>
-   {pathname==='/roles'?<span className="topbar-spacer" aria-hidden="true"/>:isStore?<button className="topbar-cart-toggle" aria-label={'Cart, '+cartCount+' items'} aria-expanded={cartOpen} onClick={()=>cartOpen?dismiss():app.setModal('cart-sheet')}><CartIcon/>{cartCount>0&&<span className="topbar-cart-badge">{cartCount}</span>}</button>:pathname==='/account'?<button aria-label={isHelper?'Open messages':'Open chats'} onClick={()=>{dismiss();go('/chats')}}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-8 8H5l-3 2v-10a9 9 0 0 1 18 0Z"/><path d="M7 9h8M7 13h5"/></svg></button>:<button aria-label="Notifications" aria-expanded={open} onClick={()=>open?dismiss():app.setModal('notifications')}><img className={isHelperHome?'helper-home-bell':'top-bell'} src={isHelperHome?'/assets/helper-home/final/notifications.svg':'/assets/top-notifications.svg'} alt=""/></button>}
+   {pathname==='/roles'||focusedCompany?<span className="topbar-spacer" aria-hidden="true"/>:isStore?<button className="topbar-cart-toggle" aria-label={'Cart, '+cartCount+' items'} aria-expanded={cartOpen} onClick={()=>cartOpen?dismiss():app.setModal('cart-sheet')}><CartIcon/>{cartCount>0&&<span className="topbar-cart-badge">{cartCount}</span>}</button>:pathname==='/account'&&!isCompany?<button aria-label={isHelper?'Open messages':'Open chats'} onClick={()=>{dismiss();go('/chats')}}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-8 8H5l-3 2v-10a9 9 0 0 1 18 0Z"/><path d="M7 9h8M7 13h5"/></svg></button>:<button aria-label="Notifications" aria-expanded={open} onClick={()=>open?dismiss():app.setModal('notifications')}><img className={isHelperHome?'helper-home-bell':'top-bell'} src={isHelperHome?'/assets/helper-home/final/notifications.svg':'/assets/top-notifications.svg'} alt=""/></button>}
   </div>
   <div inert={!open} aria-hidden={!open}>{isStore&&lastPanel.current==='cart'?<TopbarCart app={app} onClose={dismiss}/>:<NotificationScreen app={app} onClose={dismiss}/>}</div>
  </header>;

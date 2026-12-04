@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useApp } from "../context/ScreenContext.jsx";
 import HelperDashboardIcon from "./HelperDashboardIcon.jsx";
-import { helperNavigation, helperNavSelection } from "../data/roleAccess.js";
+import { companyNavigation, companyNavSelection, helperNavigation, helperNavSelection } from "../data/roleAccess.js";
 const items = [
   ["Home", "/", "1b54f.svg"],
   ["Store", "/store", "297a1.svg"],
@@ -17,12 +17,9 @@ export default function Navigation() {
   const cartCount=app.cart.reduce((n,p)=>n+p.quantity,0);
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  if (app.workflow.role === 'company') {
-    const entries = [['Home','/company/dashboard','⌂'],['Helpers','/company/helpers','♧'],['Requests','/company/requests','▤'],['Services','/company/active','▦'],['Profile','/account','⇄']];
-    return <nav className="persona-nav" aria-label="Main navigation">{entries.map(([label,path,icon])=><motion.button whileTap={reduced?undefined:{scale:.94}} key={path} aria-current={pathname===path?'page':undefined} onClick={()=>navigate(path)}>{pathname===path&&<motion.span layoutId="persona-nav" className="persona-highlight" transition={{type:"spring",stiffness:420,damping:34}}/>}<span><img src={"/assets/"+({Home:"1b54f.svg",Requests:"be0b9.svg",Jobs:"297a1.svg",Schedule:"be0b9.svg",Roles:"c94ae.svg",Profile:"c94ae.svg",Helpers:"c94ae.svg",Services:"6f250.svg"}[label])} alt=""/></span>{label}</motion.button>)}</nav>;
-  }
   const isHelper = app.workflow.role === 'helper';
-  const selected = isHelper ? helperNavSelection(pathname) : pathname.startsWith("/store")
+  const isCompany = app.workflow.role === 'company';
+  const selected = isCompany ? companyNavSelection(pathname) : isHelper ? helperNavSelection(pathname) : pathname.startsWith("/store")
     ? "Store"
     : pathname.startsWith("/monitoring") || pathname === '/flow/assistant' || pathname === '/flow/devices' || pathname.startsWith('/flow/device/')
       ? "Monitoring"
@@ -33,7 +30,7 @@ export default function Navigation() {
           : "Home";
   return (
     <nav className="bottom-nav" aria-label="Main navigation">
-      {(isHelper ? helperNavigation : items).map(([label, path, icon]) => (
+      {(isCompany ? companyNavigation : isHelper ? helperNavigation : items).map(([label, path, icon]) => (
         <motion.button
           key={label}
           onClick={() => navigate(path)}

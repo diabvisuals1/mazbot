@@ -1,3 +1,5 @@
+import { bookingHelperPortrait } from './helperPortrait.js';
+
 const fallbackVisit = {
   helperName: 'Souad Ibrahim', image: '/assets/e91be.png', service: 'Cleaning',
   status: 'In progress', startLabel: '10:05 AM', endLabel: '11:30 AM',
@@ -5,10 +7,6 @@ const fallbackVisit = {
   isDemo: true, bookingId: null, progressIndex: 3, dateLabel: '', sourceLabel: 'Sample visit',
 };
 
-const knownPortraits = {
-  'Souad Ibrahim': '/assets/e91be.png', 'Fatma El-Sayed': '/assets/8526c.png',
-  'Amal Mostafa': '/assets/b2a63.png', 'Shaimaa Ali': '/assets/867ad.png',
-};
 const activeStatuses = ['Active', 'Trial', 'Confirmed', 'Issue reported', 'Completion pending'];
 const stages = {
   Requested: 0, 'Changes proposed': 0, Accepted: 1, 'Agreement signed': 1,
@@ -25,10 +23,9 @@ function formatMinutes(minutes) {
   const time = ((minutes % 1440) + 1440) % 1440;
   return formatTime(`${Math.floor(time / 60)}:${String(time % 60).padStart(2, '0')}`).label;
 }
-
 // All monitoring surfaces share the same saved visit. Room activity is only
 // provided for the labelled sample, since bookings do not contain live location.
-export function getMonitoringVisit(app = {}) {
+export function getMonitoringVisit(app = {}, directory = []) {
   const bookings = Array.isArray(app.bookings) ? app.bookings : [];
   const selected = app.workflow?.selectedBooking;
   const booking = bookings.find(item => item && String(item.id) === String(selected))
@@ -50,7 +47,7 @@ export function getMonitoringVisit(app = {}) {
     : `Booking ${status.toLowerCase()}`;
   const date = booking.date && /^\d{4}-\d{2}-\d{2}$/.test(booking.date) ? new Date(`${booking.date}T12:00:00`) : null;
   return {
-    helperName, image: booking.helperImage || knownPortraits[helperName] || '/assets/home-avatar.svg',
+    helperName, image: bookingHelperPortrait(booking, app.workflow, directory),
     service: booking.service || 'Home service', status: status === 'Active' ? 'In progress' : status,
     startLabel: time?.label || 'Not set', endLabel, roomId: 'living', roomName: 'Location not tracked',
     activity, isDemo: false, bookingId: booking.id,

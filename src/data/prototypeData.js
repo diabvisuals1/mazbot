@@ -1,18 +1,61 @@
 import { registeredHelperId, updateProfessionalProfile } from './helperDashboard.js';
 import { dateKey, shiftDate } from './schedule.js';
+import { formerSeifAvatar, isSameHelperName, sampleSeifPhoto } from './helperPortrait.js';
+import { featuredHelpers } from './featuredHelpers.js';
 
 const storagePrefix = 'mazbot:';
 const seedKey = 'prototype-data-v1';
+const companyTeamSeedKey = 'prototype-approved-helper-roster-v1';
+const helperPhotoSeedKey = 'prototype-helper-photo-v1';
 const address = 'Nasr City, Cairo';
-const seifAvatar = '/assets/helper-home/final/avatar.svg';
 const bookingId = key => key + '-sample';
+
+const sampleAssignments = new Map([
+  ['todays-clean', ['sample-company-souad', 'Active']],
+  ['care-visit', ['sample-company-fatma', 'Confirmed']],
+  ['afternoon-visit', ['sample-company-shaimaa', 'Confirmed']],
+  ['saturday-visit', ['sample-company-amal', 'Confirmed']],
+  ['weekend-request', ['sample-company-eman', 'Requested']],
+  ['kitchen-request', ['sample-company-souad', 'Requested']],
+].map(([key, [id, status]]) => [bookingId(key), { id, status }]));
+
+function linkCompanySampleBookings(workflow, bookings) {
+  if (!workflow.company?.sample || workflow.company.name !== 'Palm House Services') return { workflow, bookings };
+  const companyId = workflow.company.id || 'local-company';
+  const team = [...(workflow.team || [])];
+  for (const { legacyId, ...profile } of featuredHelpers) {
+    const index = team.findIndex(member => member.id === profile.id);
+    if (index < 0) {
+      team.push({ ...profile, companyId, active: true, verification: 'Reviewed in preview', published: true });
+    } else {
+      const existing = team[index];
+      const originalPhoto = ['/assets/8526c.png', '/assets/e91be.png'].includes(existing.image);
+      if (existing.companyId === companyId && existing.verification === 'Reviewed in preview' && originalPhoto &&
+        isSameHelperName(existing.name, profile.name) && !existing.companyDocuments) {
+        team[index] = { ...existing, image: profile.image, published: true };
+      }
+    }
+  }
+  const records = bookings.map(booking => {
+    const assignment = sampleAssignments.get(booking.id);
+    if (!assignment || !booking.sample || booking.assignedAt || booking.assignedBy || booking.status !== assignment.status ||
+      (booking.companyId && booking.companyId !== companyId)) return booking;
+    const provider = team.find(member => member.id === assignment.id && member.companyId === companyId);
+    if (!provider) return booking;
+    const knownOriginalHelper = (booking.helperId === registeredHelperId && workflow.helper?.sample &&
+      isSameHelperName(booking.helper, 'Seif Adel')) ||
+      ((!booking.helperId || booking.helperId === provider.id) && isSameHelperName(booking.helper, provider.name));
+    return knownOriginalHelper ? { ...booking, companyId, helperId: provider.id, helper: provider.name, helperImage: provider.image } : booking;
+  });
+  return { workflow: { ...workflow, team }, bookings: records };
+}
 
 function makeBookingSamples(profile, helper, now) {
   const today = dateKey(now);
   const days = offset => shiftDate(today, offset);
   const at = (offset, time) => new Date(days(offset) + 'T' + time).toISOString();
   const cleaning = {
-    helper: helper.name, helperId: registeredHelperId, helperImage: helper.avatar || seifAvatar,
+    helper: helper.name, helperId: registeredHelperId, helperImage: helper.avatar,
     service: helper.services?.includes('Cleaning') ? 'Cleaning' : helper.services?.[0] || 'Cleaning',
   };
   const housekeeping = helper.services?.includes('Housekeeping') ? { ...cleaning, service: 'Housekeeping' } : cleaning;
@@ -92,7 +135,7 @@ function makeBookingSamples(profile, helper, now) {
 
 function sampleHelper(today) {
   return {
-    name: 'Seif Adel', avatar: seifAvatar, area: 'Nasr City', ready: true, available: true,
+    name: 'Seif Adel', avatar: sampleSeifPhoto, area: 'Nasr City', ready: true, available: true,
     bio: 'I help families keep their homes clean, organized, and ready for the week.',
     services: ['Cleaning', 'Housekeeping'], experience: 4, rate: 450,
     skills: 'Deep cleaning, laundry care, and home organization',
@@ -127,7 +170,34 @@ export function initializePrototypeData(storage, { initialWorkflow, products = [
   const save = (key, value) => storage.setItem(storagePrefix + key, JSON.stringify(value));
 
   try {
-    if (storage.getItem(storagePrefix + seedKey)) return;
+    if (storage.getItem(storagePrefix + seedKey)) {
+      const existing = read('workflow', initialWorkflow);
+      if (!storage.getItem(storagePrefix + companyTeamSeedKey)) {
+        const linked = linkCompanySampleBookings(existing, read('bookings', []));
+        if (linked.workflow !== existing) {
+          save('workflow', linked.workflow);
+          save('bookings', linked.bookings);
+        }
+        const favorites = read('favorites', null);
+        if (Array.isArray(favorites)) {
+          save('favorites', [...new Set(favorites.map(id => featuredHelpers.find(helper => helper.legacyId === id)?.id || id))]);
+        }
+        save(companyTeamSeedKey, true);
+      }
+      if (!storage.getItem(storagePrefix + helperPhotoSeedKey)) {
+        const workflow = read('workflow', initialWorkflow);
+        const { helper } = workflow;
+        if (helper?.sample && isSameHelperName(helper.name, 'Seif Adel') && helper.avatar === formerSeifAvatar) {
+          save('workflow', {
+            ...workflow, helper: { ...helper, avatar: sampleSeifPhoto },
+            team: (workflow.team || []).map(member => member.id === registeredHelperId && member.image === formerSeifAvatar
+              ? { ...member, image: sampleSeifPhoto } : member),
+          });
+        }
+        save(helperPhotoSeedKey, true);
+      }
+      return;
+    }
     const today = dateKey(now);
     const savedWorkflow = read('workflow', initialWorkflow);
     let workflow = { ...initialWorkflow, ...savedWorkflow };
@@ -139,7 +209,7 @@ export function initializePrototypeData(storage, { initialWorkflow, products = [
     const hasHelperProfile = helper.name?.trim() || helper.ready || helper.experience > 0 || helper.bio ||
       helper.documents?.length || Object.keys(helper.documentSlots || {}).length || helper.serviceRates || helper.workWindow;
     if (!hasHelperProfile) {
-      workflow = updateProfessionalProfile(workflow, sampleHelper(today), seifAvatar);
+      workflow = updateProfessionalProfile(workflow, sampleHelper(today), sampleSeifPhoto);
     }
     const company = workflow.company;
     if (!company.ready && !company.name && !company.registration && !company.documents?.length && !workflow.jobs.length && !workflow.applications.length) {
@@ -150,13 +220,16 @@ export function initializePrototypeData(storage, { initialWorkflow, products = [
     const bookings = read('bookings', []);
     const samples = !bookings.length && workflow.helper.name ? makeBookingSamples(profile, workflow.helper, now) : null;
 
+    const linked = linkCompanySampleBookings(workflow, samples?.bookings || bookings);
     if (!savedProfile || savedProfile.id == null) save('profile', profile);
-    save('workflow', workflow);
+    save('workflow', linked.workflow);
     if (samples) {
       save('messages', { ...samples.messages, ...read('messages', {}) });
-      save('bookings', samples.bookings);
     }
+    if (samples || linked.workflow !== workflow) save('bookings', linked.bookings);
     save(seedKey, true);
+    save(companyTeamSeedKey, true);
+    save(helperPhotoSeedKey, true);
   } catch {
     // Storage can be unavailable. The application can still open with its built-in defaults.
   }
