@@ -2,6 +2,7 @@ import { isBookingExpired } from './bookingState.js';
 
 const minute = 60_000;
 const hour = 60 * minute;
+export const travelBuffer = helper => Math.max(0, Math.min(180, Number(helper?.travelBufferMinutes) || 0)) * minute;
 const scheduledStatuses = new Set(['Confirmed', 'Active', 'Trial', 'Issue reported', 'Completion pending', 'Completed', 'Reviewed']);
 const requestStatuses = new Set(['Requested', 'Changes proposed', 'Accepted', 'Agreement signed', 'Summary ready']);
 export const scheduleFilters = ['Requests', 'Upcoming', 'Active', 'Completed', 'Cancelled'];
@@ -82,13 +83,15 @@ export function scheduleHistory(bookings, filter, now) {
     });
 }
 
-export function helperWorkHours(key, profile) {
+export function helperWorkHours(key, profile, { ignorePause = false } = {}) {
   const day = parseDate(key);
   if (!day) return { kind: 'unknown' };
   const outsideAvailability = profile.availabilityType === 'dates'
     ? !profile.availableDates?.includes(key)
     : profile.days && !profile.days.includes(day.getDay());
-  if (profile.available === false || profile.unavailableDates?.includes(key) || outsideAvailability) {
+  const onLeave = profile.leavePeriods?.some(period => period.start <= key && key <= period.end);
+  if ((!ignorePause && (profile.available === false || profile.active === false ||
+    (profile.unavailableUntil && key <= profile.unavailableUntil))) || profile.unavailableDates?.includes(key) || onLeave || outsideAvailability) {
     return { kind: 'unavailable' };
   }
   const start = atTime(day, profile.workWindow?.start);
@@ -134,15 +137,21 @@ export function buildScheduleDay(bookings, key, { helper, now = new Date() } = {
   const bounds = dayBounds(key);
   const { occupied, unscheduled } = dayBookings(bookings, key, bounds);
   const work = helper ? helperWorkHours(key, helper) : { kind: 'free' };
+  const buffer = travelBuffer(helper);
   const rows = [];
-  function addGap(start, end) {
+  function addGap(start, end, beforeAppointment = false, afterAppointment = false) {
     if (end <= start) return;
     const add = (from, to, availability) => {
       if (to > from) rows.push({ type: 'gap', start: from, end: to, availability });
     };
     if (work.kind === 'working') {
       add(start, Math.min(end, work.start), 'outside');
-      add(Math.max(start, work.start), Math.min(end, work.end), 'available');
+      const from = Math.max(start, work.start), to = Math.min(end, work.end);
+      const bufferEnd = afterAppointment ? Math.min(to, Math.max(from,start+buffer)) : from;
+      const bufferStart = beforeAppointment ? Math.max(bufferEnd, Math.min(to,end-buffer)) : to;
+      add(from,bufferEnd,'travel');
+      add(bufferEnd,bufferStart,'available');
+      add(bufferStart,to,'travel');
       add(Math.max(start, work.end), end, 'outside');
     } else {
       add(start, end, work.kind);
@@ -151,9 +160,9 @@ export function buildScheduleDay(bookings, key, { helper, now = new Date() } = {
 
   let occupiedUntil = bounds.start;
   occupied.forEach((entry, index) => {
-    addGap(occupiedUntil, entry.start);
-    const concurrent = entry.end > entry.start && (entry.start < occupiedUntil ||
-      occupied.slice(index + 1).some(next => next.start < entry.end && next.end > next.start));
+    addGap(occupiedUntil, entry.start, true, index>0);
+    const concurrent = entry.end > entry.start && ((index>0 && entry.start < occupiedUntil+buffer) ||
+      occupied.slice(index + 1).some(next => next.start < entry.end+buffer && next.end > next.start));
     rows.push({
       ...entry, concurrent,
       outsideAvailability: helper && (work.kind === 'unavailable' ||
@@ -161,7 +170,7 @@ export function buildScheduleDay(bookings, key, { helper, now = new Date() } = {
     });
     occupiedUntil = Math.max(occupiedUntil, entry.end);
   });
-  addGap(occupiedUntil, bounds.end);
+  addGap(occupiedUntil,bounds.end,false,occupied.length>0);
 
   if (+now >= bounds.start && +now < bounds.end) {
     const time = Math.floor(+now / minute) * minute;

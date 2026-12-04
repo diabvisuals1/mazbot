@@ -3,6 +3,7 @@ import {
   helperConversationPath, helperThreadKey, verificationState,
 } from './helperDashboard.js';
 import { companyBookings, companyId, companyTeam } from './companyWorkspace.js';
+import { operationalUpdates } from './bookingMessages.js';
 
 function helperNotifications({ workflow, bookings, messages, chatMeta }, today) {
   const helper = workflow.helper;
@@ -74,7 +75,7 @@ function helperNotifications({ workflow, bookings, messages, chatMeta }, today) 
 }
 
 export function getPersonaNotifications(app, today) {
-  if (app.workflow.role === 'helper') return helperNotifications(app, today);
+  if (app.workflow.role === 'helper') return [...operationalUpdates(app),...helperNotifications(app, today)];
   if (app.workflow.role === 'company') {
     const items = companyBookings(app.bookings, app.workflow).map(booking => ({
       key: 'booking-' + booking.id,
@@ -94,7 +95,7 @@ export function getPersonaNotifications(app, today) {
       if (report.companyId !== companyId(app.workflow) && !items.some(item => item.key === 'booking-' + report.bookingId)) continue;
       items.push({key:'support-'+report.id,title:'Support request · '+report.status,detail:'Company support',visual:'support',to:'/company/active',at:report.updatedAt||report.createdAt});
     }
-    return items.sort((a,b)=>(b.at||'').localeCompare(a.at||''));
+    return [...operationalUpdates(app),...items].sort((a,b)=>(b.at||'').localeCompare(a.at||''));
   }
   const bookings = app.bookings.slice(-5).reverse().map(booking => ({
     key: 'booking-' + booking.id, title: booking.service + ' · ' + booking.status,
@@ -105,5 +106,5 @@ export function getPersonaNotifications(app, today) {
     key: 'order-' + order.id, title: 'Order ' + order.status,
     detail: 'Your store order has an update', to: '/orders/' + order.id, visual: 'order',
   })) : [];
-  return [...bookings, ...orders];
+  return [...operationalUpdates(app),...bookings, ...orders];
 }

@@ -1,9 +1,9 @@
-import React,{useState,useEffect,lazy,Suspense} from 'react';
+import React,{useRef,useState,useEffect,lazy,Suspense} from 'react';
 import {useNavigate,useLocation} from 'react-router-dom';
 import {useApp} from '../context/ScreenContext.jsx';
 import {BrandVisual} from '../components/BrandVisual.jsx';
 import {services,localDate,serviceRate,uid} from '../data/workflow.js';
-import { appointmentFits, canDiscoverHelper } from '../data/helperDashboard.js';
+import { canDiscoverHelper, coversServiceArea } from '../data/helperDashboard.js';
 import { profilePortrait } from '../data/helperPortrait.js';
 import '../styles/booking-form.css';
 const BookingMap=lazy(()=>import('../components/BookingMap.jsx'));
@@ -14,20 +14,35 @@ export default function BookingForm(){
  useEffect(()=>{document.querySelector('.app-scroll')?.scrollTo({top:0,behavior:'instant'});},[step]);
  const r=app.workflow.requirements,service=direct?app.service:(r.service||app.service);
  const [error,setError]=useState(''),[sending,setSending]=useState(false);
+ const submitted=useRef(false);
+ const [savedNotice,setSavedNotice]=useState('');
  const patch=v=>app.setWorkflow(w=>({...w,requirements:{...w.requirements,...v}}));
  const toggle=(key,value)=>patch({[key]:(r[key]||[]).includes(value)?r[key].filter(x=>x!==value):[...(r[key]||[]),value]});
  const tasks=taskOptions[service]||['Daily support','Personal assistance','Household tasks','Errands'];
+ function savePreferences(){
+   const preferences={ service, tasks:r.tasks||[], mustHaves:r.mustHaves||[], notes:r.notes||'', workType:r.workType,
+     hours:r.hours, budget:r.budget, minBudget:r.minBudget, days:r.days||[] };
+   app.setProfile(current=>({...current,bookingPreferences:preferences}));
+   setSavedNotice('Household preferences saved.');
+ }
+ function usePreferences(){
+   const preferences=app.profile.bookingPreferences;
+   if(!direct)app.setService(preferences.service);
+   patch({...preferences,service:direct?service:preferences.service,tasks:preferences.service===service||!direct?preferences.tasks:[]});
+   setSavedNotice('Preferences added to this request.');
+ }
  function submit(e){e.preventDefault();setError('');if(step===1){if(Number(r.minBudget||0)>Number(r.budget)){setError('Your maximum budget must be higher than the minimum.');return;}go(pathname+'?step=2');return;}
- if(!r.days?.length){setError('Choose at least one day.');return;}if(r.date<localDate()){setError('Choose today or a future date.');return;}
+ if(!r.days?.length){setError('Choose at least one day.');return;}if(!(Date.parse(r.date+'T'+r.time)>Date.now())){setError('Choose a future appointment time.');return;}
  app.setService(service);app.setBookingDraft({...r});
- if(!direct){app.setFilters({service,budget:Number(r.budget),rating:0,date:r.date,days:r.days,hours:r.hours,minBudget:Number(r.minBudget||0)});go('/helpers');return;}
+ if(!direct){app.setFilters({service,budget:Number(r.budget),rating:0,date:r.date,time:r.time,address:r.address,days:r.days,hours:r.hours,minBudget:Number(r.minBudget||0)});go('/helpers');return;}
  const helper=app.workflow.team.find(member=>member.id===app.workflow.selectedHelper?.id)||app.workflow.selectedHelper;
  const selected=helper?.name===app.person?helper:app.workflow.team.find(member=>member.name===app.person);
  if(selected&&(!canDiscoverHelper(selected)||selected.active===false)){setError('This helper is currently unavailable. Choose another helper.');return;}
- if(selected?.companyId&&!appointmentFits({helperId:selected.id,helper:selected.name},r,app.bookings,selected)){setError('Choose a time within the helper’s availability.');return;}
+ if(selected&&!coversServiceArea(selected,r.address)){setError('Choose an address within the helper’s service area.');return;}
+ if(selected&&!app.checkAppointment({helperId:selected.id,helper:selected.name},r,selected)){setError('Choose a time within the helper’s availability.');return;}
  const rate=serviceRate(selected,service);
  const price=rate.amount == null ? app.helperPrice : Number(rate.amount)*(rate.unit==='hour'?Number(r.hours):1);
- if(sending)return;setSending(true);
+ if(submitted.current)return;submitted.current=true;setSending(true);
  const b={...r,id:uid(),agreementVersion:2,replacementFor:app.workflow.replacementFor||null,helper:app.person,helperId:selected?.id,companyId:selected?.companyId,helperImage:profilePortrait(selected),ownerId:app.profile.id,owner:app.profile.name,service,price,trialRequired:!!r.trial,notes:[r.notes,(r.tasks||[]).join(', '),(r.mustHaves||[]).join(', ')].filter(Boolean).join('\n'),requirements:{...r,service},status:'Requested',createdAt:new Date().toISOString(),history:[{status:'Requested',role:'owner',at:new Date().toISOString()}]};
  app.setBookings(old=>[...old,b]);app.setWorkflow(w=>({...w,selectedBooking:b.id,replacementFor:null}));app.setBookingDraft(null);go('/flow/bookings/'+b.id);
  }
@@ -43,5 +58,10 @@ export default function BookingForm(){
  <section className="booking-card mint"><h2>Which days?</h2><div className="booking-chips booking-days">{['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map((v,i)=><button key={v} type="button" aria-pressed={(r.days||[]).includes(i)} onClick={()=>toggle('days',i)}>{v}</button>)}</div></section>
  <section className="booking-card mint"><div className="booking-section-heading"><BrandVisual context="booking"/><h2>Your daily rhythm</h2></div><div className="booking-fields"><label>Starts at<input required type="time" value={r.time} onChange={e=>patch({time:e.target.value})}/></label><label>Hours per visit<select value={r.hours} onChange={e=>patch({hours:Number(e.target.value)})}>{[2,4,6,8,10,12].map(n=><option key={n} value={n}>{n} hours</option>)}</select></label></div></section>
  <section className="booking-card peach"><label className="booking-toggle"><span><strong>Start with a paid trial</strong><small>Meet your helper before committing.</small></span><input type="checkbox" checked={!!r.trial} onChange={e=>patch({trial:e.target.checked})}/></label></section><p className="booking-footnote">{direct?'Your requirements are included in the booking request.':'Find helpers who match your service, budget and schedule.'}</p></>}
+ {step===1&&<details className="booking-card white"><summary>Household preferences</summary>
+   {app.profile.bookingPreferences&&<button type="button" className="professional-link" onClick={usePreferences}>Use saved preferences</button>}
+   <button type="button" className="professional-link" onClick={savePreferences}>Save these preferences</button>
+   {savedNotice&&<p role="status">{savedNotice}</p>}
+ </details>}
  {error&&<p role="alert" className="booking-error">{error}</p>}<div className="booking-actions">{step===2&&<button type="button" className="booking-previous" onClick={()=>go(pathname)}>← Edit needs</button>}<button className="booking-next" disabled={sending}>{step===1?'Next: location & schedule':direct?'Request booking':'Show matching helpers'} <span>→</span></button></div></form></main>
 }

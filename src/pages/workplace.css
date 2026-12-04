@@ -1,0 +1,13 @@
+.work-diff dd { display: grid; gap: 4px; text-align: end; }
+.work-diff del { color: var(--petrol); opacity: .8; }
+.work-diff strong { color: var(--dark-petrol); }
+.work-messages { min-height: 160px; display: flex; flex-direction: column; gap: 8px; }
+.work-messages > p:not(.message) { padding: 12px; font-size: 13px; }
+.work-compose .flow-field { margin-bottom: 8px; }
+.work-capacity-day { border-block-start: 1px solid var(--cream); padding-block: 8px; }
+.work-capacity-day summary { min-height: 44px; padding-block: 10px; cursor: pointer; }
+.work-metric-bar { width: 100%; height: 12px; border: 0; border-radius: 10px; overflow: hidden; background: var(--cream); accent-color: var(--petrol); }
+.work-metric-bar::-webkit-progress-bar, .work-metric-bar::-webkit-meter-bar { border: 0; border-radius: inherit; background: var(--cream); }
+.work-metric-bar::-webkit-progress-value, .work-metric-bar::-webkit-meter-optimum-value,
+.work-metric-bar::-webkit-meter-suboptimum-value, .work-metric-bar::-webkit-meter-even-less-good-value { background: var(--petrol); }
+.work-metric-bar::-moz-progress-bar, .work-metric-bar::-moz-meter-bar { background: var(--petrol); }

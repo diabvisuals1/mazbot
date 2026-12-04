@@ -50,8 +50,10 @@ See `docs/IMPLEMENTATION.md` for the screen inventory, flow decisions, and testi
 
 Start at `/start` for onboarding, phone-code preview and role selection. Preview code: `123456`. Switch roles through `/roles` or Profile ? Switch persona.
 
-The owner, helper and company workspaces share booking records in this browser. Requests support accept/decline, proposed changes, agreement, optional equipment, preview payment, trial, support, replacement, refund review, completion and reviews. Companies can publish jobs and review helper applications. Checkout records an order and retains its history.
+The owner, helper and company workspaces share booking records in this browser. Requests support accept/decline, proposed changes, agreement, optional equipment, preview payment, trial, support, replacement, refund review, completion and reviews. Checkout records an order and retains its history.
 
-`docs/flow-coverage.json` maps every group of nodes in the supplied Complete Connected User Flow to its route and state. `docs/route-audit.json` records the route inspection. Run state-transition checks with `node --test tests/booking-flow.test.mjs`.
+Owners can compare helpers by availability, rates and service area. Helpers can manage working hours and leave, use the service checklist, request more time, and see their recorded earnings. Companies can review capacity, assign helpers, manage issues and replacements, and view booking and earnings activity. The existing Company jobs screen remains separate from service bookings. The Helper job marketplace is inactive.
+
+`docs/flow-coverage.json` maps the supplied Complete Connected User Flow to routes and states. `docs/route-audit.json` records the original route inspection. See [the UX audit and screenshots](docs/MAZBOT_UX_AUDIT.md) for the expansion and its verification. Run the full suite with `node --test tests`.
 
 Authentication/SMS, document verification, payments/refunds/payouts, streaming, messaging and cross-device synchronization still require real external services. Uploaded document names are stored locally; document contents are not uploaded. The local role switch is a prototype tool, not a production authorization system.

@@ -1,13 +1,16 @@
 import React from "react";
 import { useState, useEffect, useRef } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { AnimatedNumber, LivingArt } from "../components/Experience.jsx";
 import { useApp } from "../context/ScreenContext.jsx";
 import { BrandVisual, BrandIcon } from "../components/BrandVisual.jsx";
-import { BookingHelperPortrait } from "../components/HelperPortrait.jsx";
+import HelperPortrait, { BookingHelperPortrait } from "../components/HelperPortrait.jsx";
 import { Header, Button, Field } from "../components/Primitives.jsx";
-import { getHelperConversation, helperThreadKey } from "../data/helperDashboard.js";
+import { getHelperConversation, helperConversationPath, helperThreadKey } from "../data/helperDashboard.js";
+import { companyChannel, teamChannelForPath } from '../data/bookingMessages.js';
+import { helperOwnerConversations } from '../data/helperMessages.js';
+import '../styles/helper-inbox.css';
 export function Booking() {
   const app = useApp(),
     navigate = useNavigate();
@@ -222,31 +225,44 @@ export function Account() {
     </>
   );
 }
-export function Conversation() {
+export function Conversation({ channelType }) {
   const app = useApp();
-  const { search } = useLocation();
+  const { pathname, search } = useLocation();
+  const { id } = useParams();
   const reduced=useReducedMotion(),list=useRef(null),composer=useRef(null),stickToBottom=useRef(true);
   const navigate = useNavigate();
   const [text, setText] = useState("");
   const isHelper = app.workflow.role === 'helper';
-  const booking = isHelper
-    ? getHelperConversation(app.bookings, app.workflow.helper, search)
+  const booking = channelType === 'company-booking' ? app.bookings.find(b => String(b.id) === id)
+    : channelType === 'team' ? null : isHelper ? getHelperConversation(app.bookings, app.workflow.helper, search)
     : app.bookings.find(b => b.id === app.workflow.selectedBooking && b.helper === app.person);
-  const thread = booking ? helperThreadKey(booking) : isHelper ? null : app.person;
+  const channel = channelType === 'team' ? teamChannelForPath(app.workflow, pathname) : channelType === 'company-booking'
+    ? companyChannel(booking, app.workflow, new URLSearchParams(search).get('channel')) : null;
+  const thread = channelType ? channel?.key : booking ? helperThreadKey(booking) : isHelper ? null : app.person;
   const messages = app.messages[thread] || [];
   const latestMessageId = messages.at(-1)?.id;
-  const {setChatMeta} = app;
+  const { setChatMeta } = app;
+  const role = app.workflow.role;
   useEffect(() => {
-    if (!isHelper || !thread || latestMessageId == null) return;
+    if ((!channelType && !isHelper) || !thread || latestMessageId == null) return;
+    if (channelType) {
+      setChatMeta(current => current.operationalRead?.[role]?.[thread] === latestMessageId ? current : {
+        ...current, operationalRead: { ...current.operationalRead, [role]: { ...current.operationalRead?.[role], [thread]: latestMessageId } },
+      });
+      return;
+    }
     setChatMeta(current => current.helperReadThrough?.[thread] === latestMessageId ? current : {
       ...current,
       helperReadThrough: { ...current.helperReadThrough, [thread]: latestMessageId },
     });
-  }, [isHelper, thread, latestMessageId, setChatMeta]);
+  }, [channelType, isHelper, role, thread, latestMessageId, setChatMeta]);
   const [showLatest,setShowLatest]=useState(false);
   useEffect(()=>{const el=list.current;if(!el||!stickToBottom.current)return;const frame=requestAnimationFrame(()=>el.scrollTo({top:el.scrollHeight,behavior:reduced?'auto':'smooth'}));return()=>cancelAnimationFrame(frame);},[messages.length,reduced]);
   const onMessageScroll=()=>{const el=list.current;if(!el)return;const near=el.scrollHeight-el.scrollTop-el.clientHeight<64;stickToBottom.current=near;setShowLatest(!near&&messages.length>1);};
-  const recipient = app.workflow.role==='helper' ? booking?.owner || 'Home owner' : app.person;
+  const related = isHelper && !channelType && booking ? helperOwnerConversations(app, booking) : [];
+  const current = related.find(item => item.booking.id === booking.id);
+  const recipient = channel?.label || (isHelper ? current?.name || booking?.owner || 'Homeowner' : app.person);
+  const scopedChat = isHelper || Boolean(channelType);
   const selectedHelper=app.workflow.selectedHelper;
   const conversationHelper=booking || { helper:recipient, helperId:selectedHelper?.name===recipient ? selectedHelper.id : undefined };
   const send = (e) => {
@@ -260,20 +276,32 @@ export function Conversation() {
     setShowLatest(false);
     setText("");
   };
+  if (channelType && !channel) return <main className="new-content"><h2>Conversation unavailable</h2>
+    <Button onClick={() => navigate(isHelper ? '/chats' : '/company/messages')}>Back to messages</Button></main>;
   return (
     <>
       <Header title={recipient} subtitle="Conversation" />
-      <main className="conversation">
+      <main className={'conversation' + (scopedChat ? ' conversation--helper' : '')}>
         <div className="chat-intro">
-          {isHelper ? <img src="/assets/home-avatar.svg" alt="" /> :
+          {scopedChat ? <HelperPortrait name={recipient} photo={channel?.photo || current?.photo || (!channelType && booking?.ownerAvatar)} /> :
             <BookingHelperPortrait booking={conversationHelper}/>}
           <h3>{recipient}</h3>
-          <p>{booking ? booking.service + ' · ' + booking.status : isHelper ? 'Discuss this booking with the house owner.' : 'Ask about services and availability.'}</p>
+          <p>{booking ? booking.service + ' · ' + booking.status : channelType === 'team' ? 'Company team' : 'Ask about services and availability.'}</p>
         </div>
+        {related.length > (current ? 1 : 0) && <label className="helper-conversation-booking">
+          <span>Booking</span>
+          <select value={String(booking.id)} onChange={event => navigate(helperConversationPath({ id: event.target.value }), { replace: true, state: { switchBookingThread: true } })}>
+            {!current && <option value={String(booking.id)}>{[booking.service, booking.date].filter(Boolean).join(' · ')}</option>}
+            {related.map(({ booking: entry, unread }) => <option key={entry.id} value={String(entry.id)}>
+              {[entry.service, entry.date, entry.status, unread ? unread + ' unread' : ''].filter(Boolean).join(' · ')}
+            </option>)}
+          </select>
+        </label>}
         <div className="message-list" ref={list} onScroll={onMessageScroll} role="log" aria-label={'Messages with '+recipient} aria-live="polite" aria-relevant="additions text">
-          {!isHelper && <p className="message incoming">
+          {!scopedChat && <p className="message incoming">
             Hello! How can I help with your home today?
           </p>}
+          {scopedChat && !messages.length && <p className="message-saved">No messages yet. Send a message to start the conversation.</p>}
           {messages.map((m) => (
             <motion.p
               initial={reduced?false:{ y: 7, opacity: 0 }}
@@ -281,6 +309,7 @@ export function Conversation() {
               transition={{duration:.18,ease:[.22,1,.36,1]}}
               className={'message '+(!m.sender||m.sender===app.workflow.role?'outgoing':'incoming')}
               key={m.id}
+              dir={scopedChat ? 'auto' : undefined}
             >
               {m.text}
             </motion.p>
@@ -288,7 +317,7 @@ export function Conversation() {
           {messages.length>0&&<p className="message-saved">Saved</p>}
         </div>
         {showLatest&&<motion.button className="chat-jump-latest" initial={{opacity:0,scale:.8}} animate={{opacity:1,scale:1}} aria-label="Jump to latest message" onClick={()=>{stickToBottom.current=true;setShowLatest(false);list.current?.scrollTo({top:list.current.scrollHeight,behavior:reduced?'auto':'smooth'})}}>↓</motion.button>}
-        {!isHelper && !messages.length&&<div className="chat-suggestions">{["Are you available this week?","What services do you offer?","Can we discuss the booking?"].map(t=><button key={t} onClick={()=>{setText(t);composer.current?.focus()}}>{t}</button>)}</div>}
+        {!scopedChat && !messages.length&&<div className="chat-suggestions">{["Are you available this week?","What services do you offer?","Can we discuss the booking?"].map(t=><button key={t} onClick={()=>{setText(t);composer.current?.focus()}}>{t}</button>)}</div>}
         {thread && <form className="composer" onSubmit={send}>
           <input
             ref={composer}
@@ -302,7 +331,7 @@ export function Conversation() {
             Send
           </Button>
         </form>}
-        <Button onClick={() => navigate(booking ? '/flow/bookings/'+booking.id : app.workflow.role==='owner'?'/booking':'/helper/requests')}>{booking ? 'View booking request' : app.workflow.role==='owner'?'Continue to booking':'View requests'}</Button>
+        {channelType !== 'team' && <Button onClick={() => navigate(booking ? '/flow/bookings/'+encodeURIComponent(booking.id) : role==='owner'?'/booking':'/helper/requests')}>{booking ? scopedChat ? 'View booking' : 'View booking request' : role==='owner'?'Continue to booking':'View requests'}</Button>}
       </main>
     </>
   );

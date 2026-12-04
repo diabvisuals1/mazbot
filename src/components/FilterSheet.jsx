@@ -10,7 +10,8 @@ export default function FilterSheet() {
   const app = useApp();
   const navigate = useNavigate();
   const [draft, setDraft] = useState(app.filters);
-  const matches=discoveryHelpers(app.workflow).filter(h=>matchesHelper(h,draft)).length;
+  const matches=discoveryHelpers(app.workflow).filter(h=>matchesHelper(h,draft) &&
+    (!draft.date || !draft.time || app.checkAppointment({helper:h.name,helperId:h.id},draft,h))).length;
   const set = (key, value) => setDraft((v) => ({ ...v, [key]: value }));
   useEffect(() => {
     const el = ref.current;

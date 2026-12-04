@@ -4,17 +4,20 @@ import { useNavigate } from 'react-router-dom';
 import { useApp } from '../context/ScreenContext.jsx';
 import Dialog from '../components/Dialog.jsx';
 import { BrandVisual } from '../components/BrandVisual.jsx';
-import { appointmentFits, getHelperBooking, getServiceEarnings, helperBookingGroup, helperBookingStatus, helperConversationPath, helperHomePath } from '../data/helperDashboard.js';
-import { localDate, roleNames, transitionBooking } from '../data/workflow.js';
+import { getHelperBooking, getServiceEarnings, helperBookingGroup, helperBookingStatus, helperConversationPath, helperHomePath, registeredHelperId } from '../data/helperDashboard.js';
+import { localDate, transitionBooking } from '../data/workflow.js';
+import { canStartService } from '../data/bookingState.js';
+import { BookingActivity, CompanyContact, TermsComparison } from './Workplace.jsx';
 import { Action, Card, Empty, Form, Input, Shell, Textarea, money } from './FlowControls.jsx';
 import '../styles/helper-journey.css';
 
 const dateFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 const timeFormat = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: true });
-const duration = booking => booking.requirements?.hours ?? 2;
+const duration = booking => booking.requirements?.hours ?? booking.hours ?? 2;
 const bookedPayment = booking => getServiceEarnings(booking) > 0 ? 'Payment recorded' : 'Payment pending';
 
 function appointmentLabel(booking) {
+  if (!booking) return 'Schedule to be confirmed';
   const date = new Date(booking.date + 'T12:00:00');
   const time = new Date(booking.date + 'T' + booking.time);
   if (!Number.isFinite(date.getTime())) return 'Schedule to be confirmed';
@@ -73,13 +76,14 @@ export function HelperBookingDetail({ id }) {
   const pendingPayment = ['Agreement signed', 'Summary ready'].includes(status);
   const finished = ['Completed', 'Reviewed'].includes(status);
   const close = () => setSheet(null);
+  const conflicts = status==='Requested' && !app.checkAppointment(booking,booking,app.workflow.helper);
   const submit = (event, data = {}) => {
     const terms = event === 'propose' ? data.proposal : event === 'acceptChanges' ? booking.proposal : booking;
-    if (['accept', 'propose', 'acceptChanges', 'sign'].includes(event) && !appointmentFits(booking, terms, app.bookings, app.workflow.helper)) {
+    if (['accept', 'propose', 'acceptChanges', 'sign'].includes(event) && !app.checkAppointment(booking,terms,app.workflow.helper)) {
       throw Error('This time conflicts with your availability or another booking. Suggest a different time.');
     }
     const updated = transitionBooking(booking, event, 'helper', data);
-    app.setBookings(old => old.map(b => b.id === booking.id ? updated : b));
+    app.setBookings(old => old.map(b => b === booking ? updated : b));
     setError('');
     close();
   };
@@ -103,23 +107,19 @@ export function HelperBookingDetail({ id }) {
   const openTerms = () => setSheet('terms');
   const confirmation = {
     decline: ['Decline this request?', 'This request will close and stay in your booking history.', 'Decline Request', () => act('decline')],
-    start: ['Start this service?', 'The house owner will see that your service has started.', 'Start Service', () => act('start', { startedAt: new Date().toISOString() })],
-    complete: ['Mark service as completed?', modern ? 'The house owner will be asked to confirm completion.' : 'This will record the service as completed.', 'Mark as Completed', () => act('complete', { completionRequestedAt: new Date().toISOString() })],
   }[sheet];
 
   return <Shell title="Booking details">
     {summary}
     {status === 'Requested' && <>
-      <Action onClick={() => act('accept')}>Accept Request</Action>
+      {conflicts&&<p className="flow-note">This time overlaps your availability or another booking. Suggest a different time.</p>}
+      <Action disabled={conflicts} onClick={() => act('accept')}>Accept Request</Action>
       <Action secondary onClick={openTerms}>Suggest Changes</Action>
       <Action secondary onClick={() => setSheet('decline')}>Decline Request</Action>
     </>}
     {status === 'Changes proposed' && <Card tone="peach">
       <h2>{otherProposed ? 'The house owner suggested changes' : 'Awaiting a response'}</h2>
-      <p>{appointmentLabel(booking.proposal)} · {booking.proposal?.hours ?? duration(booking)} hours</p>
-      <strong>{money(booking.proposal?.price)}</strong>
-      {booking.proposal?.terms && <p>{booking.proposal.terms}</p>}
-      {booking.proposal?.changeNote && <p>{booking.proposal.changeNote}</p>}
+      <TermsComparison booking={booking}/>
       {otherProposed && <>
         <Action onClick={() => act('acceptChanges')}>Accept Changes</Action>
         <Action secondary onClick={openTerms}>Suggest Changes</Action>
@@ -134,9 +134,9 @@ export function HelperBookingDetail({ id }) {
       {modern && <Action secondary onClick={openTerms}>Suggest Changes</Action>}
     </Card>}
     {pendingPayment && <Card tone="peach"><h2>Awaiting payment</h2><p>The house owner needs to confirm payment before the service can start.</p><strong>{money(booking.price)} expected earnings</strong></Card>}
-    {status === 'Confirmed' && <Card tone="peach"><h2>Booking confirmed</h2><p>{booking.date > localDate() ? 'Upcoming service' : 'Ready to start'}</p><p>{bookedPayment(booking)} · {money(booking.price)}</p><Action onClick={() => setSheet('start')}>{booking.trialRequired ? 'Start Trial' : 'Start Service'}</Action></Card>}
+    {status === 'Confirmed' && <Card tone="peach"><h2>Booking confirmed</h2><p>{canStartService(booking) ? 'Ready to start' : 'Upcoming service'}</p><p>{bookedPayment(booking)} · {money(booking.price)}</p><Action to={'/helper/service/'+booking.id}>Open Service Workspace</Action></Card>}
     {status === 'Trial' && <Card><h2>Trial in progress</h2><p>The house owner can decide whether to continue.</p></Card>}
-    {status === 'Active' && <Card><h2>Service in progress</h2><div className="flow-progress"><span>Confirmed</span><span>Started</span><span>In progress</span></div><Action onClick={() => setSheet('complete')}>Mark as Completed</Action></Card>}
+    {status === 'Active' && <Card><h2>Service in progress</h2><div className="flow-progress"><span>Confirmed</span><span>Started</span><span>In progress</span></div><Action to={'/helper/service/'+booking.id}>Open Service Workspace</Action></Card>}
     {status === 'Completion pending' && <Card><h2>Awaiting completion confirmation</h2><p>The house owner will confirm the service. Payment details are in Earnings.</p><Action secondary to="/helper/earnings">View Earnings</Action></Card>}
     {status === 'Issue reported' && <Card><h2>Support request saved</h2><p>{booking.issue}</p></Card>}
     {finished && <Card tone="peach"><h2>Service completed</h2><p>{money(getServiceEarnings(booking))} recorded service earnings</p><p>{bookedPayment(booking)}</p><Action secondary to={booking.review ? '/helper/reviews' : '/helper/earnings'}>{booking.review ? 'See Review' : 'View Earnings'}</Action><Action to={helperHomePath}>Done</Action></Card>}
@@ -148,11 +148,13 @@ export function HelperBookingDetail({ id }) {
     {error && <p className="flow-error" role="alert">{error}</p>}
     {!isClosed && !finished && <Action secondary onClick={() => go(helperConversationPath(booking))}>Message House Owner</Action>}
     {['Confirmed','Trial','Active','Completion pending'].includes(status) && <Action secondary onClick={() => setSheet('support')}>Report a Problem</Action>}
-    {!!booking.history?.length && <details className="flow-card"><summary>Booking history</summary><ol className="flow-history">{booking.history.map((entry, index) => <li key={index}><strong>{entry.status}</strong><small>{roleNames[entry.role]} · {new Date(entry.at).toLocaleString('en-GB')}</small>{entry.proposal && <p>{appointmentLabel(entry.proposal)} · {money(entry.proposal.price)}{entry.proposal.changeNote && ' · ' + entry.proposal.changeNote}</p>}</li>)}</ol></details>}
+    <CompanyContact booking={booking}/>
+    <BookingActivity booking={booking}/>
     {sheet === 'terms' && <EditBookingTerms booking={booking} close={close} submit={proposal => submit('propose', { proposal })}/>}
     {sheet === 'support' && <BookingSheet title="Report a problem" close={close}><Form label="Send to Support" submit={data => {
       if (status === 'Completion pending') {
-        const report = { id: crypto.randomUUID(), bookingId: booking.id, submittedBy: 'helper', status: 'Open', text: data.issue, createdAt: new Date().toISOString() };
+        const report = { id: crypto.randomUUID(), bookingId: booking.id, submittedBy: 'helper', helperId:app.workflow.helper.id||registeredHelperId,
+          status: 'Open', text: data.issue, createdAt: new Date().toISOString() };
         app.setWorkflow(old => ({ ...old, reports: [...old.reports, report] }));
         app.setToast('Support request saved');
         close();

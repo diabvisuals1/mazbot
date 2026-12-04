@@ -1,4 +1,5 @@
 import { isBookingExpired } from './bookingState.js';
+import { bookingTime, helperWorkHours, parseDate, travelBuffer } from './schedule.js';
 
 export const helperHomePath = '/helper/home';
 export const registeredHelperId = 'registered-helper';
@@ -29,14 +30,16 @@ export function getHelperConversation(bookings, helper, search) {
 
 export function getHelperSupportReports(reports, bookings, helper) {
   return reports.filter(report => {
-    if (report.bookingId == null) return report.submittedBy === 'helper';
-    return (report.submittedBy == null || report.submittedBy === 'helper') &&
-      Boolean(getHelperBooking(bookings, helper, report.bookingId));
+    if (report.bookingId == null) return report.submittedBy === 'helper' &&
+      (report.helperId || registeredHelperId) === (helper.id || registeredHelperId);
+    const booking=getHelperBooking(bookings,helper,report.bookingId);
+    return Boolean(booking) && (report.submittedBy == null || report.submittedBy === 'helper') &&
+      (report.helperId ? report.helperId===(helper.id||registeredHelperId) : !booking.replacementAssignment);
   });
 }
 
 export function helperThreadKey(booking) {
-  return 'booking:' + booking.id;
+  return 'booking:' + booking.id + (booking.replacementAssignment && booking.helperId ? ':helper:' + booking.helperId : '');
 }
 
 export function getHelperUnread(messages, chatMeta, booking) {
@@ -74,21 +77,25 @@ export function getServiceEarnings(booking) {
   return Math.max(0, Math.min(Number(booking.price) || 0, (Number(booking.paid) || 0) - (Number(booking.equipmentTotal) || 0)));
 }
 
+export const occupiesHelperTime = booking => ['Accepted','Agreement signed','Summary ready','Confirmed','Trial','Active','Issue reported','Completion pending'].includes(booking.status);
+
 export function appointmentFits(booking, terms, bookings, helper) {
   if (!isAssignedHelper(booking, helper)) return true;
-  const { date, time } = terms;
-  const start = new Date(date + 'T' + time).getTime();
-  const hours = Number(terms.hours ?? booking.requirements?.hours ?? 2);
-  const end = start + hours * 3_600_000;
-  const day = new Date(date + 'T12:00:00').getDay();
-  const { workWindow, unavailableDates = [], days } = helper;
-  if (!Number.isFinite(start) || !Number.isFinite(end) || hours <= 0 || unavailableDates.includes(date) ||
-      (helper.availabilityType === 'dates' ? !helper.availableDates?.includes(date) : days && !days.includes(day))) return false;
-  if (workWindow?.start && (time < workWindow.start || end > new Date(date + 'T' + workWindow.end).getTime())) return false;
+  if (!terms) return false;
+  const date = terms.date ?? booking.date;
+  const hours = terms.hours ?? booking.requirements?.hours ?? booking.hours ?? 2;
+  const { start, end } = bookingTime({ date, time: terms.time ?? booking.time, hours });
+  if (start == null || end == null) return false;
+  const existingTerms = occupiesHelperTime(booking) && date === booking.date && (terms.time ?? booking.time) === booking.time &&
+    Number(hours) === Number(booking.requirements?.hours ?? booking.hours ?? 2);
+  const work = helperWorkHours(date, helper, { ignorePause: existingTerms });
+  // Existing commitments can still be fulfilled after availability settings change.
+  if (!existingTerms && (work.kind === 'unavailable' || (work.kind === 'working' && (start < work.start || end > work.end)))) return false;
+  const buffer = travelBuffer(helper);
   return !getHelperBookings(bookings, helper).some(other => {
-    if (other.id === booking.id || !['Accepted', 'Agreement signed', 'Summary ready', 'Confirmed', 'Trial', 'Active', 'Issue reported', 'Completion pending'].includes(other.status)) return false;
-    const otherStart = new Date(other.date + 'T' + other.time).getTime();
-    return start < otherStart + Number(other.requirements?.hours ?? other.hours ?? 2) * 3_600_000 && otherStart < end;
+    if (other.id === booking.id || !occupiesHelperTime(other)) return false;
+    const slot = bookingTime({ ...other, hours: other.requirements?.hours ?? other.hours ?? 2 });
+    return slot.start != null && start < slot.end + buffer && slot.start - buffer < end;
   });
 }
 
@@ -120,6 +127,9 @@ export function updateProfessionalProfile(workflow, changes, fallbackImage) {
     availabilityType: helper.availabilityType,
     availableDates: helper.availableDates,
     unavailableDates: helper.unavailableDates || [],
+    leavePeriods: helper.leavePeriods,
+    unavailableUntil: helper.unavailableUntil,
+    travelBufferMinutes: helper.travelBufferMinutes,
     experience: helper.experience,
     bio: helper.bio,
     verification: verificationState(helper.verification),
@@ -139,10 +149,10 @@ export const canDiscoverHelper = helper => !helper.companyId || (helper.publishe
 
 export function publicHelperProfile(helper) {
   const { id, name, image, services, price, serviceRates, days, workWindow, unavailableDates,
-    availableDates, availabilityType, experience, bio, location, rating, active, jobs, languages,
+    availableDates, availabilityType, leavePeriods, unavailableUntil, travelBufferMinutes, serviceAreas, experience, bio, location, rating, active, jobs, languages,
     verification, companyId, published } = helper;
   return { id, name, image, services, price, serviceRates, days, workWindow, unavailableDates,
-    availableDates, availabilityType, experience, bio, location, rating, active, jobs, languages,
+    availableDates, availabilityType, leavePeriods, unavailableUntil, travelBufferMinutes, serviceAreas, experience, bio, location, rating, active, jobs, languages,
     verification, companyId, published };
 }
 
@@ -152,9 +162,16 @@ export function matchesHelper(h, filters) {
   const price = Number(amount) * (unit === 'hour' ? Number(filters.hours || 2) : 1);
   const days = h.days || [0,1,2,3,4,5,6];
   const budget = filters.budget == null || filters.budget === '' ? Infinity : Number(filters.budget);
-  return canDiscoverHelper(h) && h.active !== false && (h.services || []).some(entry => normalizeService(entry) === service) &&
+  return canDiscoverHelper(h) && h.active !== false && coversServiceArea(h,filters.address) && (h.services || []).some(entry => normalizeService(entry) === service) &&
     price <= budget && price >= Number(filters.minBudget || 0) && Number(h.rating || 0) >= Number(filters.rating || 0) &&
     (h.availabilityType === 'dates' || !filters.days?.length || filters.days.every(day => days.includes(day))) &&
-    (!filters.date || (!h.unavailableDates?.includes(filters.date) && (h.availabilityType === 'dates'
-      ? h.availableDates?.includes(filters.date) : days.includes(new Date(filters.date + 'T12:00:00').getDay()))));
+    (!filters.date || (parseDate(filters.date) &&
+      (filters.time ? appointmentFits({ helper: h.name, helperId: h.id }, filters, [], h) :
+        helperWorkHours(filters.date, h).kind !== 'unavailable')));
+}
+
+export function coversServiceArea(helper, address) {
+  if (!address || !helper.serviceAreas?.length) return true;
+  const location=String(address).toLowerCase();
+  return helper.serviceAreas.some(area=>location.includes(area.toLowerCase()));
 }

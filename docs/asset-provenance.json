@@ -654,5 +654,11 @@
   {
     "node": "2051:2846",
     "file": "dc460.svg"
+  },
+  {
+    "file": "helper-home/earnings-wallet.png",
+    "source": "Built-in ImageGen",
+    "styleReference": "helper-home/final/schedule.png",
+    "prompt": "Use case: stylized-concept. Asset type: compact MAZBOT mobile earnings card illustration. Generate a single 3D wallet pop-out illustration. Style reference: attached original MAZBOT calendar asset is material, geometry and lighting reference only. Replace the subject entirely with a softly rounded dark petrol leather wallet (#003744), a rounded snap tab and peach (#f6905b) snap, two clean cream (#f3ebde) and pale lilac cards tucked in from the top, and one or two stylized peach and soft-gold coins at lower right with a simple inset circle, no markings. Matte clay-like molded surfaces with a restrained soft finish, realistic ambient occlusion and warm broad softbox from upper left, softly rounded bevels, beautiful premium tactile rendering. A compact composition, three-quarter front view tilted a few degrees, reasonable outer margins, facing slightly left for placing at the right of a balance card. Pure transparent background with preserved alpha, no backplate, no floor, no text, letters, currency marks, people, logos, watermark, scene or floating specks. Readable at 120 px."
   }
 ]

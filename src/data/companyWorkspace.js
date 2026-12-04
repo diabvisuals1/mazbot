@@ -1,4 +1,6 @@
-import { appointmentFits, isAssignedHelper, normalizeService, registeredHelperId, verificationState } from './helperDashboard.js';
+import { appointmentFits, coversServiceArea, isAssignedHelper, normalizeService, registeredHelperId, verificationState } from './helperDashboard.js';
+import { dateKey } from './schedule.js';
+import { dayCapacity } from './operations.js';
 import { isBookingExpired, transitionBooking } from './bookingState.js';
 import { featuredHelpers } from './featuredHelpers.js';
 
@@ -32,33 +34,42 @@ export function companyRequestGroup(booking, now = new Date()) {
 
 export function memberAvailability(member, bookings, now = new Date()) {
   if (member.active === false) return 'Inactive';
-  if (bookings.some(booking => isAssignedHelper(booking, member) && companyActiveStates.includes(booking.status) &&
-      (booking.status !== 'Confirmed' || new Date(`${booking.date}T${booking.time || '00:00'}`).getTime() + Number(booking.hours || booking.requirements?.hours || 2) * 3_600_000 >= +now))) return 'Booked';
+  const capacity = dayCapacity(member, bookings, dateKey(now), now);
+  if (capacity.kind === 'unavailable') return 'Unavailable';
+  if (capacity.intervals.some(slot => slot.start <= +now && +now < slot.end)) return 'Booked';
+  if (capacity.work && !capacity.free.length) return capacity.intervals.length ? 'Booked' : 'Unavailable';
   return 'Available';
 }
-
-const includesArea = (record, address) => !record.serviceAreas?.length ||
-  record.serviceAreas.some(area => String(address || '').toLowerCase().includes(area.toLowerCase()));
 
 export function getAssignableHelpers(workflow, booking, bookings, now = new Date()) {
   if (!companyHasBooking(booking, workflow) || !['Requested', 'Replacement requested'].includes(booking.status) || isBookingExpired(booking, now)) return [];
   return companyTeam(workflow).filter(member => member.active !== false &&
     (booking.status !== 'Replacement requested' || !isAssignedHelper(booking, member)) &&
-    verificationState(member.verification) === 'Verified' && includesArea(member, booking.address || booking.requirements?.address) &&
+    verificationState(member.verification) === 'Verified' && coversServiceArea(member, booking.address || booking.requirements?.address) &&
     member.services?.some(service => normalizeService(service) === normalizeService(booking.service)) &&
-    appointmentFits({ ...booking, helperId: member.id, helper: member.name }, booking, bookings, member));
+    appointmentFits({ ...booking, helperId: member.id, helper: member.name }, booking, bookings, member))
+    .sort((a,b) => dayCapacity(a,bookings,booking.date).intervals.length - dayCapacity(b,bookings,booking.date).intervals.length ||
+      (Number(b.experience) || 0) - (Number(a.experience) || 0));
 }
 
-export function assignCompanyHelper(workflow, booking, helperId, bookings, now = new Date()) {
-  const helper = getAssignableHelpers(workflow, booking, bookings, now).find(member => member.id === helperId);
+export function assignCompanyHelper(workflow, booking, helperId, bookings, now = new Date(), replacement = null) {
+  const replacing = booking.status === 'Replacement requested';
+  const terms = replacing && replacement ? { ...booking, date:replacement.date, time:replacement.time } : booking;
+  if (replacing && !(Date.parse(terms.date + 'T' + terms.time) > +now)) {
+    throw new Error('Choose a future time for the replacement.');
+  }
+  const helper = getAssignableHelpers(workflow, terms, bookings, now).find(member => member.id === helperId);
   if (!helper) throw new Error('This helper is unavailable for this request. Choose another helper.');
   if (booking.assignedAt && booking.helperId === helperId) throw new Error('This helper is already assigned.');
   return transitionBooking(booking, 'assign', 'company', {
     companyId: companyId(workflow), assignedBy: workflow.company?.name, assignedAt: now.toISOString(),
     helperId, helper: helper.name, helperImage: helper.image,
-    ...(booking.status === 'Replacement requested' && {
+    ...(replacing && {
       agreementVersion: 2, agreementAccepted: {}, agreedAt: null, replacementAssignment: true,
       proposal: null, proposalBy: null,
+      date:terms.date, time:terms.time,
+      ...(booking.requirements&&{requirements:{...booking.requirements,date:terms.date,time:terms.time}}),
+      arrivedAt:null, startedAt:null, completedTasks:[], extensionRequest:null, completionRequestedAt:null,
     }),
   });
 }

@@ -108,7 +108,7 @@ test('pending requests stay off the timeline and shared transitions update filte
     ['accept', 'helper'], ['sign', 'helper'], ['sign', 'owner'],
     ['equipment', 'owner', { equipmentTotal: 300 }], ['pay', 'owner', { paid: 750 }],
     ['start', 'helper'], ['complete', 'helper'],
-  ]) booking = transitionBooking(booking, action, role, data);
+  ]) booking = transitionBooking(booking, action, role, data, ['start','complete'].includes(action)?new Date(day+'T10:01'):undefined);
   assert.equal(scheduleGroup(booking, earlier), 'Active');
   assert.equal(scheduleStatus(booking, 'owner', earlier), 'Awaiting confirmation');
   assert.equal(getServiceEarnings(booking), 450);

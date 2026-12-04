@@ -2,10 +2,12 @@ import React, { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
 import HomeWeek from '../components/HomeWeek.jsx';
+import { BrandIcon } from '../components/BrandVisual.jsx';
 import { useApp } from '../context/ScreenContext.jsx';
-import { getHelperBookings, getHelperUnread, getServiceEarnings, helperBookingStatus, verificationState } from '../data/helperDashboard.js';
+import { getHelperBookings, helperBookingStatus, verificationState } from '../data/helperDashboard.js';
+import { helperInboxRows } from '../data/helperMessages.js';
 import { localDate } from '../data/workflow.js';
-import { HelperAvailability } from './AccountProfile.jsx';
+import { bookingTime, buildScheduleDay } from '../data/schedule.js';
 
 const scheduledStatuses = new Set(['Confirmed', 'Trial', 'Active', 'Issue reported', 'Completion pending']);
 const dayFormatter = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
@@ -36,36 +38,41 @@ export default function HelperHome() {
   if (app.workflow.role !== 'helper') return <Navigate to="/roles" replace />;
 
   const helper = app.workflow.helper;
+  const verification = verificationState(helper.verification);
   const bookings = getHelperBookings(app.bookings, helper);
   const requests = bookings.filter(booking => helperBookingStatus(booking) === 'Requested').length;
-  const current = bookings.find(booking => ['Trial', 'Active', 'Completion pending'].includes(booking.status));
+  const current = bookings.find(booking => ['Trial', 'Active', 'Issue reported', 'Completion pending'].includes(booking.status));
   const upcoming = bookings.filter(booking => booking.status === 'Confirmed' && booking.date >= today).sort((a,b) => (a.date+a.time).localeCompare(b.date+b.time))[0];
-  const earnings = bookings.filter(booking => ['Completed', 'Reviewed'].includes(booking.status)).reduce((sum, booking) => sum + getServiceEarnings(booking), 0);
-  const unread = bookings.reduce((count, booking) => count + getHelperUnread(app.messages, app.chatMeta, booking), 0);
+  const unread = helperInboxRows(app).reduce((count, chat) => count + chat.unread, 0);
   const weekStart = new Date(today + 'T12:00:00');
   weekStart.setDate(weekStart.getDate() - weekStart.getDay());
-  const scheduled = bookings
-    .filter(booking => booking.date === selectedDate && scheduledStatuses.has(booking.status))
-    .sort((a, b) => (a.time || '').localeCompare(b.time || ''));
-  const appointment = scheduled[0];
+  const schedule = buildScheduleDay(bookings.filter(booking=>scheduledStatuses.has(booking.status)),selectedDate);
+  const scheduled = [...schedule.rows.filter(entry=>entry.type==='booking').map(entry=>entry.booking), ...schedule.unscheduled];
+  const appointment = scheduled[0] || (selectedDate===today ? upcoming : null);
   const dayLabel = selectedDate === today ? 'Today' : dayFormatter.format(new Date(selectedDate + 'T12:00:00'));
-  const time = appointment?.time ? new Date(selectedDate + 'T' + appointment.time) : null;
-  const hours = Number(appointment?.requirements?.hours);
-  const endTime = time && Number.isFinite(hours) && hours > 0 ? new Date(time.getTime() + hours * 3_600_000) : null;
+  const slot=appointment&&bookingTime(appointment);
+  const time = slot?.start!=null ? new Date(slot.start) : null;
+  const endTime = slot?.end!=null ? new Date(slot.end) : null;
   const timeLabel = !time || Number.isNaN(time.getTime()) ? '' : endTime
     ? `${timeFormatter.format(time)} – ${timeFormatter.format(endTime)}`
     : timeFormatter.format(time);
 
   return (
     <main className="helper-home" data-node-id="2732:3918">
+      {verification !== 'Verified' && <Link className={'helper-home-verification' + (verification === 'Under review' ? ' under-review' : '')} to="/helper/verification">
+        <span className="helper-home-verification-icon"><img src={assetRoot + 'requests.svg'} alt="" /></span>
+        <span><strong>Verification</strong><small>{verification}</small></span>
+        <BrandIcon />
+      </Link>}
+      {!helper.ready && <Link className="helper-home-setup" to="/helper/experience">Complete your profile <BrandIcon /></Link>}
       <Link className="helper-requests" to="/helper/requests">
         <span className="helper-requests-icon"><img src={assetRoot + 'requests.svg'} alt="" /></span>
         <span><strong>Booking Requests</strong><small>{requests ? `${requests} new ${requests === 1 ? 'request' : 'requests'} to review` : 'No new requests'}</small></span>
         <img src={assetRoot + 'requests-arrow.svg'} alt="" />
       </Link>
-      {current && <Link className="helper-requests" to={'/flow/bookings/' + current.id}>
+      {current && <Link className="helper-requests" to={'/helper/service/' + current.id}>
         <span className="helper-requests-icon"><img src={assetRoot + 'requests.svg'} alt="" /></span>
-        <span><strong>{current.service}</strong><small>{current.status === 'Completion pending' ? 'Awaiting completion confirmation' : 'Service in progress'}</small></span>
+        <span><strong>{current.service}</strong><small>{current.status === 'Completion pending' ? 'Awaiting completion confirmation' : current.status==='Issue reported'?'Support is reviewing this service':'Open service workspace'}</small></span>
         <img src={assetRoot + 'requests-arrow.svg'} alt="" />
       </Link>}
 
@@ -73,11 +80,11 @@ export default function HelperHome() {
 
       <section aria-labelledby="helper-work-title">
         <h2 id="helper-work-title" className="helper-work-title">Your Work, organized</h2>
-        <DashboardCard className="helper-card--schedule" art="schedule.png" to={`/schedule?date=${appointment ? selectedDate : upcoming?.date || selectedDate}`}>
+        <DashboardCard className="helper-card--schedule" art="schedule.png" to={`/schedule?date=${scheduled.length ? selectedDate : appointment?.date || selectedDate}`}>
           <h3>Schedule</h3>
           <div aria-live="polite" className="helper-schedule-summary">
-            <strong>{appointment?.service || (upcoming ? 'Next · ' + upcoming.service : 'No bookings scheduled')}</strong>
-            <p>{!appointment && upcoming ? dayFormatter.format(new Date(upcoming.date + 'T12:00:00')) : dayLabel}{timeLabel ? ` · ${timeLabel}` : ''}</p>
+            <strong>{appointment ? (scheduled.length?'':'Next · ')+appointment.service : 'No bookings scheduled'}{scheduled.length>1?' + '+(scheduled.length-1)+' more':''}</strong>
+            <p>{!scheduled.length && appointment ? dayFormatter.format(new Date(appointment.date + 'T12:00:00')) : dayLabel}{timeLabel ? ` · ${timeLabel}` : ''}</p>
             {appointment && <div className="helper-schedule-meta">
               {appointment.address && <span className="helper-schedule-address"><img src={assetRoot + 'location.svg'} alt="" /><span>{appointment.address}</span></span>}
               <span className="helper-schedule-status"><img src={assetRoot + 'status-dot.svg'} alt="" />{appointment.status}</span>
@@ -97,13 +104,6 @@ export default function HelperHome() {
             <p>{unread ? `${unread} unread` : 'No unread'}</p>
           </DashboardCard>
         </div>
-      </section>
-      <section className="helper-home-professional" aria-label="Professional settings">
-        <HelperAvailability workflow={app.workflow} setWorkflow={app.setWorkflow}/>
-        {!helper.ready && <Link to="/helper/experience"><strong>Complete your profile</strong><span>Get started ›</span></Link>}
-        <Link to="/helper/verification"><strong>Verification</strong><span>{verificationState(helper.verification)} ›</span></Link>
-        {helper.ready && <Link to="/helper/rates"><strong>Rates & availability</strong><span>Manage ›</span></Link>}
-        <Link to="/helper/earnings"><strong>Earnings</strong><span>{'EGP ' + earnings.toLocaleString('en-GB')} ›</span></Link>
       </section>
     </main>
   );

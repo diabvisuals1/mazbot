@@ -2,10 +2,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useApp } from '../context/ScreenContext.jsx';
 import { BrandVisual } from '../components/BrandVisual.jsx';
-import { Action, Card, Check, Empty, Form, Hero, Input, money, Select, Shell, Textarea } from './FlowControls.jsx';
+import { Action, Card, Check, Form, Hero, Input, Select, Shell, Textarea } from './FlowControls.jsx';
 import { localDate, services, uid } from '../data/workflow.js';
-import { getHelperBookings, getServiceEarnings, updateProfessionalProfile, verificationState } from '../data/helperDashboard.js';
+import { getHelperBookings, updateProfessionalProfile, verificationState } from '../data/helperDashboard.js';
 import { readHelperDocument, removeHelperDocument, saveHelperDocument } from '../data/helperDocuments.js';
+import { parseDate } from '../data/schedule.js';
 import '../styles/helper-journey.css';
 
 const week = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -178,17 +179,23 @@ function Rates() {
   const [days, setDays] = useState(profile.days || [0, 1, 2, 3, 4]);
   const [excluded, setExcluded] = useState(profile.unavailableDates || []);
   const [exceptionDate, setExceptionDate] = useState('');
+  const [scheduleType, setScheduleType] = useState(profile.availabilityType || 'weekly');
+  const [dates,setDates] = useState(profile.availableDates || []);
+  const [leave,setLeave] = useState(profile.leavePeriods || []);
+  const [newLeave,setNewLeave] = useState({start:'',end:''});
   const offered = profile.services || [];
   function submit(fields) {
     if (!profile.name || !offered.length) throw new Error('Complete your professional profile first.');
-    if (fields.available && !days.length) throw new Error('Choose at least one working day.');
+    if (fields.available && (scheduleType==='weekly'?!days.length:!dates.length)) throw new Error('Choose at least one available day.');
     if (fields.start >= fields.end) throw new Error('Working hours must end after they start.');
     const serviceRates = Object.fromEntries(offered.map(service => [service, {
       amount: Number(fields[service + '-rate']),
       unit: fields[service + '-unit'],
     }]));
     const rate = serviceRates[offered[0]].amount;
-    save({ serviceRates, rate, days, workWindow: { start: fields.start, end: fields.end }, unavailableDates: excluded, available: Boolean(fields.available), ready: true });
+    save({ serviceRates, rate, days, availabilityType:scheduleType, availableDates:dates, leavePeriods:leave,
+      unavailableUntil:fields.unavailableUntil||'', travelBufferMinutes:Number(fields.travelBufferMinutes),
+      workWindow: { start: fields.start, end: fields.end }, unavailableDates: excluded, available: Boolean(fields.available), ready: true });
     navigate('/helper/home');
   }
   return <Shell title="Rates & availability">
@@ -204,44 +211,65 @@ function Rates() {
       <Card tone="mint">
         <h2>Working days</h2>
         <Check name="available" defaultChecked={profile.available !== false}>Available for work</Check>
-        <div className="booking-chips booking-days">{week.map((day, index) => <button key={day} type="button" aria-pressed={days.includes(index)} onClick={() =>
+        <Select label="Availability pattern" value={scheduleType} onChange={event=>setScheduleType(event.target.value)}><option value="weekly">Repeat weekly</option><option value="dates">Specific dates</option></Select>
+        {scheduleType==='weekly'?<div className="booking-chips booking-days">{week.map((day, index) => <button key={day} type="button" aria-pressed={days.includes(index)} onClick={() =>
           setDays(old => old.includes(index) ? old.filter(value => value !== index) : [...old, index])
-        }>{day}</button>)}</div>
+        }>{day}</button>)}</div>:<AvailableDates dates={dates} onChange={setDates}/>}
         <div className="helper-form-pair">
           <Input type="time" name="start" label="Starts at" required defaultValue={profile.workWindow?.start || '09:00'} />
           <Input type="time" name="end" label="Ends at" required defaultValue={profile.workWindow?.end || '17:00'} />
         </div>
+        <Input label="Travel buffer (minutes)" name="travelBufferMinutes" type="number" min="0" max="180" defaultValue={profile.travelBufferMinutes || 0}/>
       </Card>
       <Card>
         <h2>Unavailable dates</h2>
         <Input type="date" label="Add an unavailable date" min={localDate()} value={exceptionDate} onChange={event => setExceptionDate(event.target.value)} />
         <Action secondary disabled={!exceptionDate || exceptionDate < localDate() || excluded.includes(exceptionDate)} onClick={() => { setExcluded(old => [...old, exceptionDate].sort()); setExceptionDate(''); }}>Add date</Action>
         {excluded.map(date => <button key={date} type="button" className="professional-link" aria-label={'Remove unavailable date ' + date} onClick={() => setExcluded(old => old.filter(day => day !== date))}>{date} · Remove</button>)}
+        <Input label="Pause new work through" name="unavailableUntil" type="date" defaultValue={profile.unavailableUntil || ''}/>
+        <div className="helper-form-pair">
+          <Input label="Leave starts" type="date" value={newLeave.start} onChange={event=>setNewLeave({...newLeave,start:event.target.value})}/>
+          <Input label="Leave ends" type="date" min={newLeave.start} value={newLeave.end} onChange={event=>setNewLeave({...newLeave,end:event.target.value})}/>
+        </div>
+        <Action secondary disabled={!parseDate(newLeave.start)||!parseDate(newLeave.end)||newLeave.end<newLeave.start||leave.some(value=>value.start===newLeave.start&&value.end===newLeave.end)}
+          onClick={()=>{setLeave([...leave,newLeave]);setNewLeave({start:'',end:''});}}>Add leave period</Action>
+        {leave.map(period=><button key={period.start+period.end} type="button" className="professional-link" onClick={()=>setLeave(leave.filter(item=>item!==period))}>{period.start} – {period.end} · Remove</button>)}
+        <p>Confirmed bookings stay on your schedule.</p>
       </Card>
     </Form>
   </Shell>;
 }
 
-function Earnings() {
+function AvailableDates({ dates, onChange }) {
+  const [date,setDate] = useState('');
+  return <><Input label="Available date" type="date" value={date} min={localDate()} onChange={event=>setDate(event.target.value)}/>
+    <Action secondary disabled={!parseDate(date)||date<localDate()||dates.includes(date)} onClick={()=>{onChange([...dates,date].sort());setDate('');}}>Add available date</Action>
+    {dates.map(value=><button key={value} type="button" className="professional-link" onClick={()=>onChange(dates.filter(item=>item!==value))}>{value} · Remove</button>)}
+  </>;
+}
+
+function SkillPassport() {
   const { app, profile } = useProfessionalProfile();
-  const [period, setPeriod] = useState('month');
-  const all = getHelperBookings(app.bookings, profile);
-  const filter = period === 'month' ? all.filter(booking => (booking.completedAt || booking.date || '').slice(0, 7) === localDate().slice(0, 7)) : all;
-  const completed = filter.filter(booking => ['Completed', 'Reviewed'].includes(booking.status));
-  const received = completed.reduce((total, booking) => total + getServiceEarnings(booking), 0);
-  const pending = filter.filter(booking => ['Confirmed','Trial','Active','Completion pending'].includes(booking.status)).reduce((total, booking) => total + (Number(booking.price) || 0), 0);
-  return <Shell title="Earnings">
-    <Hero title={money(received)} text="Received service payments" image="/assets/a362e.png" />
-    <div className="booking-chips" aria-label="Earnings period">
-      {[['month','This month'],['all','All time']].map(([value,label]) => <button key={value} type="button" aria-pressed={period === value} onClick={() => setPeriod(value)}>{label}</button>)}
-    </div>
-    <Card><h2>Pending earnings</h2><strong>{money(pending)}</strong></Card>
-    <h2 className="flow-section">Payment history</h2>
-    {completed.map(booking => <Card key={booking.id}>
-      <h2>{booking.service}</h2><p>{booking.date} · {booking.paidAt ? 'Payment recorded' : getServiceEarnings(booking) ? 'Payment recorded' : 'Payment pending'}</p>
-      <strong>{money(getServiceEarnings(booking))}</strong><Action secondary to={'/flow/bookings/' + booking.id}>View booking</Action>
-    </Card>)}
-    {!completed.length && <Empty text="No completed services in this period." to="/schedule" action="View bookings" />}
+  const checks=[
+    ['Professional introduction', profile.bio, '/account'],
+    ['Services and experience', profile.services?.length && profile.experience != null && profile.experience!=='', '/helper/experience'],
+    ['Skills and qualifications', profile.skills?.length || profile.qualifications, '/helper/experience'],
+    ['Working hours', profile.workWindow, '/helper/rates'],
+    ['Verification', verificationState(profile.verification)==='Verified', '/helper/verification'],
+  ];
+  const complete=checks.filter(([,value])=>Boolean(value)).length;
+  const history=getHelperBookings(app.bookings,profile);
+  const verified=verificationState(profile.verification);
+  return <Shell title="Skill Passport">
+    <Hero title={profile.name||'Your professional profile'} text={profile.bio||'Show your experience and qualifications.'} image="/assets/helper-home/final/profile-badge.webp"/>
+    <Card tone="mint"><h2>Profile completion</h2><p>{complete} of {checks.length} sections complete</p><progress value={complete} max={checks.length} aria-label="Profile sections complete"/>
+      {checks.filter(([,value])=>!value).map(([label,,path])=><Action key={label} secondary to={path}>Update {label.toLowerCase()}</Action>)}</Card>
+    <Card><h2>Experience and qualifications</h2><p>{(profile.services||[]).join(' · ')||'Add services'}</p>
+      <p>{profile.experience??0} years of experience · {history.filter(booking=>['Completed','Reviewed'].includes(booking.status)).length} completed services</p>
+      {profile.skills&&<p>{Array.isArray(profile.skills)?profile.skills.join(' · '):profile.skills}</p>}{profile.qualifications&&<p>{profile.qualifications}</p>}
+      <Action secondary to="/helper/reviews">View Ratings & Reviews</Action></Card>
+    <Card><h2>Verification and certificates</h2><p>{verified}</p>
+      <p>{profile.documentSlots?.certificate?'Certificate on file':'No certificate on file'}</p><Action secondary to="/helper/documents">Review documents</Action></Card>
   </Shell>;
 }
 
@@ -271,9 +299,8 @@ const pages = {
   '/helper/documents': Documents,
   '/helper/verification': Verification,
   '/helper/rates': Rates,
-  '/helper/payments': Earnings,
-  '/helper/earnings': Earnings,
   '/helper/reviews': Reviews,
+  '/helper/passport': SkillPassport,
 };
 
 export function HelperProfessional({ path }) {

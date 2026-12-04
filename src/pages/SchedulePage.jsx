@@ -146,7 +146,7 @@ function GapCard({ gap }) {
   const [open, setOpen] = useState(false);
   const duration = durationLabel(gap.end - gap.start);
   const labels = { free: duration + ' free', available: duration + ' available',
-    unavailable: 'Unavailable', outside: 'Outside working hours', unknown: 'Unoccupied time' };
+    unavailable: 'Unavailable', outside: 'Outside working hours', unknown: 'Unoccupied time', travel: 'Travel buffer' };
   return <div className="schedule-gap">
     <button type="button" aria-expanded={open} onClick={() => setOpen(value => !value)}>
       <BrandIcon name="pause"/><strong>{labels[gap.availability]}</strong>

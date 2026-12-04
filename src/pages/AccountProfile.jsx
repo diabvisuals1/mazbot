@@ -4,6 +4,7 @@ import {useLocation,useNavigate} from 'react-router-dom';
 import {useApp} from '../context/ScreenContext.jsx';
 import {BrandVisual} from '../components/BrandVisual.jsx';
 import HelperPortrait, { BookingHelperPortrait } from '../components/HelperPortrait.jsx';
+import HelperAvailability from '../components/HelperAvailability.jsx';
 import {profilePortrait} from '../data/helperPortrait.js';
 import {roleNames,services} from '../data/workflow.js';
 import {displayLabel} from '../data/display-labels.js';
@@ -11,25 +12,6 @@ import {getHelperBookings, helperBookingGroup, verificationState} from '../data/
 import { companyTeam } from '../data/companyWorkspace.js';
 import '../styles/account-profile.css';
 export default function AccountProfile(){const app=useApp();return <Profile key={app.workflow.role}/>}
-export function HelperAvailability({ workflow, setWorkflow }) {
- const helperId = workflow.helper.id || 'registered-helper';
- const available = workflow.team.find(member => member.id === helperId)?.active ?? workflow.helper.available ?? true;
- return <button
-  type="button"
-  className="helper-availability"
-  role="switch"
-  aria-label="Available for work"
-  aria-checked={available}
-  onClick={() => setWorkflow(current => ({
-   ...current,
-   helper: { ...current.helper, available: !available },
-   team: current.team.map(member => member.id === helperId ? { ...member, active: !available } : member),
-  }))}
- >
-  {available ? 'Available for work' : 'Unavailable for work'}
-  <span className="helper-availability-knob" aria-hidden="true" />
- </button>;
-}
 
 function Profile(){
  const app=useApp(),go=useNavigate(),role=app.workflow.role,owner=role==='owner',company=role==='company',data=owner?app.profile:app.workflow[role];
@@ -41,7 +23,7 @@ function Profile(){
  const completed=bookings.filter(b=>['Completed','Reviewed'].includes(b.status)).length;
  const stats=owner?[[bookings.length,'Bookings','/schedule'],[app.saved.length,'Saved',null],[app.workflow.orders.length,'Orders','/orders']]:company?[[team.length,'Helpers','/company/helpers'],[bookings.length,'Bookings','/company/bookings'],[completed,'Completed','/company/completion']]:[[bookings.filter(b=>helperBookingGroup(b)==='Requests').length,'Requests','/helper/requests'],[completed,'Completed','/schedule?tab=Completed'],[data.experience||0,'Years','/helper/experience']];
  const actions=owner?[['Find your helper','A little help at home','helper','/services'],['Your schedule','Keep life organised','booking','/schedule'],['Your orders','Little things for home','order','/orders'],['Home assistant','Here to help','assistant','/flow/assistant']]:company?[['Your team','People behind the care','helper','/company/helpers'],['Requests','Find the right assignment','booking','/company/requests'],['Active Services','Follow upcoming and ongoing work','calendar','/company/active'],['Verification',verificationState(data.verification),'document','/company/verification']]:[
-  ['Experience & qualifications', 'Skills and work history', 'profile', '/helper/experience'],
+  ['Skill Passport', 'Skills and work history', 'profile', '/helper/passport'],
   ['Verification', verificationState(data.verification), 'document', '/helper/verification'],
   ['Service rates & availability', 'Pricing and working hours', 'booking', '/helper/rates'],
   ['Ratings & reviews', 'Feedback from house owners', 'helper', '/helper/reviews'],

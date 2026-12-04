@@ -43,14 +43,17 @@ const AuthPages = lazy(() => import("./pages/AuthPages.jsx"));
 const FlowPages = lazy(() => import("./pages/FlowPages.jsx"));
 const HelperHome = lazy(() => import("./pages/HelperHome.jsx"));
 const HelperInbox = lazy(() => import("./pages/HelperInbox.jsx"));
+const HelperEarnings = lazy(() => import('./pages/HelperEarnings.jsx'));
 import { initialWorkflow, helperDirectory, matchesHelper, uid } from "./data/workflow.js";
 import { bookingHelperPortrait, isSameHelperName, profilePortrait } from "./data/helperPortrait.js";
 import { getCameraPreview } from './data/camera-route.js';
 import { getOwnerBookings, updateOwnerProfile } from './data/ownerBookings.js';
 import { usesHandsetLayout } from './data/handsetLayout.js';
 import { companyBookings, helperWorkspace, persistHelperWorkspace } from './data/companyWorkspace.js';
+import { teamMessagePattern } from './data/bookingMessages.js';
+import { earningsPath, isWithdrawalPath, withdrawalPath } from './data/helperEarnings.js';
 import { isFocusedCompanyPath } from './data/roleAccess.js';
-import { helperHomePath } from './data/helperDashboard.js';
+import { appointmentFits, getHelperBookings, helperHomePath } from './data/helperDashboard.js';
 import { authPaths, canShowModal, roleHomes, roleRouteRedirect } from './data/roleAccess.js';
 const Home = lazy(() => import("./pages/Screen2051_1878.jsx"));
 const Services = lazy(() => import("./pages/Screen2051_2267.jsx"));
@@ -123,20 +126,21 @@ export default function App({ launchVariant }) {
     setSavedProfile(current => updateOwnerProfile(current, update, ownerId));
   }, [ownerId, setSavedProfile]);
   const visibleBookings = workflow.role === "owner" ? getOwnerBookings(bookings, profile)
-    : workflow.role === 'company' ? companyBookings(bookings, workflow) : bookings;
-  const bookingId = location.pathname.match(/^\/flow\/bookings\/([^/]+)\/?$/)?.[1];
+    : workflow.role === 'company' ? companyBookings(bookings, workflow) : getHelperBookings(bookings, workflow.helper);
+  const bookingId = location.pathname.match(/^\/flow\/(?:bookings|message)\/([^/]+)\/?$/)?.[1];
   const redirect = roleRouteRedirect(location, workflow, visibleBookings) ||
     (workflow.role === "owner" && bookingId && !visibleBookings.some(booking => String(booking.id) === bookingId) ? "/schedule" : null);
 
   if (redirect) return <Navigate to={redirect} replace />;
   return <Workspace key={workflow.role} workflow={workflow} setWorkflow={setWorkflow}
     bookings={visibleBookings} setBookings={setBookings} profile={profile} setProfile={setProfile}
+    checkAppointment={(booking, terms, helper) => appointmentFits(booking, terms, bookings, helper)}
     launchVariant={launchVariant} launching={launching} finishLaunch={finishLaunch} />;
 }
 
 const sharedActions = new Set(["navigate", "back", "issue"]);
 
-function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setProfile, launchVariant, launching, finishLaunch }) {
+function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setProfile, checkAppointment, launchVariant, launching, finishLaunch }) {
   const navigate = useNavigate(), location = useLocation(), reduced = useReducedMotion();
   const [handset] = useState(usesHandsetLayout);
   const isOwner = workflow.role === "owner";
@@ -148,8 +152,11 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
   useLayoutEffect(() => {
     const path = location.pathname + location.search;
     const stack = visitedScreens.current;
-    if (stack.at(-1) !== path) stack.push(path);
-  }, [location.pathname, location.search]);
+    if (stack.at(-1) !== path) {
+      if (location.state?.switchBookingThread && stack.at(-1)?.startsWith('/chats/conversation?')) stack.pop();
+      stack.push(path);
+    }
+  }, [location.pathname, location.search, location.state]);
   function goBack(fallback = roleHome) {
     if (modal) { setModal(null); return; }
     if (chatListExpanded) { setChatListExpanded(false); return; }
@@ -211,6 +218,7 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
     favorites: ["Souad Ibrahim", "Amal Mostafa"],
   });
   const [chatListExpanded, setChatListExpanded] = useState(false);
+  const [helperInboxView, setHelperInboxView] = useState({ tab: 'all', query: '' });
   useLayoutEffect(() => {
     if (!chatListExpanded) return;
     const device = scroll.current?.parentElement;
@@ -284,6 +292,8 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
       "MAZBOT · " +
       (location.pathname.startsWith("/chats")
         ? isHelper ? "Messages" : "Chats"
+        : [earningsPath, '/helper/payments'].includes(location.pathname) ? 'Earnings'
+        : isWithdrawalPath(location.pathname) ? 'Withdrawal'
         : location.pathname === '/flow/assistant' ? 'Mazbot AI'
         : location.pathname === '/monitoring' ? 'Monitoring'
         : location.pathname === '/monitoring/tracking' ? 'Service tracking'
@@ -448,6 +458,7 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
     }
   }
   const app = {
+    checkAppointment,
     goBack,
     logout,
     cameraPreview,
@@ -501,6 +512,8 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
   };
   const active = screens.find((s) => s[0] === location.pathname);
   const isHelperInbox = isHelper && ["/chats", "/chats/all"].includes(location.pathname);
+  const focusedMessages = teamMessagePattern.test(location.pathname) || (isHelper &&
+    (location.pathname === '/chats/conversation' || location.pathname.startsWith('/flow/message/')));
   const isFilters = location.pathname === "/helpers/filters";
   const isHelperJourney = ["/services", "/helpers", "/helpers/filters", "/helpers/profile"].includes(location.pathname);
   const isMonitoringJourney = location.pathname.startsWith('/monitoring') || location.pathname === '/flow/assistant' || location.pathname === '/flow/devices' || location.pathname.startsWith('/flow/device/');
@@ -543,7 +556,8 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
                       key={path}
                       path={path}
                       element={
-                        isHelper && ["/chats", "/chats/all"].includes(path) ? <HelperInbox /> : <div
+                        isHelper && ["/chats", "/chats/all"].includes(path) ?
+                          <HelperInbox view={helperInboxView} onViewChange={setHelperInboxView} /> : <div
                           className={fixedArtboards.has(id) ? 'screen-canvas screen-canvas--artboard' : 'screen-canvas'}
                           data-screen={id}
                           style={{ height }}
@@ -600,8 +614,13 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
                     }
                   />
                   <Route path="/booking" element={<FlowPages />} />
+                  <Route path="/helpers/compare" element={<FlowPages />} />
                   <Route path={helperHomePath} element={<HelperHome />} />
+                  {[earningsPath, '/helper/payments', withdrawalPath, earningsPath + '/receipt/:id'].map(path =>
+                    <Route key={path} path={path} element={<HelperEarnings path={location.pathname} />} />)}
                   <Route path="/schedule" element={<FlowPages />} />
+                  <Route path="/flow/team-message/:id" element={<Conversation key={location.pathname} channelType="team" />} />
+                  {isHelper && <Route path="/flow/message/:id" element={<Conversation key={location.pathname + location.search} channelType="company-booking" />} />}
                   <Route path="/onboarding/*" element={<AuthPages/>}/>{authPaths.filter(path=>!path.startsWith('/onboarding')).map(path=><Route key={path} path={path} element={<AuthPages/>}/>)}
                   {["/complete-profile","/roles","/flow/*","/helper/*","/company/*","/checkout","/orders","/orders/:id"].map(path=><Route key={path} path={path} element={<FlowPages/>}/>)}
                   <Route path="/account" element={<AccountProfile />} />
@@ -641,7 +660,7 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
           </AnimatePresence>
         </div>
         {location.pathname === "/chats" && !isHelperInbox && <ChatExpandedSheet app={app} expanded={chatListExpanded} onExpandedChange={setChatListExpanded} />}
-        {!cameraPreview && !isFilters && !(workflow.role==='company' && isFocusedCompanyPath(location.pathname)) && !(workflow.role==="helper" && location.pathname==="/chats/conversation") && ![...authPaths,"/complete-profile","/roles"].includes(location.pathname) && <Navigation />}
+        {!cameraPreview && !isFilters && !focusedMessages && !isWithdrawalPath(location.pathname) && !(workflow.role==='company' && isFocusedCompanyPath(location.pathname)) && ![...authPaths,"/complete-profile","/roles"].includes(location.pathname) && <Navigation />}
         <AnimatePresence>{isFilters && <FilterSheet key="helper-filters" />}</AnimatePresence>
         <AnimatePresence>
           {toast && (

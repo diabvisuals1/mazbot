@@ -88,6 +88,7 @@ function HelperDetails({ member }) {
     <details className="company-form-card company-detail"><summary>Booking History · {linked.length}</summary>
       {linked.length?linked.map(booking=><Link className="company-history-link" key={booking.id} to={'/flow/bookings/'+booking.id}>{booking.service}<small>{booking.date} · {booking.status}</small></Link>):<p>No assigned bookings.</p>}
       <CompanyAction secondary to={'/company/bookings?helper='+encodeURIComponent(member.id)}>View Assigned Bookings</CompanyAction></details>
+    <CompanyAction secondary to={'/company/capacity?helper='+encodeURIComponent(member.id)}>View Working Hours & Capacity</CompanyAction>
     <details className="company-form-card company-detail"><summary>Ratings & Reviews</summary>{linked.some(booking=>booking.review)?linked.filter(booking=>booking.review).map(booking=><p key={booking.id}>★ {booking.review.rating} · {booking.review.text}</p>):<p>No reviews yet.</p>}</details>
     <CompanyAction secondary onClick={()=>{app.setWorkflow(current=>({...current,role:'helper',helperPreviewId:member.id===registeredHelperId?null:member.id}));go('/helper/home');}}>Preview Helper Workspace</CompanyAction>
     <CompanyAction secondary onClick={()=>active?setConfirm(true):setAvailability()}>{active?'Deactivate Helper':'Activate Helper'}</CompanyAction>

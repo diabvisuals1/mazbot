@@ -64,7 +64,7 @@ test('the shared helper journey records both signatures, completion and service 
  for(const [event,role,data] of [
   ['sign','owner'],['sign','helper'],['equipment','owner',{equipmentTotal:300}],
   ['pay','owner',{paid:775}],['start','helper'],['complete','helper'],
- ]) booking=step(booking,event,role,data);
+ ]) booking=step(booking,event,role,data,['start','complete'].includes(event)?new Date('2099-01-02T12:01'):undefined);
  assert.equal(booking.status,'Completion pending');
  assert.throws(()=>step(booking,'review','owner'));
  booking=step(booking,'confirmCompletion','owner');

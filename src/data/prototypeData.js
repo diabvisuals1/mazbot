@@ -1,12 +1,14 @@
-import { registeredHelperId, updateProfessionalProfile } from './helperDashboard.js';
+import { helperThreadKey, registeredHelperId, updateProfessionalProfile } from './helperDashboard.js';
 import { dateKey, shiftDate } from './schedule.js';
 import { formerSeifAvatar, isSameHelperName, sampleSeifPhoto } from './helperPortrait.js';
 import { featuredHelpers } from './featuredHelpers.js';
+import { teamChannel } from './bookingMessages.js';
 
 const storagePrefix = 'mazbot:';
 const seedKey = 'prototype-data-v1';
 const companyTeamSeedKey = 'prototype-approved-helper-roster-v1';
 const helperPhotoSeedKey = 'prototype-helper-photo-v1';
+const inboxSeedKey = 'prototype-helper-inbox-v1';
 const address = 'Nasr City, Cairo';
 const bookingId = key => key + '-sample';
 
@@ -161,6 +163,26 @@ function sampleOrders(products, profile, today) {
   });
 }
 
+function inboxSamples(workflow, bookings, messages) {
+  const updates = {};
+  const past = bookings.find(booking => booking.sample && booking.id === 'weekly-clean-sample' && !booking.replacementAssignment);
+  const at = past?.completedAt || past?.createdAt;
+  if (at && !Object.hasOwn(messages, helperThreadKey(past))) {
+    updates[helperThreadKey(past)] = [
+      { id: 'demo-past-thanks', sender: 'owner', text: 'Thanks for today. The laundry is all sorted now!', createdAt: at },
+      { id: 'demo-past-reply', sender: 'helper', text: 'Happy to help. See you next time!', createdAt: at },
+    ];
+  }
+
+  const team = workflow.company?.sample && teamChannel({ ...workflow, role: 'company' }, 'sample-company-souad');
+  const visit = bookings.find(booking => booking.sample && booking.id === 'todays-clean-sample' && booking.helperId === 'sample-company-souad');
+  const visitAt = visit?.history?.at(-1)?.at || visit?.createdAt;
+  if (team && visitAt && !Object.hasOwn(messages, team.key)) {
+    updates[team.key] = [{ id: 'demo-team-check-in', sender: 'company', text: 'Hi Souad! Everything is set for today’s visit. Message us here if you need anything.', createdAt: visitAt }];
+  }
+  return updates;
+}
+
 // Initialize the local prototype once, before React reads any persistent state.
 export function initializePrototypeData(storage, { initialWorkflow, products = [], now = new Date() }) {
   const read = (key, fallback) => {
@@ -168,6 +190,12 @@ export function initializePrototypeData(storage, { initialWorkflow, products = [
     catch { return fallback; }
   };
   const save = (key, value) => storage.setItem(storagePrefix + key, JSON.stringify(value));
+  const seedInbox = () => {
+    const messages = read('messages', {});
+    const updates = inboxSamples(read('workflow', initialWorkflow), read('bookings', []), messages);
+    if (Object.keys(updates).length) save('messages', { ...messages, ...updates });
+    save(inboxSeedKey, true);
+  };
 
   try {
     if (storage.getItem(storagePrefix + seedKey)) {
@@ -196,6 +224,7 @@ export function initializePrototypeData(storage, { initialWorkflow, products = [
         }
         save(helperPhotoSeedKey, true);
       }
+      if (!storage.getItem(storagePrefix + inboxSeedKey)) seedInbox();
       return;
     }
     const today = dateKey(now);
@@ -230,6 +259,7 @@ export function initializePrototypeData(storage, { initialWorkflow, products = [
     save(seedKey, true);
     save(companyTeamSeedKey, true);
     save(helperPhotoSeedKey, true);
+    seedInbox();
   } catch {
     // Storage can be unavailable. The application can still open with its built-in defaults.
   }
