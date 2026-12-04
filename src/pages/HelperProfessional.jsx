@@ -1,3 +1,4 @@
+import { t } from "../data/messages.js";
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '../context/ScreenContext.jsx';
@@ -39,23 +40,23 @@ function Experience() {
     });
     navigate('/helper/documents');
   }
-  return <Shell title="Experience & qualifications">
-    <Form label="Save & Continue" submit={submit}>
+  return <Shell title={t("Experience & qualifications")}>
+    <Form label={t("Save & Continue")} submit={submit}>
       <Card tone="mint">
-        <Input label="Full name" name="name" required minLength={2} defaultValue={profile.name} />
-        <Input label="Years of experience" name="experience" type="number" min="0" max="60" required defaultValue={profile.experience} />
-        <h2>Services offered</h2>
+        <Input label={t("Full name")} name="name" required minLength={2} defaultValue={profile.name} />
+        <Input label={t("Years of experience")} name="experience" type="number" min="0" max="60" required defaultValue={profile.experience} />
+        <h2>{t("Services offered")}</h2>
         <div className="booking-chips">
           {services.map(service => <button type="button" key={service} aria-pressed={selected.includes(service)} onClick={() =>
             setSelected(current => current.includes(service) ? current.filter(item => item !== service) : [...current, service])
-          }>{service}</button>)}
+          }>{t(service)}</button>)}
         </div>
       </Card>
       <Card tone="peach">
-        <Input label="Professional skills" name="skills" defaultValue={profile.skills} />
-        <Textarea label="Qualifications" name="qualifications" defaultValue={profile.qualifications} />
-        <Textarea label="Previous work" name="workHistory" defaultValue={profile.workHistory} />
-        <Input label="Certifications (optional)" name="certifications" defaultValue={profile.certifications} />
+        <Input label={t("Professional skills")} name="skills" defaultValue={profile.skills} />
+        <Textarea label={t("Qualifications")} name="qualifications" defaultValue={profile.qualifications} />
+        <Textarea label={t("Previous work")} name="workHistory" defaultValue={profile.workHistory} />
+        <Input label={t("Certifications (optional)")} name="certifications" defaultValue={profile.certifications} />
       </Card>
     </Form>
   </Shell>;
@@ -122,29 +123,29 @@ function Documents() {
     navigate('/helper/verification');
   }
 
-  return <Shell title="Upload documents">
-    <Hero title="Your supporting documents" text="Choose a clear JPG, PNG, or PDF up to 8 MB. Files stay on this device." image="/assets/265f7.png" />
+  return <Shell title={t("Upload documents")}>
+    <Hero title={t("Your supporting documents")} text={t("Choose a clear JPG, PNG, or PDF up to 8 MB. Files stay on this device.")} image="/assets/265f7.png" />
     {documentOptions.map(([key, label, required]) => <Card key={key}>
-      <h2>{label}</h2>
-      <p aria-live="polite">{pending === key ? 'Saving file…' : slots[key]?.name || (required ? 'Required' : 'Optional')}</p>
-      <Input label={slots[key] ? 'Replace ' + label.toLowerCase() : 'Choose ' + label.toLowerCase()} type="file" accept="image/jpeg,image/png,application/pdf" disabled={!!pending} onChange={event => {
+      <h2>{t(label)}</h2>
+      <p aria-live="polite">{t(pending === key ? 'Saving file…' : slots[key]?.name || (required ? 'Required' : 'Optional'))}</p>
+      <Input label={t(slots[key] ? 'Replace ' + label.toLowerCase() : 'Choose ' + label.toLowerCase())} type="file" accept="image/jpeg,image/png,application/pdf" disabled={!!pending} onChange={event => {
         const file = event.currentTarget.files[0];
         event.currentTarget.value = '';
         if (file) void changeDocument(key, file);
       }} />
       {slots[key] && <div className="flow-toolbar">
-        <Action secondary onClick={() => openPreview(slots[key])}>Preview</Action>
-        <Action secondary disabled={!!pending} onClick={() => changeDocument(key)}>Remove</Action>
+        <Action secondary onClick={() => openPreview(slots[key])}>{t("Preview")}</Action>
+        <Action secondary disabled={!!pending} onClick={() => changeDocument(key)}>{t("Remove")}</Action>
       </div>}
     </Card>)}
     {preview && <Card tone="mint">
-      <h2>{preview.name}</h2>
-      {preview.type.startsWith('image/') ? <img className="helper-document-preview" src={preview.url} alt={preview.name} /> :
-        <a className="professional-link" href={preview.url} target="_blank" rel="noreferrer">Open PDF preview</a>}
-      <Action secondary onClick={() => setPreview(null)}>Close preview</Action>
+      <h2>{t(preview.name)}</h2>
+      {preview.type.startsWith('image/') ? <img className="helper-document-preview" src={preview.url} alt={t(preview.name)} /> :
+        <a className="professional-link" href={preview.url} target="_blank" rel="noreferrer">{t("Open PDF preview")}</a>}
+      <Action secondary onClick={() => setPreview(null)}>{t("Close preview")}</Action>
     </Card>}
-    {error && <p className="flow-error" role="alert">{error}</p>}
-    <Action disabled={!!pending} onClick={submit}>Submit for Verification</Action>
+    {error && <p className="flow-error" role="alert">{t(error)}</p>}
+    <Action disabled={!!pending} onClick={submit}>{t("Submit for Verification")}</Action>
   </Shell>;
 }
 
@@ -159,18 +160,18 @@ const verificationCopy = {
 function Verification() {
   const { profile } = useProfessionalProfile();
   const status = verificationState(profile.verification);
-  return <Shell title="Verification status">
-    <Hero title={status} text={verificationCopy[status]} image="/assets/265f7.png" />
+  return <Shell title={t("Verification status")}>
+    <Hero title={t(status)} text={t(verificationCopy[status])} image="/assets/265f7.png" />
     <Card>
-      <h2>Verification progress</h2>
+      <h2>{t("Verification progress")}</h2>
       <ol className="flow-history">
-        <li><strong>Documents</strong><small>{profile.documents?.length ? 'Added' : 'Waiting for documents'}</small></li>
-        <li><strong>Review</strong><small>{status}</small></li>
+        <li><strong>{t("Documents")}</strong><small>{t(profile.documents?.length ? 'Added' : 'Waiting for documents')}</small></li>
+        <li><strong>{t("Review")}</strong><small>{t(status)}</small></li>
       </ol>
-      {profile.verificationNote && <p>{profile.verificationNote}</p>}
+      {profile.verificationNote && <p>{t(profile.verificationNote)}</p>}
     </Card>
-    <Action to="/helper/rates">Service rates & availability</Action>
-    <Action secondary to="/helper/documents">{status === 'Not submitted' ? 'Upload documents' : 'Manage documents'}</Action>
+    <Action to="/helper/rates">{t("Service rates & availability")}</Action>
+    <Action secondary to="/helper/documents">{t(status === 'Not submitted' ? 'Upload documents' : 'Manage documents')}</Action>
   </Shell>;
 }
 
@@ -200,43 +201,43 @@ function Rates() {
     if (state?.fromHelperProfile) app.goBack('/account');
     else navigate('/helper/home');
   }
-  return <Shell title="Rates & availability">
-    {!offered.length && <Action secondary to="/helper/experience">Add your services</Action>}
-    <Form label="Save Changes" submit={submit}>
+  return <Shell title={t("Rates & availability")}>
+    {!offered.length && <Action secondary to="/helper/experience">{t("Add your services")}</Action>}
+    <Form label={t("Save Changes")} submit={submit}>
       <Card tone="peach">
-        <h2>Service rates</h2>
+        <h2>{t("Service rates")}</h2>
         {offered.map(service => <div key={service} className="helper-form-pair">
-          <Input name={service + '-rate'} type="number" label={service + ' · EGP'} required min="1" max="10000" defaultValue={profile.serviceRates?.[service]?.amount ?? profile.rate} />
-          <Select name={service + '-unit'} label="Pricing" defaultValue={profile.serviceRates?.[service]?.unit || 'day'}><option value="day">Per day</option><option value="hour">Per hour</option></Select>
+          <Input name={service + '-rate'} type="number" label={t(service + ' · EGP')} required min="1" max="10000" defaultValue={profile.serviceRates?.[service]?.amount ?? profile.rate} />
+          <Select name={service + '-unit'} label={t("Pricing")} defaultValue={profile.serviceRates?.[service]?.unit || 'day'}><option value="day">{t("Per day")}</option><option value="hour">{t("Per hour")}</option></Select>
         </div>)}
       </Card>
       <Card tone="mint">
-        <h2>Working days</h2>
-        <Check name="available" defaultChecked={profile.available !== false}>Available for work</Check>
-        <Select label="Availability pattern" value={scheduleType} onChange={event=>setScheduleType(event.target.value)}><option value="weekly">Repeat weekly</option><option value="dates">Specific dates</option></Select>
+        <h2>{t("Working days")}</h2>
+        <Check name="available" defaultChecked={profile.available !== false}>{t("Available for work")}</Check>
+        <Select label={t("Availability pattern")} value={scheduleType} onChange={event=>setScheduleType(event.target.value)}><option value="weekly">{t("Repeat weekly")}</option><option value="dates">{t("Specific dates")}</option></Select>
         {scheduleType==='weekly'?<div className="booking-chips booking-days">{week.map((day, index) => <button key={day} type="button" aria-pressed={days.includes(index)} onClick={() =>
           setDays(old => old.includes(index) ? old.filter(value => value !== index) : [...old, index])
-        }>{day}</button>)}</div>:<AvailableDates dates={dates} onChange={setDates}/>}
+        }>{t(day)}</button>)}</div>:<AvailableDates dates={dates} onChange={setDates}/>}
         <div className="helper-form-pair">
-          <Input type="time" name="start" label="Starts at" required defaultValue={profile.workWindow?.start || '09:00'} />
-          <Input type="time" name="end" label="Ends at" required defaultValue={profile.workWindow?.end || '17:00'} />
+          <Input type="time" name="start" label={t("Starts at")} required defaultValue={profile.workWindow?.start || '09:00'} />
+          <Input type="time" name="end" label={t("Ends at")} required defaultValue={profile.workWindow?.end || '17:00'} />
         </div>
-        <Input label="Travel buffer (minutes)" name="travelBufferMinutes" type="number" min="0" max="180" defaultValue={profile.travelBufferMinutes || 0}/>
+        <Input label={t("Travel buffer (minutes)")} name="travelBufferMinutes" type="number" min="0" max="180" defaultValue={profile.travelBufferMinutes || 0}/>
       </Card>
       <Card>
-        <h2>Unavailable dates</h2>
-        <Input type="date" label="Add an unavailable date" min={localDate()} value={exceptionDate} onChange={event => setExceptionDate(event.target.value)} />
-        <Action secondary disabled={!exceptionDate || exceptionDate < localDate() || excluded.includes(exceptionDate)} onClick={() => { setExcluded(old => [...old, exceptionDate].sort()); setExceptionDate(''); }}>Add date</Action>
-        {excluded.map(date => <button key={date} type="button" className="professional-link" aria-label={'Remove unavailable date ' + date} onClick={() => setExcluded(old => old.filter(day => day !== date))}>{date} · Remove</button>)}
-        <Input label="Pause new work through" name="unavailableUntil" type="date" defaultValue={profile.unavailableUntil || ''}/>
+        <h2>{t("Unavailable dates")}</h2>
+        <Input type="date" label={t("Add an unavailable date")} min={localDate()} value={exceptionDate} onChange={event => setExceptionDate(event.target.value)} />
+        <Action secondary disabled={!exceptionDate || exceptionDate < localDate() || excluded.includes(exceptionDate)} onClick={() => { setExcluded(old => [...old, exceptionDate].sort()); setExceptionDate(''); }}>{t("Add date")}</Action>
+        {excluded.map(date => <button key={date} type="button" className="professional-link" aria-label={t('Remove unavailable date') + ' ' + t(date)} onClick={() => setExcluded(old => old.filter(day => day !== date))}>{t(date)} · {t('Remove')}</button>)}
+        <Input label={t("Pause new work through")} name="unavailableUntil" type="date" defaultValue={profile.unavailableUntil || ''}/>
         <div className="helper-form-pair">
-          <Input label="Leave starts" type="date" value={newLeave.start} onChange={event=>setNewLeave({...newLeave,start:event.target.value})}/>
-          <Input label="Leave ends" type="date" min={newLeave.start} value={newLeave.end} onChange={event=>setNewLeave({...newLeave,end:event.target.value})}/>
+          <Input label={t("Leave starts")} type="date" value={newLeave.start} onChange={event=>setNewLeave({...newLeave,start:event.target.value})}/>
+          <Input label={t("Leave ends")} type="date" min={newLeave.start} value={newLeave.end} onChange={event=>setNewLeave({...newLeave,end:event.target.value})}/>
         </div>
         <Action secondary disabled={!parseDate(newLeave.start)||!parseDate(newLeave.end)||newLeave.end<newLeave.start||leave.some(value=>value.start===newLeave.start&&value.end===newLeave.end)}
-          onClick={()=>{setLeave([...leave,newLeave]);setNewLeave({start:'',end:''});}}>Add leave period</Action>
-        {leave.map(period=><button key={period.start+period.end} type="button" className="professional-link" onClick={()=>setLeave(leave.filter(item=>item!==period))}>{period.start} – {period.end} · Remove</button>)}
-        <p>Confirmed bookings stay on your schedule.</p>
+          onClick={()=>{setLeave([...leave,newLeave]);setNewLeave({start:'',end:''});}}>{t("Add leave period")}</Action>
+        {leave.map(period=><button key={period.start+period.end} type="button" className="professional-link" onClick={()=>setLeave(leave.filter(item=>item!==period))}>{t(period.start)} – {t(period.end)} · {t('Remove')}</button>)}
+        <p>{t("Confirmed bookings stay on your schedule.")}</p>
       </Card>
     </Form>
   </Shell>;
@@ -244,9 +245,9 @@ function Rates() {
 
 function AvailableDates({ dates, onChange }) {
   const [date,setDate] = useState('');
-  return <><Input label="Available date" type="date" value={date} min={localDate()} onChange={event=>setDate(event.target.value)}/>
-    <Action secondary disabled={!parseDate(date)||date<localDate()||dates.includes(date)} onClick={()=>{onChange([...dates,date].sort());setDate('');}}>Add available date</Action>
-    {dates.map(value=><button key={value} type="button" className="professional-link" onClick={()=>onChange(dates.filter(item=>item!==value))}>{value} · Remove</button>)}
+  return <><Input label={t("Available date")} type="date" value={date} min={localDate()} onChange={event=>setDate(event.target.value)}/>
+    <Action secondary disabled={!parseDate(date)||date<localDate()||dates.includes(date)} onClick={()=>{onChange([...dates,date].sort());setDate('');}}>{t("Add available date")}</Action>
+    {dates.map(value=><button key={value} type="button" className="professional-link" onClick={()=>onChange(dates.filter(item=>item!==value))}>{t(value)} · Remove</button>)}
   </>;
 }
 
@@ -262,16 +263,16 @@ function SkillPassport() {
   const complete=checks.filter(([,value])=>Boolean(value)).length;
   const history=getHelperBookings(app.bookings,profile);
   const verified=verificationState(profile.verification);
-  return <Shell title="Skill Passport">
-    <Hero title={profile.name||'Your professional profile'} text={profile.bio||'Show your experience and qualifications.'} image="/assets/helper-home/final/profile-badge.webp"/>
-    <Card tone="mint"><h2>Profile completion</h2><p>{complete} of {checks.length} sections complete</p><progress value={complete} max={checks.length} aria-label="Profile sections complete"/>
-      {checks.filter(([,value])=>!value).map(([label,,path])=><Action key={label} secondary to={path}>Update {label.toLowerCase()}</Action>)}</Card>
-    <Card><h2>Experience and qualifications</h2><p>{(profile.services||[]).join(' · ')||'Add services'}</p>
-      <p>{profile.experience??0} years of experience · {history.filter(booking=>['Completed','Reviewed'].includes(booking.status)).length} completed services</p>
-      {profile.skills&&<p>{Array.isArray(profile.skills)?profile.skills.join(' · '):profile.skills}</p>}{profile.qualifications&&<p>{profile.qualifications}</p>}
-      <Action secondary to="/helper/reviews">View Ratings & Reviews</Action></Card>
-    <Card><h2>Verification and certificates</h2><p>{verified}</p>
-      <p>{profile.documentSlots?.certificate?'Certificate on file':'No certificate on file'}</p><Action secondary to="/helper/documents">Review documents</Action></Card>
+  return <Shell title={t("Skill Passport")}>
+    <Hero title={t(profile.name||'Your professional profile')} text={t(profile.bio||'Show your experience and qualifications.')} image="/assets/helper-home/final/profile-badge.webp"/>
+    <Card tone="mint"><h2>{t("Profile completion")}</h2><p>{complete}{t(" of ")}{t(checks.length)}{t(" sections complete")}</p><progress value={complete} max={checks.length} aria-label={t("Profile sections complete")}/>
+      {checks.filter(([,value])=>!value).map(([label,,path])=><Action key={label} secondary to={path}>{t("Update ")}{t(label.toLowerCase())}</Action>)}</Card>
+    <Card><h2>{t("Experience and qualifications")}</h2><p>{t((profile.services||[]).join(' · ')||'Add services')}</p>
+      <p>{t(profile.experience??0)}{t(" years of experience · ")}{t(history.filter(booking=>['Completed','Reviewed'].includes(booking.status)).length)}{t(" completed services")}</p>
+      {profile.skills&&<p>{t(Array.isArray(profile.skills)?profile.skills.join(' · '):profile.skills)}</p>}{profile.qualifications&&<p>{t(profile.qualifications)}</p>}
+      <Action secondary to="/helper/reviews">{t("View Ratings & Reviews")}</Action></Card>
+    <Card><h2>{t("Verification and certificates")}</h2><p>{verified}</p>
+      <p>{t(profile.documentSlots?.certificate?'Certificate on file':'No certificate on file')}</p><Action secondary to="/helper/documents">{t("Review documents")}</Action></Card>
   </Shell>;
 }
 
@@ -279,20 +280,20 @@ function Reviews() {
   const { app, profile } = useProfessionalProfile();
   const reviews = getHelperBookings(app.bookings, profile).filter(booking => booking.review).reverse();
   const average = reviews.length ? reviews.reduce((sum, booking) => sum + Number(booking.review.rating), 0) / reviews.length : 0;
-  return <Shell title="Ratings & reviews">
+  return <Shell title={t("Ratings & reviews")}>
     {reviews.length ? <>
-      <Hero title={average.toFixed(1) + ' out of 5'} text={reviews.length + ' homeowner ' + (reviews.length === 1 ? 'review' : 'reviews')} image="/assets/265f7.png" />
-      <Card><h2>Rating distribution</h2>{[5, 4, 3, 2, 1].map(stars => {
+      <Hero title={t(average.toFixed(1) + ' out of 5')} text={t(reviews.length + ' homeowner ' + (reviews.length === 1 ? 'review' : 'reviews'))} image="/assets/265f7.png" />
+      <Card><h2>{t("Rating distribution")}</h2>{[5, 4, 3, 2, 1].map(stars => {
         const count = reviews.filter(booking => Number(booking.review.rating) === stars).length;
-        return <label className="helper-rating-row" key={stars}><span>{stars} stars</span><meter min="0" max={reviews.length} value={count} /><span>{count}</span></label>;
+        return <label className="helper-rating-row" key={stars}><span>{stars}{t(" stars")}</span><meter min="0" max={reviews.length} value={count} /><span>{count}</span></label>;
       })}</Card>
       {reviews.map(booking => <Card key={booking.id}>
-        <h2>{booking.owner || 'Homeowner'}</h2>
-        <p>{booking.review.rating} stars · {booking.service} · {booking.history?.findLast(entry => entry.event === 'review')?.at?.slice(0, 10) || booking.date}</p>
-        <p>{booking.review.text}</p>
+        <h2>{t(booking.owner || 'Homeowner')}</h2>
+        <p>{t(booking.review.rating)}{t(" stars · ")}{t(booking.service)} · {t(booking.history?.findLast(entry => entry.event === 'review')?.at?.slice(0, 10) || booking.date)}</p>
+        <p>{t(booking.review.text)}</p>
       </Card>)}
-    </> : <Card tone="mint"><BrandVisual context="profile" /><h2>No reviews yet</h2><p>Homeowners can leave a review after a completed service.</p></Card>}
-    <Action secondary to="/account">Back to profile</Action>
+    </> : <Card tone="mint"><BrandVisual context="profile" /><h2>{t("No reviews yet")}</h2><p>{t("Homeowners can leave a review after a completed service.")}</p></Card>}
+    <Action secondary to="/account">{t("Back to profile")}</Action>
   </Shell>;
 }
 

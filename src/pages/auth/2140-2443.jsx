@@ -1,3 +1,4 @@
+import { t } from "../../data/messages.js";
 import React from 'react';
 import {enhance} from './controls.jsx';
 const assetPathPrefix = "/assets/auth";
@@ -57,9 +58,7 @@ export default function On1Screen({ui}) {
       </div>
       <a className="auth-design-33" data-node-id="2140:2448" data-name="Isolation_Mode">
         <img alt="" className="auth-design-8" src={imgIsolationMode} />
-        <p className="auth-design-34" data-node-id="2140:2450">
-          Next
-        </p>
+        <p className="auth-design-34" data-node-id="2140:2450">{t("Next")}</p>
       </a>
       <div className="auth-design-25" data-node-id="2140:2451" data-name="Home Bar">
         <div className="auth-design-26" data-node-id="2140:2452" data-name="Rectangle" />
@@ -86,12 +85,12 @@ export default function On1Screen({ui}) {
         </div>
       </div>
       <div className="auth-design-43" data-node-id="2140:2471">
-        <p className="auth-design-44">A helping hand</p>
-        <p className="auth-design-45">for your home.</p>
+        <p className="auth-design-44">{t("A helping hand")}</p>
+        <p className="auth-design-45">{t("for your home.")}</p>
       </div>
       <div className="auth-design-46" data-node-id="2140:2472">
-        <p className="auth-design-47">Find trusted helpers and home</p>
-        <p className="auth-design-10">essentials in one place.</p>
+        <p className="auth-design-47">{t("Find trusted helpers and home")}</p>
+        <p className="auth-design-10">{t("essentials in one place.")}</p>
       </div>
       <div className="auth-design-48" data-node-id="2140:2473">
         <img alt="" className="auth-design-8" src={imgFrame2} />

@@ -1,0 +1,198 @@
+html[lang="ar"] {
+  --app-font: Alexandria, sans-serif;
+}
+
+html[dir="rtl"] .device .bottom-nav button span span:not(.nav-highlight) {
+  font-size: 9px;
+  letter-spacing: 0;
+}
+
+html[dir="rtl"] .device [data-directional-icon],
+html[dir="rtl"] .shared-topbar img[src="/assets/top-back.svg"],
+html[dir="rtl"] .helper-home img[src$="-arrow.svg"],
+html[dir="rtl"] [data-node-id="2140:2421"] .auth-design-6 {
+  scale: -1 1;
+}
+
+html[dir="rtl"] :is(.persona-profile-details[open] summary, .company-dash-attention[open] summary, .earnings-transactions details[open] > summary) > svg[data-directional-icon] {
+  rotate: -90deg;
+}
+
+html[dir="rtl"] .schedule-gap button[aria-expanded="true"] .schedule-gap-chevron,
+html[dir="rtl"] .monitor-activity-chevron.is-open {
+  transform: rotate(-90deg);
+}
+
+html[dir="rtl"] .device input:is([type="tel"], [type="email"], [type="url"], [autocomplete="one-time-code"]) {
+  direction: ltr;
+  text-align: right;
+}
+
+html[dir="rtl"] .device .auth-otp {
+  direction: ltr;
+  text-align: center;
+}
+
+html[dir="rtl"] .device .topbar-cart-badge,
+html[dir="rtl"] .device .nav-cart-count {
+  font-variant-numeric: tabular-nums;
+}
+
+.booking-previous {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.booking-previous > svg {
+  width: 14px;
+  height: 14px;
+}
+
+html[dir="rtl"] .monitor-ai-card > img {
+  width: min(132px, 100%);
+}
+
+html[dir="rtl"] .monitor-ai-cta {
+  font-size: clamp(13px, 4.1vw, 17px);
+  letter-spacing: 0;
+}
+
+html[dir="rtl"] .monitor-ai-cta > span {
+  width: 22px;
+  height: 22px;
+}
+
+html[dir="rtl"] .monitor-visit-avatar {
+  inset-block-start: 69px;
+  width: min(90px, 47%);
+  height: auto;
+  aspect-ratio: 1;
+}
+
+html[dir="rtl"] .monitor-cameras-card > div {
+  inline-size: 60%;
+  text-align: start;
+}
+
+html[dir="rtl"] .monitor-cameras-card h2 {
+  font-size: clamp(19px, 5.3vw, 24px);
+  letter-spacing: 0;
+}
+
+html[dir="rtl"] .monitor-cameras-card > img {
+  max-inline-size: 42%;
+}
+
+html[dir="rtl"] .assistant-intro-copy {
+  inline-size: 55%;
+}
+
+html[dir="rtl"] .assistant-intro h2 {
+  font-size: clamp(23px, 6.2vw, 28px);
+  letter-spacing: 0;
+}
+
+html[dir="rtl"] .assistant-intro :is(.assistant-mascot, .assistant-mascot-halo) {
+  max-inline-size: 47%;
+}
+
+html[dir="rtl"] .screen-canvas[data-screen="2051:2267"] :is([data-node-id="2051:2417"] p, [data-node-id="2051:2446"] p) {
+  font-size: 22px;
+}
+
+
+.profile-language-selection {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+  color: #4e6464;
+  font-weight: 600;
+}
+
+.profile-language-selection svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+
+.profile-language-selection [lang="ar"] {
+  --app-font: Alexandria, sans-serif;
+}
+
+.device .store-sheet-backdrop .language-sheet {
+  padding: 20px 18px calc(24px + env(safe-area-inset-bottom, 0px));
+  background: #fcf8f4;
+  color: var(--dark-petrol);
+}
+
+.language-sheet .dialog-title {
+  gap: 10px;
+  margin-block-end: 16px;
+}
+
+.language-sheet .dialog-title h2 {
+  flex: 1;
+  font-size: 20px;
+}
+
+.language-sheet .dialog-title > .brand-icon {
+  box-sizing: content-box;
+  padding: 10px;
+  border-radius: 15px;
+  background: var(--mint);
+}
+
+.language-options {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.language-options button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  inline-size: 100%;
+  min-block-size: 56px;
+  padding: 10px 14px;
+  border: 1px solid #e3dacb;
+  border-radius: 18px;
+  background: white;
+  text-align: start;
+  font-size: 16px;
+  font-weight: 750;
+}
+
+.language-options button[aria-pressed="true"] {
+  background: var(--low-mint);
+  border-color: #b3cdc1;
+}
+
+.language-option-check {
+  display: grid;
+  place-items: center;
+  flex: 0 0 24px;
+  block-size: 24px;
+  border: 1px solid #a3b6ac;
+  border-radius: 50%;
+}
+
+.language-options button[aria-pressed="true"] .language-option-check {
+  border-color: var(--dark-petrol);
+  background: var(--dark-petrol);
+  color: white;
+}
+
+.language-option-check .brand-icon {
+  width: 15px;
+  height: 15px;
+}
+
+.language-options [lang="ar"] {
+  --app-font: Alexandria, sans-serif;
+}

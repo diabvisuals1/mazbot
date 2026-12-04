@@ -1,3 +1,4 @@
+import { t } from "../../data/messages.js";
 import React from 'react';
 import {enhance} from './controls.jsx';
 const assetPathPrefix = "/assets/auth";
@@ -59,17 +60,15 @@ export default function On3Screen({ui}) {
       </div>
       <a className="auth-design-94" data-node-id="2140:2585" data-name="Isolation_Mode">
         <img alt="" className="auth-design-8" src={imgIsolationMode} />
-        <p className="auth-design-95" data-node-id="2140:2587">
-          Get started
-        </p>
+        <p className="auth-design-95" data-node-id="2140:2587">{t("Get started")}</p>
       </a>
       <div className="auth-design-87" data-node-id="2140:2588">
-        <p className="auth-design-44">You’re in</p>
-        <p className="auth-design-45">good hands.</p>
+        <p className="auth-design-44">{t("You’re in")}</p>
+        <p className="auth-design-45">{t("good hands.")}</p>
       </div>
       <div className="auth-design-88" data-node-id="2140:2589">
-        <p className="auth-design-47">Verified profiles, clear agreements,</p>
-        <p className="auth-design-10">and support along the way.</p>
+        <p className="auth-design-47">{t("Verified profiles, clear agreements,")}</p>
+        <p className="auth-design-10">{t("and support along the way.")}</p>
       </div>
       <div className="auth-design-48" data-node-id="2140:2590">
         <img alt="" className="auth-design-8" src={imgFrame1} />

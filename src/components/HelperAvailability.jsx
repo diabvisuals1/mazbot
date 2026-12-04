@@ -1,3 +1,4 @@
+import { t } from "../data/messages.js";
 import React from 'react';
 import { registeredHelperId } from '../data/helperDashboard.js';
 
@@ -19,8 +20,8 @@ export default function HelperAvailability({ workflow, setWorkflow }) {
     });
   }
 
-  return <button type="button" className="helper-availability" role="switch" aria-label="Available for work" aria-checked={available} onClick={toggle}>
-    {available ? 'Available for work' : 'Unavailable for work'}
+  return <button type="button" className="helper-availability" role="switch" aria-label={t("Available for work")} aria-checked={available} onClick={toggle}>
+    {t(available ? 'Available for work' : 'Unavailable for work')}
     <span className="helper-availability-knob" aria-hidden="true" />
   </button>;
 }

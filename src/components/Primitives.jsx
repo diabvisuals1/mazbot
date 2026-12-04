@@ -1,3 +1,4 @@
+import { t } from "../data/messages.js";
 import React from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { useNavigate } from "react-router-dom";
@@ -24,14 +25,14 @@ export function Header({ title, subtitle = "" }) {
       <div>
         <button
           className="back"
-          aria-label="Go back"
+          aria-label={t("Go back")}
           onClick={() => navigate(-1)}
         >
           <img src="/assets/0af7b.svg" alt="" />
         </button>
         <section>
-          <h1>{title}</h1>
-          <p>{subtitle}</p>
+          <h1>{t(title)}</h1>
+          <p>{t(subtitle)}</p>
         </section>
         <span className="header-spacer" />
       </div>
@@ -41,9 +42,9 @@ export function Header({ title, subtitle = "" }) {
 export function Field({ label, error, ...props }) {
   return (
     <label className="field">
-      <span>{label}</span>
-      <input {...props} aria-label={label} aria-invalid={!!error} />
-      {error && <small role="alert">{error}</small>}
+      <span>{t(label)}</span>
+      <input {...props} aria-label={t(label)} aria-invalid={!!error} />
+      {error && <small role="alert">{t(error)}</small>}
     </label>
   );
 }

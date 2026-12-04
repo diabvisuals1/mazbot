@@ -1,3 +1,5 @@
+import { dateFormatter } from "../data/language.js";
+import { t } from "../data/messages.js";
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { BrandVisual } from '../components/BrandVisual.jsx';
@@ -18,7 +20,7 @@ const filterGroups = [
 ];
 const allStages = filterGroups.flatMap(group => group.stages);
 const legacyFilters = new Map([['in review', 'Negotiation'], ['assigned', 'Awaiting helper']]);
-const dateFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' });
+const dateFormat = dateFormatter('en-GB', { day: 'numeric', month: 'short' });
 const updatedAt = booking => booking.history?.at(-1)?.at || booking.createdAt || '';
 const countLabel = count => `${count} ${count === 1 ? 'request' : 'requests'}`;
 
@@ -40,17 +42,17 @@ function RequestCard({ row: { booking, stage }, now, returnPath }) {
 
   return <Link className={`company-request-card ${tone}`} to={'/company/requests/' + encodeURIComponent(booking.id)} state={{ requestsReturn: returnPath }}>
     <div className="company-request-card-top">
-      <span><strong>{booking.service || 'Home service'}</strong><small>{booking.owner || 'House owner'}</small></span>
-      <span className="company-request-status">{status}</span>
+      <span><strong>{t(booking.service || 'Home service')}</strong><small>{t(booking.owner || 'House owner')}</small></span>
+      <span className="company-request-status">{t(status)}</span>
     </div>
     {(when || booking.address) && <div className="company-request-meta">
-      {when && <span><CompanyIcon name="clock" /><span>{when}{duration > 0 && ` · ${duration} ${duration === 1 ? 'hr' : 'hrs'}`}</span></span>}
-      {booking.address && <span><CompanyIcon name="pin" /><span>{booking.address}</span></span>}
+      {when && <span><CompanyIcon name="clock" /><span>{when}{t(duration > 0 && ` · ${duration} ${duration === 1 ? 'hr' : 'hrs'}`)}</span></span>}
+      {booking.address && <span><CompanyIcon name="pin" /><span>{t(booking.address)}</span></span>}
     </div>}
     <div className="company-request-card-bottom">
       {booking.helper ? <BookingHelperPortrait booking={booking} loading="lazy" /> : <span className="company-request-empty-portrait"><CompanyIcon name="person" /></span>}
-      <span><small>Assigned helper</small><strong>{booking.helper || 'Unassigned'}</strong></span>
-      {booking.price != null && <b>{money(booking.price)}</b>}
+      <span><small>{t("Assigned helper")}</small><strong>{t(booking.helper || 'Unassigned')}</strong></span>
+      {booking.price != null && <b>{t(money(booking.price))}</b>}
       <span className="company-request-arrow"><CompanyIcon name="arrow" /></span>
     </div>
   </Link>;
@@ -78,18 +80,18 @@ function RequestFilterSheet({ current, counts, onApply, onDismiss }) {
     setClosing(true);
   }
 
-  return <CompanyDialog title="Filter requests" className="company-request-filter" sheet closing={closing} onClose={() => setClosing(true)} onExited={onDismiss}>
-    <div className="company-request-filter-groups" role="group" aria-label="Status groups">
-      {filterGroups.map((group, index) => <button key={group.label} type="button" aria-pressed={groupIndex === index} onClick={() => setGroupIndex(index)}>{group.label}</button>)}
+  return <CompanyDialog title={t("Filter requests")} className="company-request-filter" sheet closing={closing} onClose={() => setClosing(true)} onExited={onDismiss}>
+    <div className="company-request-filter-groups" role="group" aria-label={t("Status groups")}>
+      {filterGroups.map((group, index) => <button key={group.label} type="button" aria-pressed={groupIndex === index} onClick={() => setGroupIndex(index)}>{t(group.label)}</button>)}
     </div>
-    <fieldset key={groupIndex} className="company-request-filter-list" aria-label={`${filterGroups[groupIndex].label} statuses`}>
+    <fieldset key={groupIndex} className="company-request-filter-list" aria-label={t(`${filterGroups[groupIndex].label} statuses`)}>
       {filterGroups[groupIndex].stages.map(status => <label key={status}>
-        <span>{status}</span><small>{counts[status]}</small><input name="request-status" type="radio" checked={draft === status} onChange={() => setDraft(status)} />
+        <span>{t(status)}</span><small>{t(counts[status])}</small><input name="request-status" type="radio" checked={draft === status} onChange={() => setDraft(status)} />
       </label>)}
     </fieldset>
     <div className="company-request-filter-footer">
-      <button type="button" onClick={() => setDraft('All')} disabled={draft === 'All'}>Reset</button>
-      <button type="button" onClick={apply} disabled={closing}>Show {countLabel(counts[draft])}</button>
+      <button type="button" onClick={() => setDraft('All')} disabled={draft === 'All'}>{t("Reset")}</button>
+      <button type="button" onClick={apply} disabled={closing}>{t("Show ")}{t(countLabel(counts[draft]))}</button>
     </div>
   </CompanyDialog>;
 }
@@ -126,19 +128,19 @@ export default function CompanyRequests() {
   }
 
   return <CompanyPage className="company-requests-page">
-    <section className="company-requests-summary" aria-label="Open requests summary">
-      <div><span>Open requests</span><strong>{openCount}</strong>{awaiting > 0 && <small>{awaiting} awaiting assignment</small>}</div>
+    <section className="company-requests-summary" aria-label={t("Open requests summary")}>
+      <div><span>{t("Open requests")}</span><strong>{t(openCount)}</strong>{awaiting > 0 && <small>{t(awaiting)}{t(" awaiting assignment")}</small>}</div>
       <BrandVisual src="/assets/company/team.png" />
     </section>
     <div className="company-requests-toolbar">
-      <div aria-live="polite"><h2>{filter === 'All' ? 'All requests' : filter}</h2><span>{countLabel(list.length)}</span></div>
+      <div aria-live="polite"><h2>{t(filter === 'All' ? 'All requests' : filter)}</h2><span>{t(countLabel(list.length))}</span></div>
       <button type="button" className="company-requests-filter-trigger" ref={trigger} onClick={() => setFilterOpen(true)} aria-haspopup="dialog" aria-expanded={filterOpen}>
-        <CompanyIcon name="filter" /> Filters{filter !== 'All' && <span aria-label="1 filter applied">1</span>}
+        <CompanyIcon name="filter" />{t(" Filters")}{filter !== 'All' && <span aria-label={t("1 filter applied")}>{t(1)}</span>}
       </button>
     </div>
-    {list.length ? <ul className="company-requests-list" aria-label="Booking requests">{list.map(row =>
+    {list.length ? <ul className="company-requests-list" aria-label={t("Booking requests")}>{list.map(row =>
       <li key={row.booking.id}><RequestCard row={row} now={now} returnPath={'/company/requests' + search} /></li>)}</ul> :
-      <CompanyEmpty title={filter === 'All' ? 'No booking requests' : 'No matching requests'}
+      <CompanyEmpty title={t(filter === 'All' ? 'No booking requests' : 'No matching requests')}
         detail={filter === 'All' ? 'Requests for your team will appear here.' : 'Try a different status to see more requests.'} art="/assets/a362e.png" />}
     {filterOpen && <RequestFilterSheet current={filter} counts={counts} onApply={selectFilter} onDismiss={dismissFilter} />}
   </CompanyPage>;

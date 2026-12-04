@@ -2,6 +2,7 @@ import React from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useApp } from "../context/ScreenContext.jsx";
+import { t } from "../data/messages.js";
 import HelperDashboardIcon from "./HelperDashboardIcon.jsx";
 import { companyNavigation, companyNavSelection, helperNavigation, helperNavSelection } from "../data/roleAccess.js";
 const items = [
@@ -11,7 +12,7 @@ const items = [
   ["Schedule", "/schedule", "be0b9.svg"],
   ["Profile", "/account", "c94ae.svg"],
 ];
-export default function Navigation() {
+export default function Navigation({ arabic }) {
   const app = useApp();
   const reduced=useReducedMotion();
   const cartCount=app.cart.reduce((n,p)=>n+p.quantity,0);
@@ -29,7 +30,7 @@ export default function Navigation() {
           ? "Profile"
           : "Home";
   return (
-    <nav className="bottom-nav" aria-label="Main navigation">
+    <nav className="bottom-nav" aria-label={t('Main navigation')}>
       {(isCompany ? companyNavigation : isHelper ? helperNavigation : items).map(([label, path, icon]) => (
         <motion.button
           key={label}
@@ -46,7 +47,7 @@ export default function Navigation() {
               />
             )}
             {icon.endsWith('.svg') ? <img src={"/assets/" + icon} alt="" /> : <HelperDashboardIcon name={icon} size={20} />}
-            <span>{label}</span>{label==="Store"&&cartCount>0&&<motion.b key={cartCount} initial={reduced?false:{scale:.5}} animate={{scale:1}} className="nav-cart-count" aria-label={cartCount+" items in cart"}>{cartCount}</motion.b>}
+            <span>{t(label)}</span>{label==="Store"&&cartCount>0&&<motion.b key={cartCount} initial={reduced?false:{scale:.5}} animate={{scale:1}} className="nav-cart-count" aria-label={arabic?'عدد المنتجات في السلة: '+cartCount:cartCount+" items in cart"}>{arabic?cartCount.toLocaleString('ar-EG'):cartCount}</motion.b>}
           </span>
         </motion.button>
       ))}

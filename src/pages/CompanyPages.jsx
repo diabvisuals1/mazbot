@@ -1,3 +1,4 @@
+import { t } from "../data/messages.js";
 import React, { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useApp } from '../context/ScreenContext.jsx';
@@ -25,19 +26,19 @@ function CompanyProfile() {
     app.setWorkflow(current=>({...current,company:{...current.company,...data,avatar:logo,ready:true}}));
     app.setToast('Company profile saved.');go('/account');
   }
-  return <CompanyPage className="company-registration"><header className="company-heading"><h2>Company Information</h2><p>Manage the details for your team.</p></header>
+  return <CompanyPage className="company-registration"><header className="company-heading"><h2>{t("Company Information")}</h2><p>{t("Manage the details for your team.")}</p></header>
     <form onSubmit={submit}>
-      <CompanyPhoto label="Upload Company Logo" value={logo} onChange={setLogo}/>
-      <Input label="Company Name" name="name" defaultValue={company.name} required maxLength={80}/>
-      <Input label="Business Registration Number" name="registration" defaultValue={company.registration} required maxLength={60}/>
-      <Input label="Contact Phone" name="phone" type="tel" defaultValue={company.phone||''} maxLength={24}/>
-      <Input label="Contact Email" name="email" type="email" defaultValue={company.email||''} maxLength={100}/>
-      <Input label="Service Areas" name="area" defaultValue={company.area||''} required maxLength={160}/>
-      <Textarea label="Company Description" name="bio" defaultValue={company.bio||''} maxLength={600}/>
-      {error&&<p role="alert" className="flow-error">{error}</p>}
-      <CompanyAction type="submit">Save Changes <CompanyIcon name="arrow"/></CompanyAction>
+      <CompanyPhoto label={t("Upload Company Logo")} value={logo} onChange={setLogo}/>
+      <Input label={t("Company Name")} name="name" defaultValue={company.name} required maxLength={80}/>
+      <Input label={t("Business Registration Number")} name="registration" defaultValue={company.registration} required maxLength={60}/>
+      <Input label={t("Contact Phone")} name="phone" type="tel" defaultValue={company.phone||''} maxLength={24}/>
+      <Input label={t("Contact Email")} name="email" type="email" defaultValue={company.email||''} maxLength={100}/>
+      <Input label={t("Service Areas")} name="area" defaultValue={company.area||''} required maxLength={160}/>
+      <Textarea label={t("Company Description")} name="bio" defaultValue={company.bio||''} maxLength={600}/>
+      {error&&<p role="alert" className="flow-error">{t(error)}</p>}
+      <CompanyAction type="submit">{t("Save Changes ")}<CompanyIcon name="arrow"/></CompanyAction>
     </form>
-    <CompanyAction secondary to="/company/verification">Manage Verification</CompanyAction>
+    <CompanyAction secondary to="/company/verification">{t("Manage Verification")}</CompanyAction>
   </CompanyPage>;
 }
 
@@ -52,13 +53,13 @@ function CompanyVerification() {
     app.setToast('Business documents are ready for review.');
   }
   return <CompanyPage>
-    <section className="company-booking-intro company-form-card mint"><img src="/assets/265f7.png" alt=""/><div><CompanyPill tone="mint">{state}</CompanyPill><h2>Verify Your Company</h2><p>{state==='Under review'?'Your documents are saved for review.':'Save your registration and any supporting documents on this device.'}</p></div></section>
-    {!company.name&&<CompanyAction secondary to="/company/profile">Complete Company Information</CompanyAction>}
-    <CompanyDocument label="Business Registration" file={files.registration} onChange={file=>change('registration',file)} required/>
-    <CompanyDocument label="Supporting Document" file={files.supporting} onChange={file=>change('supporting',file)}/>
-    {company.documents?.length>0&&<p className="company-note">Earlier submissions: {company.documents.join(', ')}</p>}
-    <CompanyAction disabled={!files.registration||!company.registration||['Verified','Under review'].includes(state)} onClick={submit}>Submit for Review</CompanyAction>
-    <CompanyAction secondary to="/account">Back to Company Profile</CompanyAction>
+    <section className="company-booking-intro company-form-card mint"><img src="/assets/265f7.png" alt=""/><div><CompanyPill tone="mint">{t(state)}</CompanyPill><h2>{t("Verify Your Company")}</h2><p>{t(state==='Under review'?'Your documents are saved for review.':'Save your registration and any supporting documents on this device.')}</p></div></section>
+    {!company.name&&<CompanyAction secondary to="/company/profile">{t("Complete Company Information")}</CompanyAction>}
+    <CompanyDocument label={t("Business Registration")} file={files.registration} onChange={file=>change('registration',file)} required/>
+    <CompanyDocument label={t("Supporting Document")} file={files.supporting} onChange={file=>change('supporting',file)}/>
+    {company.documents?.length>0&&<p className="company-note">{t("Earlier submissions: ")}{t(company.documents.join(', '))}</p>}
+    <CompanyAction disabled={!files.registration||!company.registration||['Verified','Under review'].includes(state)} onClick={submit}>{t("Submit for Review")}</CompanyAction>
+    <CompanyAction secondary to="/account">{t("Back to Company Profile")}</CompanyAction>
   </CompanyPage>;
 }
 

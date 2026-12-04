@@ -1,3 +1,5 @@
+import { t } from "../data/messages.js";
+import { displayLocale } from "../data/language.js";
 import {TopHelpers} from '../components/HelperCard.jsx';
 import {AssistantEntry} from './BookingForm.jsx';
 import React from "react";
@@ -53,18 +55,14 @@ export default function CategoriesHomeOwner() {
         data-node-id="2051:2268"
         {...bind("2051:2268")}
       >
-        <p className="defcc9af6d" dir="auto">
-          Services:
-        </p>
+        <p className="defcc9af6d" dir="auto">{t("Services:")}</p>
       </div>
       <div
         className="d2578bbbcf"
         data-node-id="2051:2269"
         {...bind("2051:2269")}
       >
-        <p className="defcc9af6d" dir="auto">
-          Top Helpers:
-        </p>
+        <p className="defcc9af6d" dir="auto">{t("Top Helpers:")}</p>
       </div>
       <div
         className="d05c184be0"
@@ -90,9 +88,7 @@ export default function CategoriesHomeOwner() {
             data-node-id="2051:2417"
             {...bind("2051:2417")}
           >
-            <p className="d230521fb3" dir="auto">
-              Cleaner
-            </p>
+            <p className="d230521fb3" dir="auto">{t("Cleaner")}</p>
           </div>
           <div
             className="d8af97fde0"
@@ -157,9 +153,7 @@ export default function CategoriesHomeOwner() {
             data-node-id="2051:2424"
             {...bind("2051:2424")}
           >
-            <p className="d230521fb3" dir="auto">
-              Chef
-            </p>
+            <p className="d230521fb3" dir="auto">{t("Chef")}</p>
           </div>
           <div
             className="dbb6f0904a"
@@ -192,9 +186,7 @@ export default function CategoriesHomeOwner() {
             data-node-id="2051:2427"
             {...bind("2051:2427")}
           >
-            <p className="d230521fb3" dir="auto">
-              Gardener
-            </p>
+            <p className="d230521fb3" dir="auto">{t("Gardener")}</p>
           </div>
           <div
             className="d1042c4e9e"
@@ -243,9 +235,7 @@ export default function CategoriesHomeOwner() {
             data-node-id="2051:2445"
             {...bind("2051:2445")}
           >
-            <p className="d230521fb3" dir="auto">
-              Nurse
-            </p>
+            <p className="d230521fb3" dir="auto">{t("Nurse")}</p>
           </div>
           <div
             className="d6dc8e7c33"
@@ -293,9 +283,7 @@ export default function CategoriesHomeOwner() {
             data-node-id="2051:2450"
             {...bind("2051:2450")}
           >
-            <p className="d230521fb3" dir="auto">
-              Driver
-            </p>
+            <p className="d230521fb3" dir="auto">{t("Driver")}</p>
           </div>
           <div
             className="d6c94278bf"
@@ -354,9 +342,7 @@ export default function CategoriesHomeOwner() {
             data-node-id="2051:2457"
             {...bind("2051:2457")}
           >
-            <p className="d230521fb3" dir="auto">
-              BabySitter
-            </p>
+            <p className="d230521fb3" dir="auto">{t("BabySitter")}</p>
           </div>
           <div
             className="d0410da917"
@@ -410,9 +396,7 @@ export default function CategoriesHomeOwner() {
               data-node-id="2051:2466"
               {...bind("2051:2466")}
             >
-              <p className="defcc9af6d" dir="auto">
-                Find A Helper
-              </p>
+              <p className="defcc9af6d" dir="auto">{t("Find A Helper")}</p>
             </div>
             <div
               className="d8fd4d9ba6"
@@ -420,7 +404,7 @@ export default function CategoriesHomeOwner() {
               {...bind("2051:2467")}
             >
               <p className="defcc9af6d" dir="auto">
-                {new Date().toLocaleDateString("en-GB", {day:"numeric",month:"short"})}
+                {t(new Date().toLocaleDateString(displayLocale("en-GB"), {day:"numeric",month:"short"}))}
               </p>
             </div>
           </div>
@@ -527,9 +511,7 @@ export default function CategoriesHomeOwner() {
               data-node-id="I2051:2474;407:418"
               {...bind("I2051:2474;407:418")}
             >
-              <p className="defcc9af6d" dir="auto">
-                Home
-              </p>
+              <p className="defcc9af6d" dir="auto">{t("Home")}</p>
             </div>
             <div
               className="deb56045e6"
@@ -559,9 +541,7 @@ export default function CategoriesHomeOwner() {
               data-node-id="I2051:2474;407:422"
               {...bind("I2051:2474;407:422")}
             >
-              <p className="defcc9af6d" dir="auto">
-                Store
-              </p>
+              <p className="defcc9af6d" dir="auto">{t("Store")}</p>
             </div>
             <div
               className="d20c7685d3"
@@ -591,9 +571,7 @@ export default function CategoriesHomeOwner() {
               data-node-id="I2051:2474;407:426"
               {...bind("I2051:2474;407:426")}
             >
-              <p className="defcc9af6d" dir="auto">
-                Monitoring
-              </p>
+              <p className="defcc9af6d" dir="auto">{t("Monitoring")}</p>
             </div>
             <div
               className="d20c7685d3"
@@ -633,9 +611,7 @@ export default function CategoriesHomeOwner() {
               data-node-id="I2051:2474;407:431"
               {...bind("I2051:2474;407:431")}
             >
-              <p className="defcc9af6d" dir="auto">
-                Schedule
-              </p>
+              <p className="defcc9af6d" dir="auto">{t("Schedule")}</p>
             </div>
           </button>
           <button
@@ -658,9 +634,7 @@ export default function CategoriesHomeOwner() {
               data-node-id="I2051:2474;407:434"
               {...bind("I2051:2474;407:434")}
             >
-              <p className="defcc9af6d" dir="auto">
-                Profile
-              </p>
+              <p className="defcc9af6d" dir="auto">{t("Profile")}</p>
             </div>
           </button>
         </div>

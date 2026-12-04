@@ -1,3 +1,5 @@
+import { dateFormatter } from "../data/language.js";
+import { t } from "../data/messages.js";
 import React, { useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
@@ -10,8 +12,8 @@ import { localDate } from '../data/workflow.js';
 import { bookingTime, buildScheduleDay } from '../data/schedule.js';
 
 const scheduledStatuses = new Set(['Confirmed', 'Trial', 'Active', 'Issue reported', 'Completion pending']);
-const dayFormatter = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
-const timeFormatter = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' });
+const dayFormatter = dateFormatter('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+const timeFormatter = dateFormatter('en-US', { hour: 'numeric', minute: '2-digit' });
 const MotionLink = motion.create(Link);
 const assetRoot = '/assets/helper-home/final/';
 
@@ -61,47 +63,47 @@ export default function HelperHome() {
     <main className="helper-home" data-node-id="2732:3918">
       {verification !== 'Verified' && <Link className={'helper-home-verification' + (verification === 'Under review' ? ' under-review' : '')} to="/helper/verification">
         <span className="helper-home-verification-icon"><img src={assetRoot + 'requests.svg'} alt="" /></span>
-        <span><strong>Verification</strong><small>{verification}</small></span>
+        <span><strong>{t("Verification")}</strong><small>{t(verification)}</small></span>
         <BrandIcon />
       </Link>}
-      {!helper.ready && <Link className="helper-home-setup" to="/helper/experience">Complete your profile <BrandIcon /></Link>}
+      {!helper.ready && <Link className="helper-home-setup" to="/helper/experience">{t("Complete your profile ")}<BrandIcon /></Link>}
       <Link className="helper-requests" to="/helper/requests">
         <span className="helper-requests-icon"><img src={assetRoot + 'requests.svg'} alt="" /></span>
-        <span><strong>Booking Requests</strong><small>{requests ? `${requests} new ${requests === 1 ? 'request' : 'requests'} to review` : 'No new requests'}</small></span>
+        <span><strong>{t("Booking Requests")}</strong><small>{t(requests ? `${requests} new ${requests === 1 ? 'request' : 'requests'} to review` : 'No new requests')}</small></span>
         <img src={assetRoot + 'requests-arrow.svg'} alt="" />
       </Link>
       {current && <Link className="helper-requests" to={'/helper/service/' + current.id}>
         <span className="helper-requests-icon"><img src={assetRoot + 'requests.svg'} alt="" /></span>
-        <span><strong>{current.service}</strong><small>{current.status === 'Completion pending' ? 'Awaiting completion confirmation' : current.status==='Issue reported'?'Support is reviewing this service':'Open service workspace'}</small></span>
+        <span><strong>{t(current.service)}</strong><small>{t(current.status === 'Completion pending' ? 'Awaiting completion confirmation' : current.status==='Issue reported'?'Support is reviewing this service':'Open service workspace')}</small></span>
         <img src={assetRoot + 'requests-arrow.svg'} alt="" />
       </Link>}
 
       <HomeWeek selected={selectedDate} onSelect={setSelectedDate} bookings={bookings} startDate={weekStart} />
 
       <section aria-labelledby="helper-work-title">
-        <h2 id="helper-work-title" className="helper-work-title">Your Work, organized</h2>
+        <h2 id="helper-work-title" className="helper-work-title">{t("Your Work, organized")}</h2>
         <DashboardCard className="helper-card--schedule" art="schedule.png" to={`/schedule?date=${scheduled.length ? selectedDate : appointment?.date || selectedDate}`}>
-          <h3>Schedule</h3>
+          <h3>{t("Schedule")}</h3>
           <div aria-live="polite" className="helper-schedule-summary">
-            <strong>{appointment ? (scheduled.length?'':'Next · ')+appointment.service : 'No bookings scheduled'}{scheduled.length>1?' + '+(scheduled.length-1)+' more':''}</strong>
-            <p>{!scheduled.length && appointment ? dayFormatter.format(new Date(appointment.date + 'T12:00:00')) : dayLabel}{timeLabel ? ` · ${timeLabel}` : ''}</p>
+            <strong>{t(appointment ? (scheduled.length?'':'Next · ')+appointment.service : 'No bookings scheduled')}{t(scheduled.length>1?' + '+(scheduled.length-1)+' more':'')}</strong>
+            <p>{t(!scheduled.length && appointment ? dayFormatter.format(new Date(appointment.date + 'T12:00:00')) : dayLabel)}{t(timeLabel ? ` · ${timeLabel}` : '')}</p>
             {appointment && <div className="helper-schedule-meta">
-              {appointment.address && <span className="helper-schedule-address"><img src={assetRoot + 'location.svg'} alt="" /><span>{appointment.address}</span></span>}
-              <span className="helper-schedule-status"><img src={assetRoot + 'status-dot.svg'} alt="" />{appointment.status}</span>
+              {appointment.address && <span className="helper-schedule-address"><img src={assetRoot + 'location.svg'} alt="" /><span>{t(appointment.address)}</span></span>}
+              <span className="helper-schedule-status"><img src={assetRoot + 'status-dot.svg'} alt="" />{t(appointment.status)}</span>
             </div>}
           </div>
-          <CardAction icon="schedule-arrow.svg">View Schedule</CardAction>
+          <CardAction icon="schedule-arrow.svg">{t("View Schedule")}</CardAction>
         </DashboardCard>
         <div className="helper-card-row helper-card-row--account">
           <DashboardCard className="helper-card--profile" art="profile-badge.webp" to="/account">
-            <h3>My profile</h3>
-            <p>Showcase your skills</p>
-            <small>Experience |<br />CV | Reviews</small>
-            <CardAction icon="edit-arrow.svg">Edit</CardAction>
+            <h3>{t("My profile")}</h3>
+            <p>{t("Showcase your skills")}</p>
+            <small>{t("Experience")}<br />{t("CV")} · {t("Reviews")}</small>
+            <CardAction icon="edit-arrow.svg">{t("Edit")}</CardAction>
           </DashboardCard>
           <DashboardCard className="helper-card--chat" art="chats.png" to="/chats">
-            <h3>Messages</h3>
-            <p>{unread ? `${unread} unread` : 'No unread'}</p>
+            <h3>{t("Messages")}</h3>
+            <p>{t(unread ? `${unread} unread` : 'No unread')}</p>
           </DashboardCard>
         </div>
       </section>

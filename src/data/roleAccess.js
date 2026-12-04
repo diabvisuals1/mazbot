@@ -109,6 +109,7 @@ export function roleRouteRedirect(location, workflow, bookings = []) {
   return path === location.pathname ? null : path + (location.search || '') + (location.hash || '');
 }
 
-export function canShowModal(role, modal) {
+export function canShowModal(role, modal, pathname) {
+  if (modal === 'language') return pathname === '/account';
   return modal === 'notifications' || (role === 'owner' && Boolean(modal));
 }

@@ -1,7 +1,8 @@
 import React from "react";
 import { useEffect, useRef } from "react";
 import { motion, useReducedMotion } from "motion/react";
-export default function Dialog({ title, onClose, children, wide = false, sheet = false, closing = false, onExited, active = true }) {
+import { t } from "../data/messages.js";
+export default function Dialog({ title, onClose, children, wide = false, sheet = false, closing = false, onExited, active = true, className = '', lang, dir, closeLabel = t('Close dialog'), titleIcon }) {
   const ref = useRef(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
@@ -54,14 +55,17 @@ export default function Dialog({ title, onClose, children, wide = false, sheet =
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={"dialog " + (wide ? "viewer-dialog" : "") + (sheet ? " store-filter-sheet" : "")}
+        className={["dialog", wide && "viewer-dialog", sheet && "store-filter-sheet", className].filter(Boolean).join(" ")}
+        lang={lang}
+        dir={dir}
         {...(!sheet ? {initial:reduced?false:{y:24,opacity:0},animate:{y:0,opacity:1},exit:{y:reduced?0:16,opacity:0},transition:{duration:reduced?0:.24,ease:[.22,1,.36,1]}} : {})}
         onAnimationEnd={e => { if (sheet && closing && e.target === e.currentTarget) onExited?.(); }}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="dialog-title">
+          {titleIcon}
           <h2>{title}</h2>
-          <button type="button" className="dialog-close" aria-label="Close dialog" onClick={onClose}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+          <button type="button" className="dialog-close" aria-label={closeLabel} onClick={onClose}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
         </div>
         {children}
       </Panel>

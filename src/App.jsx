@@ -1,3 +1,4 @@
+import { matchesLocalized, t } from "./data/messages.js";
 import React from "react";
 import {
   useState,
@@ -5,6 +6,7 @@ import {
   useLayoutEffect,
   useCallback,
   useRef,
+  useSyncExternalStore,
   lazy,
   Suspense,
 } from "react";
@@ -26,6 +28,7 @@ import PhoneStatusBar from "./components/PhoneStatusBar.jsx";
 import ChatExpandedSheet from "./components/ChatExpandedSheet.jsx";
 import Navigation from "./components/Navigation.jsx";
 import Dialog from "./components/Dialog.jsx";
+import LanguageSheet from "./components/LanguageSheet.jsx";
 import FilterSheet from "./components/FilterSheet.jsx";
 import { Button } from "./components/Primitives.jsx";
 import {
@@ -55,6 +58,8 @@ import { earningsPath, isWithdrawalPath, withdrawalPath } from './data/helperEar
 import { isFocusedCompanyPath } from './data/roleAccess.js';
 import { appointmentFits, getHelperBookings, helperHomePath } from './data/helperDashboard.js';
 import { authPaths, canShowModal, roleHomes, roleRouteRedirect } from './data/roleAccess.js';
+import { getLanguage, subscribeLanguage } from './data/language.js';
+import './styles/owner-home-arabic.css';
 const Home = lazy(() => import("./pages/Screen2051_1878.jsx"));
 const Services = lazy(() => import("./pages/Screen2051_2267.jsx"));
 const Helpers = lazy(() => import("./pages/HelpersList.jsx"));
@@ -142,6 +147,7 @@ const sharedActions = new Set(["navigate", "back", "issue"]);
 
 function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setProfile, checkAppointment, launchVariant, launching, finishLaunch }) {
   const navigate = useNavigate(), location = useLocation(), reduced = useReducedMotion();
+  const language = useSyncExternalStore(subscribeLanguage, getLanguage);
   const [handset] = useState(usesHandsetLayout);
   const isOwner = workflow.role === "owner";
   const isHelper = workflow.role === "helper";
@@ -211,7 +217,7 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
   }, [location.pathname]);
   const [query, setQuery] = useState("");
   const [requestedModal, setModal] = useState(null);
-  const modal = canShowModal(workflow.role, requestedModal) ? requestedModal : null;
+  const modal = canShowModal(workflow.role, requestedModal, location.pathname) ? requestedModal : null;
   const [chatTransition, setChatTransition] = useState(false);
   const [chatMeta, setChatMeta] = usePersistent("chat-meta", {
     unread: { "Souad Ibrahim": 2, "Fatma El-Sayed": 1 },
@@ -288,9 +294,11 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
     const openStoreFilters = isOwner && location.pathname.startsWith("/store") && location.state?.openFilters;
     setModal(openStoreFilters ? "store-filters" : null);
     scroll.current?.scrollTo({ top: 0 });
+  }, [location.pathname, isOwner, isHelper]);
+  useEffect(() => {
     document.title =
       "MAZBOT · " +
-      (location.pathname.startsWith("/chats")
+      t(location.pathname.startsWith("/chats")
         ? isHelper ? "Messages" : "Chats"
         : [earningsPath, '/helper/payments'].includes(location.pathname) ? 'Earnings'
         : isWithdrawalPath(location.pathname) ? 'Withdrawal'
@@ -303,7 +311,7 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
             .split("/")
             .filter(Boolean)
             .at(-1) || "Your home, organized");
-  }, [location.pathname, isOwner, isHelper]);
+  }, [location.pathname, isHelper, language.code]);
   useEffect(() => {
     if (!location.state?.chatTransition) {
       setChatTransition(false);
@@ -458,6 +466,7 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
     }
   }
   const app = {
+    language,
     checkAppointment,
     goBack,
     logout,
@@ -511,6 +520,7 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
     setOnlineOnly,
   };
   const active = screens.find((s) => s[0] === location.pathname);
+  const arabic = language.code === 'ar';
   const isHelperInbox = isHelper && ["/chats", "/chats/all"].includes(location.pathname);
   const focusedMessages = teamMessagePattern.test(location.pathname) || (isHelper &&
     (location.pathname === '/chats/conversation' || location.pathname.startsWith('/flow/message/')));
@@ -531,7 +541,7 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
     <ScreenContext.Provider value={app}>
       <div className={handset ? 'phone-frame phone-frame--handset' : 'phone-frame'}>
       <div ref={deviceRef} className={"device "+(!authPaths.includes(location.pathname)?"with-topbar":"")+(workflow.role==="helper"?' device--helper':'')+(cameraPreview?' is-room-preview':'')+(launching?' is-launching':'')} >
-        {!authPaths.includes(location.pathname)&&<TopBar/>}
+        {!authPaths.includes(location.pathname) && <TopBar arabic={arabic} />}
         <div className="app-scroll" ref={scroll} inert={isFilters || !!modal || chatListExpanded}>
           <AnimatePresence key={isMonitoringJourney ? routeViewKey : 'app-routes'} mode={chatTransition ? "sync" : "wait"} custom={chatTransition ? "chat-up" : null}>
             <motion.div
@@ -556,6 +566,7 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
                       key={path}
                       path={path}
                       element={
+                        path === '/' && arabic ? <Component arabic /> :
                         isHelper && ["/chats", "/chats/all"].includes(path) ?
                           <HelperInbox view={helperInboxView} onViewChange={setHelperInboxView} /> : <div
                           className={fixedArtboards.has(id) ? 'screen-canvas screen-canvas--artboard' : 'screen-canvas'}
@@ -574,8 +585,8 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
                                       ? 163
                                       : 153,
                               }}
-                              aria-label="Search"
-                              placeholder="Search"
+                              aria-label={t("Search")}
+                              placeholder={t("Search")}
                               type="search"
                               enterKeyHint="search"
                               onKeyDown={e=>{if(e.key==="Enter"&&path==="/store/product")navigate("/store",{state:{search:query}})}}
@@ -589,7 +600,7 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
                             <button
                               className="search-filter-button"
                               style={{ top: path === "/chats/all" ? 173 : 163 }}
-                              aria-label="Search filters"
+                              aria-label={t("Search filters")}
                               onClick={() =>
                                 path==="/store/product"?navigate("/store",{state:{search:query,openFilters:true}}):setModal(
                                   path.startsWith("/store")
@@ -647,10 +658,8 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
                     path="*"
                     element={
                       <div className="new-content">
-                        <h1>Let’s get you home.</h1>
-                        <Button onClick={() => navigate(roleHome)}>
-                          Open MAZBOT
-                        </Button>
+                        <h1>{t("Let’s get you home.")}</h1>
+                        <Button onClick={() => navigate(roleHome)}>{t("Open MAZBOT")}</Button>
                       </div>
                     }
                   />
@@ -660,7 +669,7 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
           </AnimatePresence>
         </div>
         {location.pathname === "/chats" && !isHelperInbox && <ChatExpandedSheet app={app} expanded={chatListExpanded} onExpandedChange={setChatListExpanded} />}
-        {!cameraPreview && !isFilters && !focusedMessages && !isWithdrawalPath(location.pathname) && !(workflow.role==='company' && isFocusedCompanyPath(location.pathname)) && ![...authPaths,"/complete-profile","/roles"].includes(location.pathname) && <Navigation />}
+        {!cameraPreview && !isFilters && !focusedMessages && !isWithdrawalPath(location.pathname) && !(workflow.role==='company' && isFocusedCompanyPath(location.pathname)) && ![...authPaths,"/complete-profile","/roles"].includes(location.pathname) && <Navigation arabic={arabic} />}
         <AnimatePresence>{isFilters && <FilterSheet key="helper-filters" />}</AnimatePresence>
         <AnimatePresence>
           {toast && (
@@ -671,14 +680,15 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
               animate={{ y: 0, opacity: 1 }}
               exit={{ opacity: 0 }}
             >
-              {toast}
+              {t(toast)}
             </motion.div>
           )}
         </AnimatePresence>
         <AnimatePresence>
-          {modal && modal !== "notifications" && modal !== "cart-sheet" && (
+          {modal === "language" && <LanguageSheet language={language} onClose={closeModal} />}
+          {modal && !["notifications", "cart-sheet", "language"].includes(modal) && (
             <Dialog
-              title={modalTitles[modal] || "MAZBOT"}
+              title={t(modalTitles[modal] || "MAZBOT")}
               onClose={closeModal}
               wide={modal === "camera"}
             >
@@ -724,15 +734,15 @@ function ModalContent({ modal, app, close }) {
   const [sound, setSound] = useState(app.workflow.cameraAlerts);
   const [zoom, setZoom] = useState(1);
   const [reset, setReset] = useState(0);
-  if(modal === "alerts") return <>{app.workflow.devices.filter(d=>!d.online).map(d=><Button secondary key={d.id} onClick={()=>{close();navigate('/flow/device/'+d.id)}}>{d.name}: offline</Button>)}{app.workflow.devices.every(d=>d.online)&&<p>No offline devices.</p>}<Button onClick={close}>Done</Button></>;
-  if (modal === "product-preview") return <ImageExplorer src={app.product.image} alt={app.product.name}/>;
+  if(modal === "alerts") return <>{app.workflow.devices.filter(d=>!d.online).map(d=><Button secondary key={d.id} onClick={()=>{close();navigate('/flow/device/'+d.id)}}>{t(d.name)}: offline</Button>)}{app.workflow.devices.every(d=>d.online)&&<p>{t("No offline devices.")}</p>}<Button onClick={close}>{t("Done")}</Button></>;
+  if (modal === "product-preview") return <ImageExplorer src={app.product.image} alt={t(app.product.name)}/>;
   if (modal === "store-filters" || modal === "chat-filters")
     return (
       <>
         <label className="toggle-row">
-          {modal === "store-filters"
+          {t(modal === "store-filters"
             ? "Saved products only"
-            : "Online helpers only"}
+            : "Online helpers only")}
           <input
             type="checkbox"
             checked={modal === "store-filters" ? app.savedOnly : app.onlineOnly}
@@ -743,7 +753,7 @@ function ModalContent({ modal, app, close }) {
             }
           />
         </label>
-        <Button onClick={close}>Apply filters</Button>
+        <Button onClick={close}>{t("Apply filters")}</Button>
         <Button
           secondary
           onClick={() => {
@@ -751,9 +761,7 @@ function ModalContent({ modal, app, close }) {
             app.setOnlineOnly(false);
             close();
           }}
-        >
-          Reset
-        </Button>
+        >{t("Reset")}</Button>
       </>
     );
   if (modal === "camera")
@@ -767,13 +775,13 @@ function ModalContent({ modal, app, close }) {
             dragElastic={0.08}
             animate={{ scale: zoom }}
             src="/assets/living-room.png"
-            alt="Living room"
+            alt={t("Living room")}
           />
         </div>
         <div className="viewer-controls">
           <Button
             secondary
-            aria-label="Zoom out"
+            aria-label={t("Zoom out")}
             onClick={() => setZoom((v) => Math.max(1, v - 0.2))}
           >
             −
@@ -784,26 +792,22 @@ function ModalContent({ modal, app, close }) {
               setZoom(1);
               setReset((v) => v + 1);
             }}
-          >
-            Reset view
-          </Button>
+          >{t("Reset view")}</Button>
           <Button
             secondary
-            aria-label="Zoom in"
+            aria-label={t("Zoom in")}
             onClick={() => setZoom((v) => Math.min(2, v + 0.2))}
           >
             +
           </Button>
         </div>
-        <Button onClick={()=>{close();navigate('/monitoring/cameras?room=living');}}>Explore in 360°</Button>
+        <Button onClick={()=>{close();navigate('/monitoring/cameras?room=living');}}>{t("Explore in 360°")}</Button>
       </>
     );
   if (modal === "settings")
     return (
       <>
-        <label className="toggle-row">
-          Camera alerts
-          <input
+        <label className="toggle-row">{t("Camera alerts")}<input
             type="checkbox"
             checked={sound}
             onChange={(e) => setSound(e.target.checked)}
@@ -815,17 +819,15 @@ function ModalContent({ modal, app, close }) {
             app.setToast("Camera preferences saved");
             close();
           }}
-        >
-          Save settings
-        </Button>
+        >{t("Save settings")}</Button>
       </>
     );
   if (modal === "issue")
     return submitted ? (
       <>
-        <h3>Report saved</h3>
-        <p>Your report details have been saved.</p>
-        <Button onClick={close}>Done</Button>
+        <h3>{t("Report saved")}</h3>
+        <p>{t("Your report details have been saved.")}</p>
+        <Button onClick={close}>{t("Done")}</Button>
       </>
     ) : (
       <form
@@ -841,40 +843,36 @@ function ModalContent({ modal, app, close }) {
         }}
       >
         <label className="field">
-          <span>What happened?</span>
+          <span>{t("What happened?")}</span>
           <textarea
             required
             value={issue}
             onChange={(e) => setIssue(e.target.value)}
-            placeholder="Describe the issue"
+            placeholder={t("Describe the issue")}
           />
         </label>
-        <Button type="submit" disabled={!issue.trim()}>
-          Save report
-        </Button>
+        <Button type="submit" disabled={!issue.trim()}>{t("Save report")}</Button>
       </form>
     );
   if (modal === "reviews")
     return (
       <>
         <p>★ 4.7 · 18 ratings</p>
-        <p className="empty">
-          No written reviews yet.
-        </p>
+        <p className="empty">{t("No written reviews yet.")}</p>
       </>
     );
   if (modal === "checks")
     return (
       <>
-        <p>Verified documents and profile</p>
+        <p>{t("Verified documents and profile")}</p>
       </>
     );
   if (modal === "call")
     return (
       <>
-        <p>Call {app.person}</p>
-        <p>Phone number unavailable. You can send a message instead.</p>
-        <Button onClick={()=>{close();navigate('/chats/conversation');}}>Open chat</Button>
+        <p>{t("Call ")}{t(app.person)}</p>
+        <p>{t("Phone number unavailable. You can send a message instead.")}</p>
+        <Button onClick={()=>{close();navigate('/chats/conversation');}}>{t("Open chat")}</Button>
       </>
     );
   if (modal === "favorites")
@@ -882,33 +880,29 @@ function ModalContent({ modal, app, close }) {
       <ul className="favorite-list">
         {app.saved.map((key) => (
           <li key={key}>
-            {catalog.products[key]?.name ||
+            {t(catalog.products[key]?.name ||
               catalog.helpers[key]?.name ||
               helperDirectory.find(h=>h.id===key)?.name ||
               app.workflow.team.find(h=>h.id===key)?.name ||
               (key.startsWith('helper:') ? key.slice(7) : null) ||
-              "Saved helper"}
+              "Saved helper")}
             <button
               onClick={() => app.setSaved(app.saved.filter((k) => k !== key))}
-            >
-              Remove
-            </button>
+            >{t("Remove")}</button>
           </li>
         ))}
       </ul>
     ) : (
-      <p className="empty">
-        Tap a heart on a helper or product to save it here.
-      </p>
+      <p className="empty">{t("Tap a heart on a helper or product to save it here.")}</p>
     );
   return (
     <>
       <p>
-        {modal === "alerts"
+        {t(modal === "alerts"
           ? "All cameras are working properly."
-          : "Your home is up to date."}
+          : "Your home is up to date.")}
       </p>
-      <Button onClick={close}>Done</Button>
+      <Button onClick={close}>{t("Done")}</Button>
     </>
   );
 }
@@ -922,7 +916,7 @@ function Enhancements({ screen }) {
     return (
       <>
         <div className="benefit-grid">
-          {benefits.map(text=><span key={text}>{text}</span>)}
+          {benefits.map(text=><span key={text}>{t(text)}</span>)}
         </div>
         <div className="addon-options">
           <label>
@@ -937,7 +931,7 @@ function Enhancements({ screen }) {
                 )
               }
             />{" "}
-            {addonLabels[0]}
+            {t(addonLabels[0])}
           </label>
           <label>
             <input
@@ -951,7 +945,7 @@ function Enhancements({ screen }) {
                 )
               }
             />{" "}
-            {addonLabels[1]}
+            {t(addonLabels[1])}
           </label>
         </div>
         <span className="quantity-live" aria-live="polite">
@@ -960,9 +954,9 @@ function Enhancements({ screen }) {
         <button
           className="cart-hotspot"
           aria-label={
-            "Shopping cart, " +
+            t("Shopping cart, " +
             app.cart.reduce((s, p) => s + p.quantity, 0) +
-            " items"
+            " items")
           }
           onClick={() => navigate("/cart")}
         />
@@ -974,15 +968,15 @@ function Enhancements({ screen }) {
         <button
           className="cart-hotspot"
           aria-label={
-            "Shopping cart, " +
+            t("Shopping cart, " +
             app.cart.reduce((s, p) => s + p.quantity, 0) +
-            " items"
+            " items")
           }
           onClick={() => navigate("/cart")}
         />
         {app.cart.length > 0 && (
           <span className="cart-count">
-            {app.cart.reduce((s, p) => s + p.quantity, 0)}
+            {t(app.cart.reduce((s, p) => s + p.quantity, 0))}
           </span>
         )}
       </>
@@ -997,13 +991,13 @@ function Enhancements({ screen }) {
           if (Math.abs(info.offset.y) > 20) navigate("/chats");
         }}
         className="chat-list-handle all"
-        aria-label="Show favorite chats"
+        aria-label={t("Show favorite chats")}
         onClick={() => navigate("/chats")}
       />
     );
   if (screen === "2051:1435") return null;
   if (screen === "2051:2106") return null;
-  if (screen === "2051:2015") return <div style={{position:'absolute',top:845,left:16,right:16}}><Button onClick={()=>navigate('/monitoring/tracking')}>Track your booking</Button><Button secondary onClick={()=>navigate('/flow/devices')}>Connected devices</Button></div>;
+  if (screen === "2051:2015") return <div style={{position:'absolute',top:845,left:16,right:16}}><Button onClick={()=>navigate('/monitoring/tracking')}>{t("Track your booking")}</Button><Button secondary onClick={()=>navigate('/flow/devices')}>{t("Connected devices")}</Button></div>;
   return null;
 }
 function HelperFilters() {
@@ -1013,7 +1007,7 @@ function HelperFilters() {
   );
   return result.length === 0 ? (
     <div className="helper-empty">
-      <h3>No helpers match these filters</h3>
+      <h3>{t("No helpers match these filters")}</h3>
       <Button
         onClick={() =>
           app.setFilters({
@@ -1023,9 +1017,7 @@ function HelperFilters() {
             date: "",
           })
         }
-      >
-        Reset filters
-      </Button>
+      >{t("Reset filters")}</Button>
     </div>
   ) : null;
 }
@@ -1046,21 +1038,21 @@ function ResultsState({ screen }) {
     empty = !products.some(
       ([key, p]) =>
         (!app.savedOnly || app.saved.includes(key)) &&
-        p.name.toLowerCase().includes(app.query.toLowerCase()),
+        matchesLocalized(app.query, p.name),
     );
     top = screen === "2051:2752" ? 604 : 333;
   } else if (chats.length && (app.query || app.onlineOnly)) {
     empty = !chats.some(
       ([, r]) =>
         (!app.onlineOnly || !r.text.includes("Offline")) &&
-        r.text.toLowerCase().includes(app.query.toLowerCase()),
+        matchesLocalized(app.query, r.text),
     );
     top = screen === "2051:2475" ? 413 : 224;
   }
   return empty ? (
     <div className="product-empty" style={{ top }} role="status">
-      <h3>No matches found</h3>
-      <p>Try another search or reset your filters.</p>
+      <h3>{t("No matches found")}</h3>
+      <p>{t("Try another search or reset your filters.")}</p>
       <Button
         secondary
         onClick={() => {
@@ -1068,9 +1060,7 @@ function ResultsState({ screen }) {
           app.setSavedOnly(false);
           app.setOnlineOnly(false);
         }}
-      >
-        Reset search
-      </Button>
+      >{t("Reset search")}</Button>
     </div>
   ) : null;
 }

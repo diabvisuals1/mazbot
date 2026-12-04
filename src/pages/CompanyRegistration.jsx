@@ -1,3 +1,4 @@
+import { matchesLocalized, t } from "../data/messages.js";
 import React, { useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
@@ -21,13 +22,13 @@ const toggle = (list,value) => list.includes(value) ? list.filter(item=>item!==v
 function Personal({ draft, change, field }) {
   return <>
     <section className="company-personal-art"><CompanyPhoto value={draft.image} onChange={image=>change({image})}/><img src={profileArt} alt="" /></section>
-    <Input label="Full Name" {...field('name')} autoComplete="off" placeholder="Enter full name" maxLength={80} />
-    <Input label="Date of Birth" type="date" {...field('dateOfBirth')} max={localDate()} />
-    <Input label="Phone Number" type="tel" {...field('phone')} placeholder="Enter phone number" maxLength={24} />
-    <Input label="Nationality" {...field('nationality')} placeholder="Enter nationality" maxLength={55} />
-    <Input label="Address / Area" {...field('location')} placeholder="Enter address / area" list="company-personal-areas" maxLength={100} />
+    <Input label={t("Full Name")} {...field('name')} autoComplete="off" placeholder={t("Enter full name")} maxLength={80} />
+    <Input label={t("Date of Birth")} type="date" {...field('dateOfBirth')} max={localDate()} />
+    <Input label={t("Phone Number")} type="tel" {...field('phone')} placeholder={t("Enter phone number")} maxLength={24} />
+    <Input label={t("Nationality")} {...field('nationality')} placeholder={t("Enter nationality")} maxLength={55} />
+    <Input label={t("Address / Area")} {...field('location')} placeholder={t("Enter address / area")} list="company-personal-areas" maxLength={100} />
     <datalist id="company-personal-areas">{areas.map(area=><option key={area} value={area}/>)}</datalist>
-    <h3>Languages</h3><CompanyChips label="Languages" options={languages} value={draft.languages} onSelect={language=>change({languages:toggle(draft.languages,language)})}/>
+    <h3>{t("Languages")}</h3><CompanyChips label={t("Languages")} options={languages} value={draft.languages} onSelect={language=>change({languages:toggle(draft.languages,language)})}/>
   </>;
 }
 
@@ -40,53 +41,53 @@ function Professional({ draft, change, field }) {
     setCustom('');
   }
   return <>
-    <h3>Job Categories</h3><div className="company-service-choices">{services.map(service=><button key={service} type="button" aria-pressed={draft.services.includes(service)} onClick={()=>change({services:toggle(draft.services,service)})}><BrandVisual context={service}/>{service}</button>)}</div>
-    <Input label="Years of Experience" type="number" min="0" max="60" {...field('experience')}/>
-    <h3>Skills</h3><CompanyChips label="Skills" options={suggested} value={draft.skills} onSelect={skill=>change({skills:toggle(draft.skills,skill)})}/>
-    <div className="company-field-row"><Input label="Add a skill" value={custom} maxLength={50} onChange={event=>setCustom(event.target.value)} onKeyDown={event=>{if(event.key==='Enter'){event.preventDefault();addSkill();}}}/><CompanyAction secondary disabled={!custom.trim()} onClick={addSkill}>Add Skill <CompanyIcon name="add"/></CompanyAction></div>
-    <Textarea label="Qualifications / Education" {...field('qualifications')} maxLength={600}/>
-    <Textarea label="Previous Work Experience" {...field('workHistory')} maxLength={600}/>
-    <Input label="Certifications (optional)" {...field('certifications')} maxLength={120}/>
+    <h3>{t("Job Categories")}</h3><div className="company-service-choices">{services.map(service=><button key={service} type="button" aria-pressed={draft.services.includes(service)} onClick={()=>change({services:toggle(draft.services,service)})}><BrandVisual context={service}/>{t(service)}</button>)}</div>
+    <Input label={t("Years of Experience")} type="number" min="0" max="60" {...field('experience')}/>
+    <h3>{t("Skills")}</h3><CompanyChips label={t("Skills")} options={suggested} value={draft.skills} onSelect={skill=>change({skills:toggle(draft.skills,skill)})}/>
+    <div className="company-field-row"><Input label={t("Add a skill")} value={custom} maxLength={50} onChange={event=>setCustom(event.target.value)} onKeyDown={event=>{if(event.key==='Enter'){event.preventDefault();addSkill();}}}/><CompanyAction secondary disabled={!custom.trim()} onClick={addSkill}>{t("Add Skill ")}<CompanyIcon name="add"/></CompanyAction></div>
+    <Textarea label={t("Qualifications / Education")} {...field('qualifications')} maxLength={600}/>
+    <Textarea label={t("Previous Work Experience")} {...field('workHistory')} maxLength={600}/>
+    <Input label={t("Certifications (optional)")} {...field('certifications')} maxLength={120}/>
   </>;
 }
 
 function Work({ draft, change, field }) {
   return <>
-    <h3>Employment Type</h3><CompanyChips label="Employment Type" options={['Full-time','Part-time']} value={draft.employmentType} onSelect={employmentType=>change({employmentType})}/>
-    <h3>Living Arrangement</h3><CompanyChips label="Living Arrangement" options={['Live-in','Live-out']} value={draft.livingArrangement} onSelect={livingArrangement=>change({livingArrangement})}/>
-    <h3>Service Type</h3><CompanyChips label="Service Type" options={['One-time','Regular','Monthly','Long-term']} value={draft.serviceTypes} onSelect={type=>change({serviceTypes:toggle(draft.serviceTypes,type)})}/>
-    <h3>Work Preferences</h3>{['Can work with children','Can work with elderly people','Can work with pets','Can work overnight'].map(option=><label className="company-check" key={option}><input type="checkbox" checked={draft.preferences.includes(option)} onChange={()=>change({preferences:toggle(draft.preferences,option)})}/><span>{option}</span></label>)}
-    <Textarea label="Additional responsibilities" {...field('responsibilities')} maxLength={600}/>
+    <h3>{t("Employment Type")}</h3><CompanyChips label={t("Employment Type")} options={['Full-time','Part-time']} value={draft.employmentType} onSelect={employmentType=>change({employmentType})}/>
+    <h3>{t("Living Arrangement")}</h3><CompanyChips label={t("Living Arrangement")} options={['Live-in','Live-out']} value={draft.livingArrangement} onSelect={livingArrangement=>change({livingArrangement})}/>
+    <h3>{t("Service Type")}</h3><CompanyChips label={t("Service Type")} options={['One-time','Regular','Monthly','Long-term']} value={draft.serviceTypes} onSelect={type=>change({serviceTypes:toggle(draft.serviceTypes,type)})}/>
+    <h3>{t("Work Preferences")}</h3>{['Can work with children','Can work with elderly people','Can work with pets','Can work overnight'].map(option=><label className="company-check" key={option}><input type="checkbox" checked={draft.preferences.includes(option)} onChange={()=>change({preferences:toggle(draft.preferences,option)})}/><span>{option}</span></label>)}
+    <Textarea label={t("Additional responsibilities")} {...field('responsibilities')} maxLength={600}/>
   </>;
 }
 
 function Availability({ draft, change }) {
   const [date,setDate]=useState('');
   return <>
-    <h3>Availability Type</h3><div className="company-option-group">{[['weekly','Weekly Schedule','Repeat every week'],['dates','Specific Dates','Choose available dates']].map(([key,title,detail])=><button key={key} type="button" aria-pressed={draft.availabilityType===key} onClick={()=>change({availabilityType:key})}><CompanyIcon name="calendar"/><span><strong>{title}</strong><small>{detail}</small></span></button>)}</div>
-    {draft.availabilityType==='weekly' ? <><h3>Available Days</h3><CompanyChips label="Available Days" options={weekdays.map((day,index)=>[index,day])} value={draft.days} onSelect={day=>change({days:toggle(draft.days,day)})}/></> :
-      <><div className="company-field-row"><Input label="Available date" type="date" min={localDate()} value={date} onChange={event=>setDate(event.target.value)}/><CompanyAction secondary disabled={!date||date<localDate()||draft.availableDates.includes(date)} onClick={()=>{change({availableDates:[...draft.availableDates,date].sort()});setDate('');}}>Add Date</CompanyAction></div><div className="company-chips">{draft.availableDates.map(value=><button type="button" key={value} aria-label={'Remove '+value} onClick={()=>change({availableDates:toggle(draft.availableDates,value)})}>{value} ×</button>)}</div></>}
-    <h3>Working Hours</h3><div className="company-field-row equal">{[['start','From'],['end','To']].map(([key,label])=><Input key={key} label={label} type="time" value={draft.workWindow[key]} onChange={event=>change({workWindow:{...draft.workWindow,[key]:event.target.value}})}/>)}</div>
+    <h3>{t("Availability Type")}</h3><div className="company-option-group">{[['weekly','Weekly Schedule','Repeat every week'],['dates','Specific Dates','Choose available dates']].map(([key,title,detail])=><button key={key} type="button" aria-pressed={draft.availabilityType===key} onClick={()=>change({availabilityType:key})}><CompanyIcon name="calendar"/><span><strong>{t(title)}</strong><small>{t(detail)}</small></span></button>)}</div>
+    {draft.availabilityType==='weekly' ? <><h3>{t("Available Days")}</h3><CompanyChips label={t("Available Days")} options={weekdays.map((day,index)=>[index,day])} value={draft.days} onSelect={day=>change({days:toggle(draft.days,day)})}/></> :
+      <><div className="company-field-row"><Input label={t("Available date")} type="date" min={localDate()} value={date} onChange={event=>setDate(event.target.value)}/><CompanyAction secondary disabled={!date||date<localDate()||draft.availableDates.includes(date)} onClick={()=>{change({availableDates:[...draft.availableDates,date].sort()});setDate('');}}>{t("Add Date")}</CompanyAction></div><div className="company-chips">{draft.availableDates.map(value=><button type="button" key={value} aria-label={t('Remove '+value)} onClick={()=>change({availableDates:toggle(draft.availableDates,value)})}>{t(value)} ×</button>)}</div></>}
+    <h3>{t("Working Hours")}</h3><div className="company-field-row equal">{[['start','From'],['end','To']].map(([key,label])=><Input key={key} label={t(label)} type="time" value={draft.workWindow[key]} onChange={event=>change({workWindow:{...draft.workWindow,[key]:event.target.value}})}/>)}</div>
   </>;
 }
 
 function Pricing({ draft, change }) {
   const [query,setQuery]=useState('');
-  const matching=areas.filter(area=>area.toLowerCase().includes(query.trim().toLowerCase()));
+  const matching=areas.filter(area=>matchesLocalized(query, area));
   function rate(service, value) { change({serviceRates:{...draft.serviceRates,[service]:{amount:'',unit:'day',...draft.serviceRates[service],...value}}}); }
   return <>
-    <h3>Service Rates</h3>{draft.services.map(service=><section className="company-form-card" key={service}><h4>{service}</h4><div className="company-field-row equal"><Input label={service+' rate (EGP)'} type="number" min="0.01" step="0.01" value={draft.serviceRates[service]?.amount??''} onChange={event=>rate(service,{amount:event.target.value})}/><Select label="Rate unit" value={draft.serviceRates[service]?.unit||'day'} onChange={event=>rate(service,{unit:event.target.value})}><option value="hour">Per hour</option><option value="day">Per day</option><option disabled value="month">Per month</option></Select></div></section>)}
-    <p className="company-note">Bookings use hourly or daily rates.</p>
-    <h3>Service Areas</h3><Input label="Search cities / areas" type="search" value={query} onChange={event=>setQuery(event.target.value)}/>
-    <CompanyChips label="Service Areas" options={[...new Set([...draft.serviceAreas,...matching])]} value={draft.serviceAreas} onSelect={area=>change({serviceAreas:toggle(draft.serviceAreas,area)})}/>
-    {query.trim()&&!matching.length&&!draft.serviceAreas.includes(query.trim())&&<CompanyAction secondary onClick={()=>{change({serviceAreas:[...draft.serviceAreas,query.trim()]});setQuery('');}}>Add {query.trim()}</CompanyAction>}
-    <label className="company-check"><input type="checkbox" role="switch" checked={!!draft.transportation} onChange={event=>change({transportation:event.target.checked})}/><span>Transportation available</span></label>
+    <h3>{t("Service Rates")}</h3>{draft.services.map(service=><section className="company-form-card" key={service}><h4>{t(service)}</h4><div className="company-field-row equal"><Input label={t(service+' rate (EGP)')} type="number" min="0.01" step="0.01" value={draft.serviceRates[service]?.amount??''} onChange={event=>rate(service,{amount:event.target.value})}/><Select label={t("Rate unit")} value={draft.serviceRates[service]?.unit||'day'} onChange={event=>rate(service,{unit:event.target.value})}><option value="hour">{t("Per hour")}</option><option value="day">{t("Per day")}</option><option disabled value="month">{t("Per month")}</option></Select></div></section>)}
+    <p className="company-note">{t("Bookings use hourly or daily rates.")}</p>
+    <h3>{t("Service Areas")}</h3><Input label={t("Search cities / areas")} type="search" value={query} onChange={event=>setQuery(event.target.value)}/>
+    <CompanyChips label={t("Service Areas")} options={[...new Set([...draft.serviceAreas,...matching])]} value={draft.serviceAreas} onSelect={area=>change({serviceAreas:toggle(draft.serviceAreas,area)})}/>
+    {query.trim()&&!matching.length&&!draft.serviceAreas.includes(query.trim())&&<CompanyAction secondary onClick={()=>{change({serviceAreas:[...draft.serviceAreas,query.trim()]});setQuery('');}}>{t("Add ")}{t(query.trim())}</CompanyAction>}
+    <label className="company-check"><input type="checkbox" role="switch" checked={!!draft.transportation} onChange={event=>change({transportation:event.target.checked})}/><span>{t("Transportation available")}</span></label>
   </>;
 }
 
 function Documents({ draft, change, requireDocuments }) {
-  return <><p className="company-note">Files are saved on this device for verification review.</p>{companyDocumentSlots.map(([key,label,required])=>
-    <CompanyDocument key={key} label={label} required={requireDocuments&&required} file={draft.companyDocuments[key]} onChange={file=>change({companyDocuments:{...draft.companyDocuments,[key]:file}})}/>)}</>;
+  return <><p className="company-note">{t("Files are saved on this device for verification review.")}</p>{companyDocumentSlots.map(([key,label,required])=>
+    <CompanyDocument key={key} label={t(label)} required={requireDocuments&&required} file={draft.companyDocuments[key]} onChange={file=>change({companyDocuments:{...draft.companyDocuments,[key]:file}})}/>)}</>;
 }
 
 const stepContent = [Personal,Professional,Work,Availability,Pricing,Documents];
@@ -146,21 +147,21 @@ export default function CompanyRegistration({ member, stepKey }) {
   if(!review&&index<0)return <Navigate to={locationFor('personal')} replace/>;
   const Step=stepContent[index];
   return <CompanyPage className="company-registration">
-    <div className="company-progress" aria-label={review?'Review Profile':`Step ${index+1} of 6`}>
-      {companyRegistrationSteps.map(([key,title],i)=><span key={key} title={title} className={review||i<=index?'filled':''}/>)}</div>
+    <div className="company-progress" aria-label={t(review?'Review Profile':`Step ${index+1} of 6`)}>
+      {companyRegistrationSteps.map(([key,title],i)=><span key={key} title={t(title)} className={review||i<=index?'filled':''}/>)}</div>
     <motion.form key={step} initial={reduced?false:{opacity:0,y:8}} animate={{opacity:1,y:0}} transition={{duration:.24}} onSubmit={submit}>
-      <header className="company-heading"><small>{review?'Final review':`Step ${index+1} of 6`}</small><h2>{review?'Review Profile':companyRegistrationSteps[index][1]}</h2><p>{review?'Make sure everything is ready.':companyRegistrationSteps[index][2]}</p></header>
+      <header className="company-heading"><small>{t(review?'Final review':`Step ${index+1} of 6`)}</small><h2>{t(review?'Review Profile':companyRegistrationSteps[index][1])}</h2><p>{t(review?'Make sure everything is ready.':companyRegistrationSteps[index][2])}</p></header>
       {review ? <>
-        <div className="company-review-identity"><HelperPortrait name={draft.name} photo={profilePortrait(draft)}/><h3>{draft.name||'New Helper'}</h3><CompanyPill tone="mint">{draft.services.join(' · ')||'Services to confirm'}</CompanyPill><p>{draft.experience??0} years’ experience · {draft.location||'Area to confirm'}</p></div>
+        <div className="company-review-identity"><HelperPortrait name={draft.name} photo={profilePortrait(draft)}/><h3>{t(draft.name||'New Helper')}</h3><CompanyPill tone="mint">{t(draft.services.join(' · ')||'Services to confirm')}</CompanyPill><p>{t(draft.experience??0)}{t(" years’ experience · ")}{t(draft.location||'Area to confirm')}</p></div>
         <div className="company-review-list">{companyRegistrationSteps.map(([key,title],i)=><Link className="company-review-row" to={locationFor(key,true)} key={key}>
-          <span className="company-icon-box"><CompanyIcon name={icons[i]}/></span><span><strong>{title}</strong><small>{summaries[i]}</small></span>
-          <CompanyPill tone={errorFor(key)?'peach':'mint'}>{errorFor(key)?'Incomplete':'Ready'}</CompanyPill><span className="company-review-edit">Edit</span></Link>)}</div>
-        <section className="company-form-card"><h3>Profile Visibility</h3><p>Approved profiles can be published for house owners. Contact details and documents stay in helper management.</p></section>
+          <span className="company-icon-box"><CompanyIcon name={icons[i]}/></span><span><strong>{t(title)}</strong><small>{t(summaries[i])}</small></span>
+          <CompanyPill tone={errorFor(key)?'peach':'mint'}>{t(errorFor(key)?'Incomplete':'Ready')}</CompanyPill><span className="company-review-edit">{t("Edit")}</span></Link>)}</div>
+        <section className="company-form-card"><h3>{t("Profile Visibility")}</h3><p>{t("Approved profiles can be published for house owners. Contact details and documents stay in helper management.")}</p></section>
       </> : <Step draft={draft} change={change} field={field} requireDocuments={requireDocuments}/>}
-      {error&&<p className="flow-error" role="alert">{error}</p>}
-      <div className="company-form-actions"><CompanyAction type="submit">{review?(isEdit?'Save Changes':'Submit for Approval'):index===5||new URLSearchParams(search).get('from')==='review'?'Review Profile':'Continue'} <CompanyIcon name="arrow"/></CompanyAction>
-        {review||index>0?<Link to={locationFor(companyRegistrationSteps[review?5:index-1][0])} className="company-text-link">Previous step</Link>:null}
-        <button type="button" className="company-text-link" onClick={()=>{change();app.setToast('Draft saved.');go(isEdit?`/company/helpers/${member.id}`:'/company/helpers');}}>Save as draft</button></div>
+      {error&&<p className="flow-error" role="alert">{t(error)}</p>}
+      <div className="company-form-actions"><CompanyAction type="submit">{t(review?(isEdit?'Save Changes':'Submit for Approval'):index===5||new URLSearchParams(search).get('from')==='review'?'Review Profile':'Continue')} <CompanyIcon name="arrow"/></CompanyAction>
+        {review||index>0?<Link to={locationFor(companyRegistrationSteps[review?5:index-1][0])} className="company-text-link">{t("Previous step")}</Link>:null}
+        <button type="button" className="company-text-link" onClick={()=>{change();app.setToast('Draft saved.');go(isEdit?`/company/helpers/${member.id}`:'/company/helpers');}}>{t("Save as draft")}</button></div>
     </motion.form>
   </CompanyPage>;
 }

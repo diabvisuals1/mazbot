@@ -129,7 +129,8 @@
 .schedule-timeline:has(.schedule-timeline-row)::before {
   content: "";
   position: absolute;
-  inset: 16px auto 18px calc(var(--schedule-rail) + var(--schedule-marker) / 2 + 5px);
+  inset-block: 16px 18px;
+  inset-inline-start: calc(var(--schedule-rail) + var(--schedule-marker) / 2 + 5px);
   width: 1.5px;
   background: var(--dark-petrol);
   z-index: -1;

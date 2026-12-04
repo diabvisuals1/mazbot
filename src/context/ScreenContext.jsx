@@ -1,4 +1,5 @@
 import React from "react";
+import { matchesLocalized, t } from "../data/messages.js";
 import { createContext, useContext } from "react";
 import config from "../data/controls.json";
 import catalog from "../data/catalog.json";
@@ -41,13 +42,13 @@ export function useScreen(screen) {
       if (
         product &&
         app.query &&
-        !product.name.toLowerCase().includes(app.query.toLowerCase())
+        !matchesLocalized(app.query, product.name)
       )
         result.hidden = true;
       if (
         config.rows[id] &&
         app.query &&
-        !config.rows[id].text.toLowerCase().includes(app.query.toLowerCase())
+        !matchesLocalized(app.query, config.rows[id].text)
       )
         result.hidden = true;
       if (control) {
@@ -58,7 +59,7 @@ export function useScreen(screen) {
         Object.assign(result, {
           role: "button",
           tabIndex: 0,
-          "aria-label": control.label,
+          "aria-label": t(control.label),
           "data-interactive": true,
           onClick: activate,
           onKeyDown: (e) => {

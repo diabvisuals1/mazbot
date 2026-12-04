@@ -1,3 +1,4 @@
+import { matchesLocalized, t } from "../data/messages.js";
 import React, { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useApp } from '../context/ScreenContext.jsx';
@@ -25,9 +26,9 @@ export function CompanyHelperCard({ member, bookings, status, selected, onClick 
   return <Tag className={'company-helper-card '+(tones[status]||'mint')}
     {...(onClick?{type:'button',onClick,'aria-pressed':selected}:{to:`/company/helpers/${member.id}`})}>
     <HelperPortrait name={member.name} photo={profilePortrait(member)}/>
-    <span className="company-helper-copy"><span className="company-helper-line"><strong>{member.name}</strong>{status&&<CompanyPill tone={tones[status]}>{status}</CompanyPill>}</span>
-      <small className="company-helper-services"><CompanyIcon name="person"/><span>{member.services?.join(' · ')||'Services to confirm'}</span></small>
-      <small>{rating&&<b>★ {rating}{reviews.length?` (${reviews.length})`:''}</b>}{onClick&&member.experience!=null?<span>{member.experience} years’ experience</span>:<span><CompanyIcon name="calendar"/>{linked.length} {linked.length===1?'booking':'bookings'}</span>}</small></span>
+    <span className="company-helper-copy"><span className="company-helper-line"><strong>{t(member.name)}</strong>{status&&<CompanyPill tone={tones[status]}>{t(status)}</CompanyPill>}</span>
+      <small className="company-helper-services"><CompanyIcon name="person"/><span>{t(member.services?.join(' · ')||'Services to confirm')}</span></small>
+      <small>{rating&&<b>★ {t(rating)}{t(reviews.length?` (${reviews.length})`:'')}</b>}{onClick&&member.experience!=null?<span>{t(member.experience)}{t(" years’ experience")}</span>:<span><CompanyIcon name="calendar"/>{t(linked.length)} {t(linked.length===1?'booking':'bookings')}</span>}</small></span>
     <span className="company-round-arrow"><CompanyIcon name={selected?'check':'arrow'}/></span>
   </Tag>;
 }
@@ -43,20 +44,20 @@ function MyHelpers() {
   const setFilter=status=>setParams(status==='All'?{}:{status:status.toLowerCase()},{replace:true});
   const searchable=query.trim().toLowerCase();
   const visible=roster.filter(({member,status})=>(filter==='All'||status===filter)&&(!service||member.services?.includes(service))&&
-    [member.name,member.role,member.employmentType,...(member.services||[])].some(value=>value?.toLowerCase().includes(searchable)));
+    [member.name,member.role,member.employmentType,...(member.services||[])].some(value=>matchesLocalized(searchable, value)));
   return <CompanyPage className="company-team-page">
-    <section className="company-team-summary" aria-label="Team overview">
-      <div><strong>{counts.All}</strong><small>Total Helpers</small></div>
-      <div className="company-team-summary-counts">{statuses.slice(1).map(status=><button key={status} type="button" className={tones[status]} onClick={()=>setFilter(status)}><strong>{counts[status]}</strong><small>{status}</small></button>)}</div>
+    <section className="company-team-summary" aria-label={t("Team overview")}>
+      <div><strong>{t(counts.All)}</strong><small>{t("Total Helpers")}</small></div>
+      <div className="company-team-summary-counts">{statuses.slice(1).map(status=><button key={status} type="button" className={tones[status]} onClick={()=>setFilter(status)}><strong>{t(counts[status])}</strong><small>{t(status)}</small></button>)}</div>
       <img src={teamArt} alt=""/>
     </section>
-    <div className="company-search-row"><label><CompanyIcon name="search"/><input type="search" aria-label="Search by name, service, or role" placeholder="Search by name, service, or role" value={query} onChange={event=>setQuery(event.target.value)}/></label>
-      <button className="company-icon-box" type="button" aria-label="Filter helpers" aria-expanded={filters} onClick={()=>setFilters(true)}><CompanyIcon name="filter"/></button></div>
-    <CompanyChips label="Helper status" options={statuses.map(status=>[status,`${status} (${counts[status]})`])} value={filter} onSelect={setFilter}/>
-    {filters&&<CompanyDialog title="Filter Helpers" onClose={()=>setFilters(false)} sheet><Select label="Service" value={service} onChange={event=>setService(event.target.value)}><option value="">All services</option>{services.map(item=><option key={item}>{item}</option>)}</Select><CompanyAction onClick={()=>setFilters(false)}>Show Helpers</CompanyAction></CompanyDialog>}
+    <div className="company-search-row"><label><CompanyIcon name="search"/><input type="search" aria-label={t("Search by name, service, or role")} placeholder={t("Search by name, service, or role")} value={query} onChange={event=>setQuery(event.target.value)}/></label>
+      <button className="company-icon-box" type="button" aria-label={t("Filter helpers")} aria-expanded={filters} onClick={()=>setFilters(true)}><CompanyIcon name="filter"/></button></div>
+    <CompanyChips label={t("Helper status")} options={statuses.map(status=>[status,`${status} (${counts[status]})`])} value={filter} onSelect={setFilter}/>
+    {filters&&<CompanyDialog title={t("Filter Helpers")} onClose={()=>setFilters(false)} sheet><Select label={t("Service")} value={service} onChange={event=>setService(event.target.value)}><option value="">{t("All services")}</option>{services.map(item=><option key={item} value={item}>{t(item)}</option>)}</Select><CompanyAction onClick={()=>setFilters(false)}>{t("Show Helpers")}</CompanyAction></CompanyDialog>}
     {visible.length ? <div className="company-stack">{visible.map(({member,status})=><CompanyHelperCard key={member.id} member={member} status={status} bookings={app.bookings}/>)}</div>:
-      <CompanyEmpty title={!members.length?'Add your first helper':searchable||service?'No matching helpers':`No ${filter.toLowerCase()} helpers`} detail={!members.length?'Your team will appear here.':searchable||service?'Try a different search or service.':undefined} art={teamArt}/>}
-    <CompanyAction to="/company/helpers/new/personal">{draft?.companyId===companyId(app.workflow)?'Resume Helper Draft':'Add New Helper'} <CompanyIcon name="add"/></CompanyAction>
+      <CompanyEmpty title={t(!members.length?'Add your first helper':searchable||service?'No matching helpers':`No ${filter.toLowerCase()} helpers`)} detail={!members.length?'Your team will appear here.':searchable||service?'Try a different search or service.':undefined} art={teamArt}/>}
+    <CompanyAction to="/company/helpers/new/personal">{t(draft?.companyId===companyId(app.workflow)?'Resume Helper Draft':'Add New Helper')} <CompanyIcon name="add"/></CompanyAction>
   </CompanyPage>;
 }
 
@@ -80,19 +81,19 @@ function HelperDetails({ member }) {
     setConfirm(false);
   }
   return <CompanyPage>
-    <section className="company-review-identity"><HelperPortrait name={member.name} photo={profilePortrait(member)}/><h2>{member.name}</h2>
-      <p>{member.services?.join(' · ')}</p><p>{[member.location,member.experience!=null?`${member.experience} years’ experience`:null].filter(Boolean).join(' · ')}</p>
-      <div className="company-pill-row"><CompanyPill tone={tones[status]}>{status}</CompanyPill><CompanyPill tone={verified==='Verified'?'mint':'peach'}>{verified}</CompanyPill></div></section>
-    <div className="company-detail-actions"><CompanyAction to={`/company/helpers/${member.id}/edit`}>Edit Profile</CompanyAction><CompanyAction secondary to={`/company/helpers/${member.id}/verification`}>Review Documents</CompanyAction></div>
-    {grouped.map(([title,copy],index)=><details className="company-form-card company-detail" key={title}><summary>{title}</summary><p>{copy||'No information added.'}</p><Link to={`/company/helpers/${member.id}/edit?step=${['personal','professional','work','availability','pricing'][index]}`} className="company-text-link">Edit {title}</Link></details>)}
-    <details className="company-form-card company-detail"><summary>Booking History · {linked.length}</summary>
-      {linked.length?linked.map(booking=><Link className="company-history-link" key={booking.id} to={'/flow/bookings/'+booking.id}>{booking.service}<small>{booking.date} · {booking.status}</small></Link>):<p>No assigned bookings.</p>}
-      <CompanyAction secondary to={'/company/bookings?helper='+encodeURIComponent(member.id)}>View Assigned Bookings</CompanyAction></details>
-    <CompanyAction secondary to={'/company/capacity?helper='+encodeURIComponent(member.id)}>View Working Hours & Capacity</CompanyAction>
-    <details className="company-form-card company-detail"><summary>Ratings & Reviews</summary>{linked.some(booking=>booking.review)?linked.filter(booking=>booking.review).map(booking=><p key={booking.id}>★ {booking.review.rating} · {booking.review.text}</p>):<p>No reviews yet.</p>}</details>
-    <CompanyAction secondary onClick={()=>{app.setWorkflow(current=>({...current,role:'helper',helperPreviewId:member.id===registeredHelperId?null:member.id}));go('/helper/home');}}>Preview Helper Workspace</CompanyAction>
-    <CompanyAction secondary onClick={()=>active?setConfirm(true):setAvailability()}>{active?'Deactivate Helper':'Activate Helper'}</CompanyAction>
-    {confirm&&<CompanyDialog title="Deactivate Helper?" onClose={()=>setConfirm(false)}><p>{member.name} will stop appearing in new matches. Existing bookings stay assigned.</p><CompanyAction onClick={setAvailability}>Deactivate Helper</CompanyAction></CompanyDialog>}
+    <section className="company-review-identity"><HelperPortrait name={member.name} photo={profilePortrait(member)}/><h2>{t(member.name)}</h2>
+      <p>{t(member.services?.join(' · '))}</p><p>{t([member.location,member.experience!=null?`${member.experience} years’ experience`:null].filter(Boolean).join(' · '))}</p>
+      <div className="company-pill-row"><CompanyPill tone={tones[status]}>{t(status)}</CompanyPill><CompanyPill tone={verified==='Verified'?'mint':'peach'}>{verified}</CompanyPill></div></section>
+    <div className="company-detail-actions"><CompanyAction to={`/company/helpers/${member.id}/edit`}>{t("Edit Profile")}</CompanyAction><CompanyAction secondary to={`/company/helpers/${member.id}/verification`}>{t("Review Documents")}</CompanyAction></div>
+    {grouped.map(([title,copy],index)=><details className="company-form-card company-detail" key={title}><summary>{t(title)}</summary><p>{t(copy||'No information added.')}</p><Link to={`/company/helpers/${member.id}/edit?step=${['personal','professional','work','availability','pricing'][index]}`} className="company-text-link">{t("Edit ")}{t(title)}</Link></details>)}
+    <details className="company-form-card company-detail"><summary>{t("Booking History · ")}{t(linked.length)}</summary>
+      {t(linked.length?linked.map(booking=><Link className="company-history-link" key={booking.id} to={'/flow/bookings/'+booking.id}>{t(booking.service)}<small>{t(booking.date)} · {t(booking.status)}</small></Link>):<p>{t("No assigned bookings.")}</p>)}
+      <CompanyAction secondary to={'/company/bookings?helper='+encodeURIComponent(member.id)}>{t("View Assigned Bookings")}</CompanyAction></details>
+    <CompanyAction secondary to={'/company/capacity?helper='+encodeURIComponent(member.id)}>{t("View Working Hours & Capacity")}</CompanyAction>
+    <details className="company-form-card company-detail"><summary>{t("Ratings & Reviews")}</summary>{t(linked.some(booking=>booking.review)?linked.filter(booking=>booking.review).map(booking=><p key={booking.id}>★ {t(booking.review.rating)} · {t(booking.review.text)}</p>):<p>{t("No reviews yet.")}</p>)}</details>
+    <CompanyAction secondary onClick={()=>{app.setWorkflow(current=>({...current,role:'helper',helperPreviewId:member.id===registeredHelperId?null:member.id}));go('/helper/home');}}>{t("Preview Helper Workspace")}</CompanyAction>
+    <CompanyAction secondary onClick={()=>active?setConfirm(true):setAvailability()}>{t(active?'Deactivate Helper':'Activate Helper')}</CompanyAction>
+    {confirm&&<CompanyDialog title={t("Deactivate Helper?")} onClose={()=>setConfirm(false)}><p>{t(member.name)}{t(" will stop appearing in new matches. Existing bookings stay assigned.")}</p><CompanyAction onClick={setAvailability}>{t("Deactivate Helper")}</CompanyAction></CompanyDialog>}
   </CompanyPage>;
 }
 
@@ -117,24 +118,24 @@ function HelperVerification({ member }) {
     setReview('');setNote('');
   }
   if(publishedNow && isPublished) return <CompanyPage>
-    <CompanyEmpty title="Helper added successfully!" detail="Published for house owners." art="/assets/265f7.png"
+    <CompanyEmpty title={t("Helper added successfully!")} detail="Published for house owners." art="/assets/265f7.png"
       to={`/company/helpers/${member.id}`} action="View Helper Profile"/>
-    <CompanyAction secondary to="/company/helpers">Back to My Helpers</CompanyAction>
+    <CompanyAction secondary to="/company/helpers">{t("Back to My Helpers")}</CompanyAction>
   </CompanyPage>;
   return <CompanyPage>
-    <section className="company-form-card mint"><CompanyPill tone="mint">{state}</CompanyPill><h2>{member.name}</h2>
-      <p>{isPublished?'Published for house owners.':'Profile visibility is limited to your team.'}</p>{member.verificationNote&&<p>{member.verificationNote}</p>}</section>
-    {portalDocs.map(([key,label,required])=><CompanyDocument key={key} label={label} required={required} file={member.companyDocuments[key]} readOnly/>)}
-    {isRegistered&&Object.entries(app.workflow.helper.documentSlots||{}).map(([key,file])=><CompanyDocument key={key} label={key==='identity'?'Identity Document':key==='certificate'?'Professional Certificate':'Supporting Document'} file={file} readOnly/>)}
-    {!portalDocs.length&&!(isRegistered&&app.workflow.helper.documents?.length)&&<p className="company-note">No documents saved for this helper yet.</p>}
-    {canReview&&state!=='Verified'&&<CompanyAction onClick={()=>setReview('Verified')}>Mark Verified</CompanyAction>}
-    {canReview&&<div className="company-detail-actions"><CompanyAction secondary onClick={()=>setReview('Additional information required')}>Request Information</CompanyAction><CompanyAction secondary onClick={()=>setReview('Verification unsuccessful')}>Record Unsuccessful Review</CompanyAction></div>}
-    {state==='Verified'&&!isPublished&&<CompanyAction onClick={()=>setReview('publish')}>Publish Helper</CompanyAction>}
-    <CompanyAction secondary to={`/company/helpers/${member.id}/edit?step=documents`}>Manage Documents</CompanyAction>
-    {review&&<CompanyDialog title={review==='publish'?'Publish Helper?':review} onClose={()=>setReview('')}><form onSubmit={event=>{event.preventDefault(); save(review==='publish'?'Verified':review,review==='publish');}}>
-      <p>{review==='publish'?'This verified profile will appear in house owner searches.':'This decision is recorded in this workspace.'}</p>
-      {review!=='publish'&&<Textarea label="Review notes" value={note} onChange={event=>setNote(event.target.value)} required={review!=='Verified'}/>}
-      <CompanyAction type="submit">{review==='publish'?'Publish Profile':'Confirm Review'}</CompanyAction></form></CompanyDialog>}
+    <section className="company-form-card mint"><CompanyPill tone="mint">{t(state)}</CompanyPill><h2>{t(member.name)}</h2>
+      <p>{t(isPublished?'Published for house owners.':'Profile visibility is limited to your team.')}</p>{member.verificationNote&&<p>{t(member.verificationNote)}</p>}</section>
+    {portalDocs.map(([key,label,required])=><CompanyDocument key={key} label={t(label)} required={required} file={member.companyDocuments[key]} readOnly/>)}
+    {t(isRegistered&&Object.entries(app.workflow.helper.documentSlots||{}).map(([key,file])=><CompanyDocument key={key} label={t(key==='identity'?'Identity Document':key==='certificate'?'Professional Certificate':'Supporting Document')} file={file} readOnly/>))}
+    {!portalDocs.length&&!(isRegistered&&app.workflow.helper.documents?.length)&&<p className="company-note">{t("No documents saved for this helper yet.")}</p>}
+    {canReview&&state!=='Verified'&&<CompanyAction onClick={()=>setReview('Verified')}>{t("Mark Verified")}</CompanyAction>}
+    {canReview&&<div className="company-detail-actions"><CompanyAction secondary onClick={()=>setReview('Additional information required')}>{t("Request Information")}</CompanyAction><CompanyAction secondary onClick={()=>setReview('Verification unsuccessful')}>{t("Record Unsuccessful Review")}</CompanyAction></div>}
+    {state==='Verified'&&!isPublished&&<CompanyAction onClick={()=>setReview('publish')}>{t("Publish Helper")}</CompanyAction>}
+    <CompanyAction secondary to={`/company/helpers/${member.id}/edit?step=documents`}>{t("Manage Documents")}</CompanyAction>
+    {review&&<CompanyDialog title={t(review==='publish'?'Publish Helper?':review)} onClose={()=>setReview('')}><form onSubmit={event=>{event.preventDefault(); save(review==='publish'?'Verified':review,review==='publish');}}>
+      <p>{t(review==='publish'?'This verified profile will appear in house owner searches.':'This decision is recorded in this workspace.')}</p>
+      {review!=='publish'&&<Textarea label={t("Review notes")} value={note} onChange={event=>setNote(event.target.value)} required={review!=='Verified'}/>}
+      <CompanyAction type="submit">{t(review==='publish'?'Publish Profile':'Confirm Review')}</CompanyAction></form></CompanyDialog>}
   </CompanyPage>;
 }
 
@@ -147,7 +148,7 @@ export default function CompanyTeam({ page }) {
     if(action==='submitted'){
       const member=members.find(item=>item.id===new URLSearchParams(search).get('id'));
       if(!member)return <Navigate to="/company/helpers" replace/>;
-      return <CompanyPage><CompanyEmpty title="Profile submitted!" detail={`${member.name} is in your team and ready for a document review.`} art="/assets/265f7.png" to={`/company/helpers/${member.id}`} action="View Helper Profile"/><CompanyAction secondary to="/company/helpers">Back to My Helpers</CompanyAction></CompanyPage>;
+      return <CompanyPage><CompanyEmpty title={t("Profile submitted!")} detail={`${member.name} is in your team and ready for a document review.`} art="/assets/265f7.png" to={`/company/helpers/${member.id}`} action="View Helper Profile"/><CompanyAction secondary to="/company/helpers">{t("Back to My Helpers")}</CompanyAction></CompanyPage>;
     }
     return <CompanyRegistration stepKey={action}/>;
   }

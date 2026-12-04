@@ -1,3 +1,5 @@
+import { matchesLocalized, t } from "../data/messages.js";
+import { displayLocale } from "../data/language.js";
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { BrandIcon } from './BrandVisual.jsx';
 import { helperThreadKey } from '../data/helperDashboard.js';
@@ -30,7 +32,7 @@ function getChatRows(app) {
     active.set(name, {
       name: booking.helper, bookingId: booking.id, service: latest.text, at,
       image: bookingHelperPortrait(booking, app.workflow, helperDirectory),
-      time: new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
+      time: new Date(at).toLocaleDateString(displayLocale('en-GB'), { day: 'numeric', month: 'short' }),
     });
   }
   return [
@@ -56,7 +58,7 @@ export default function ChatExpandedSheet({ app, expanded, onExpandedChange }) {
   const initialized = useRef(false);
   const lastTouchAt = useRef(0);
   const reduced = typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
-  const visible = getChatRows(app).filter(chat => chat.name.toLowerCase().includes(query.toLowerCase()));
+  const visible = getChatRows(app).filter(chat => matchesLocalized(query, chat.name));
 
   expandedRef.current = expanded;
 
@@ -173,11 +175,11 @@ export default function ChatExpandedSheet({ app, expanded, onExpandedChange }) {
   };
 
   return (
-    <section ref={sheetRef} className="chat-expanded-sheet" role="region" aria-label="Chats">
+    <section ref={sheetRef} className="chat-expanded-sheet" role="region" aria-label={t("Chats")}>
       <button
         type="button"
         className="chat-sheet-handle"
-        aria-label={expanded ? 'Drag down to show favorites' : 'Drag up to show all chats'}
+        aria-label={t(expanded ? 'Drag down to show favorites' : 'Drag up to show all chats')}
         aria-expanded={expanded}
         onPointerDown={handlePointerDown}
         onPointerMove={event => moveGesture('pointer', event.clientY)}
@@ -199,7 +201,7 @@ export default function ChatExpandedSheet({ app, expanded, onExpandedChange }) {
 
       <label className="chat-sheet-search">
         <span aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="10.8" cy="10.8" r="6.5" /><path d="m16 16 4 4" /></svg></span>
-        <input value={query} onChange={event => setQuery(event.target.value)} placeholder="Search chats" aria-label="Search chats" />
+        <input value={query} onChange={event => setQuery(event.target.value)} placeholder={t("Search chats")} aria-label={t("Search chats")} />
       </label>
 
       <div className="chat-sheet-list">
@@ -211,18 +213,18 @@ export default function ChatExpandedSheet({ app, expanded, onExpandedChange }) {
           >
             <HelperPortrait name={chat.name} photo={chat.image}/>
             <span className="chat-sheet-details">
-              <strong>{chat.name}</strong>
-              <small>{chat.service}</small>
+              <strong>{t(chat.name)}</strong>
+              <small>{t(chat.service)}</small>
             </span>
             <span className="chat-sheet-meta">
-              {chat.status && <b className={chat.status === 'Online' ? 'online' : 'offline'}>{chat.status}</b>}
-              {unreadCount(app, chat.name) > 0 && <small className="chat-sheet-unread">{unreadCount(app, chat.name)} new</small>}
-              <small>{chat.time}</small>
+              {chat.status && <b className={chat.status === 'Online' ? 'online' : 'offline'}>{t(chat.status)}</b>}
+              {unreadCount(app, chat.name) > 0 && <small className="chat-sheet-unread">{t(unreadCount(app, chat.name))}{t(" new")}</small>}
+              <small>{t(chat.time)}</small>
             </span>
             <BrandIcon name="chevron" />
           </button>
         ))}
-        {!visible.length && <p className="chat-sheet-empty">No chats match that name.</p>}
+        {!visible.length && <p className="chat-sheet-empty">{t("No chats match that name.")}</p>}
       </div>
     </section>
   );

@@ -1,0 +1,237 @@
+@font-face {
+  font-family: Alexandria;
+  src: url("/assets/fonts/Alexandria-Variable.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+.owner-home-arabic,
+.owner-home-arabic-header {
+  --app-font: Alexandria, sans-serif;
+}
+
+.shared-topbar-row.owner-home-arabic-header h1 {
+  letter-spacing: 0;
+}
+
+.shared-topbar-row.owner-home-arabic-header h1 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: clamp(18px, 5.6vw, 23px);
+  line-height: 1.2;
+  font-weight: 800;
+}
+
+.shared-topbar-row.owner-home-arabic-header p {
+  font-size: 11px;
+  line-height: 1.4;
+  margin-block-start: 3px;
+  font-weight: 500;
+}
+
+.owner-home-arabic {
+  display: grid;
+  gap: 16px;
+  padding: 24px clamp(12px, 4.25vw, 17px) 0;
+  text-align: start;
+  color: var(--dark-petrol);
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.owner-ar-store {
+  display: grid;
+  grid-template-columns: minmax(0, 1.13fr) minmax(0, 1fr);
+  align-items: center;
+  padding: 15px 15px 15px 9px;
+  min-block-size: 190px;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  background: var(--low-peach);
+}
+
+.owner-ar-store h2 {
+  font-size: clamp(23px, 7.3vw, 29px);
+  font-weight: 850;
+  line-height: 1.2;
+}
+
+.owner-ar-store p {
+  margin-block: 8px 12px;
+  font-size: 11px;
+}
+
+.owner-ar-store img {
+  width: 100%;
+  object-fit: contain;
+}
+
+.owner-ar-store-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding-inline: 13px;
+  min-block-size: 40px;
+  border-radius: 30px;
+  background: var(--dark-petrol);
+  color: var(--cream);
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.owner-home-arabic .home-week button > span:not(.week-selected) {
+  font-size: 9px;
+  line-height: 1.3;
+}
+
+.owner-home-arabic .home-week button strong {
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.owner-ar-organized {
+  display: grid;
+  gap: 9px;
+}
+
+.owner-ar-organized > h2 {
+  font-size: 22px;
+  font-weight: 800;
+  margin-block-end: 3px;
+}
+
+.owner-ar-card-row {
+  display: grid;
+  gap: 8px;
+}
+
+.owner-ar-card-row--appointments { grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.6fr); }
+.owner-ar-card-row--updates { grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.96fr); }
+
+.owner-ar-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  isolation: isolate;
+  overflow: hidden;
+  min-block-size: 158px;
+  padding: 13px 12px;
+  border-radius: 32px;
+}
+
+.owner-ar-card h3 {
+  font-size: 18px;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.owner-ar-card p {
+  font-size: 10.5px;
+  margin-block-start: 4px;
+}
+
+.owner-ar-card-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-block-start: auto;
+  font-size: 10.5px;
+  font-weight: 750;
+}
+
+.owner-ar-helper {
+  align-items: center;
+  justify-content: flex-end;
+  background: var(--peach);
+  text-align: center;
+}
+
+.owner-ar-helper img {
+  height: 75px;
+  margin-block: -5px 1px;
+  object-fit: contain;
+}
+
+.owner-ar-helper h3 { max-inline-size: 7ch; }
+.owner-ar-helper p { margin-block-start: 3px; }
+
+.owner-ar-schedule { background: var(--mint); }
+.owner-ar-schedule img,
+.owner-ar-monitoring img,
+.owner-ar-chats img {
+  position: absolute;
+  inset-inline-end: 4px;
+  inset-block-end: 4px;
+  z-index: -1;
+  width: 49%;
+  max-block-size: 68%;
+  object-fit: contain;
+  object-position: bottom;
+}
+
+.owner-ar-monitoring {
+  background: var(--dark-petrol);
+  color: var(--cream);
+}
+
+.owner-ar-monitoring p { max-inline-size: 68%; }
+.owner-ar-monitoring img { inset-block-end: 0; max-block-size: 66%; }
+
+.owner-ar-camera-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-block-start: 7px;
+  padding: 3px 7px;
+  border-radius: 18px;
+  background: var(--mint);
+  color: var(--dark-petrol);
+  font-size: 9px;
+}
+
+.owner-ar-camera-status::before {
+  content: "";
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 50%;
+  background: #176c5a;
+}
+
+.owner-ar-chats {
+  align-items: center;
+  background: var(--low-peach);
+  text-align: center;
+}
+
+.owner-ar-chats h3 {
+  font-size: clamp(14px, 4.5vw, 18px);
+}
+
+.owner-ar-chats img {
+  width: 80%;
+  max-block-size: 63%;
+  inset-inline-end: 10%;
+}
+
+.owner-ar-discover {
+  display: grid;
+  grid-template-columns: 34px 1fr auto;
+  align-items: center;
+  gap: 9px;
+  min-block-size: 63px;
+  padding: 9px 12px;
+  border: 1px solid var(--dark-petrol);
+  border-radius: 24px;
+  font-size: 11px;
+}
+
+.owner-ar-discover small {
+  display: block;
+  font-size: 10px;
+  margin-block-start: 2px;
+}

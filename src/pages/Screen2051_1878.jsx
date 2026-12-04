@@ -1,8 +1,11 @@
+import { t } from "../data/messages.js";
+import { displayLocale } from "../data/language.js";
 import React, {useState} from "react";
 import {LivingArt} from "../components/Experience.jsx";
 import HomeWeek from "../components/HomeWeek.jsx";
 import {localDate} from "../data/workflow.js";
 import { useScreen } from "../context/ScreenContext.jsx";
+import OwnerHomeArabic from "./OwnerHomeArabic.jsx";
 const imgImage151 = "/assets/9d2af.png";
 const imgImage161 = "/assets/ce296.png";
 const imgImage171 = "/assets/a362e.png";
@@ -27,13 +30,20 @@ const imgIonNotificationsOutline = "/assets/940a1.svg";
 const imgNotch = "/assets/5eb74.svg";
 const imgRightSide = "/assets/a4ec7.svg";
 
-export default function HomePageHomeOwner() {
+export default function HomePageHomeOwner({arabic=false}) {
   const { bind, profile, bookings } = useScreen("2051:1878");
   const [selectedDate,setSelectedDate]=useState(localDate());
   const appointments = bookings.filter(b => b.date === selectedDate);
   const appointment = appointments.find(b => ['Active', 'Trial', 'Completion pending'].includes(b.status)) ||
     appointments.find(b => b.status === 'Confirmed') ||
     appointments.find(b => !['Cancelled', 'Declined', 'Request closed'].includes(b.status));
+  if (arabic) return <OwnerHomeArabic
+    bookings={bookings}
+    appointment={appointment}
+    selectedDate={selectedDate}
+    onSelectDate={setSelectedDate}
+    art={{store:imgImage90,helper:imgImage181,schedule:imgImage171,monitoring:imgImage151,chats:imgImage161}}
+  />;
   return (
     <div
       className="d70d903686"
@@ -63,32 +73,28 @@ export default function HomePageHomeOwner() {
           className="d27684298b"
           data-node-id="I2051:1880;668:3687"
           {...bind("I2051:1880;668:3687")}
-        >
-          Shop offers
-        </p>
+        >{t("Shop offers")}</p>
       </a>
       <div
         className="d9a90901f5"
         data-node-id="2051:1881"
         {...bind("2051:1881")}
       >
-        <p className="d20c602949" dir="auto">{`Home & Care Store`}</p>
+        <p className="d20c602949" dir="auto">{t(`Home & Care Store`)}</p>
       </div>
       <div
         className="d2d6d98d2e"
         data-node-id="2051:1882"
         {...bind("2051:1882")}
       >
-        <p className="defcc9af6d" dir="auto">
-          Special offers for your home
-        </p>
+        <p className="defcc9af6d" dir="auto">{t("Special offers for your home")}</p>
       </div>
       <div
         className="dac23613bd"
         data-node-id="2051:1883"
         {...bind("2051:1883")}
       >
-        <p className="defcc9af6d" dir="auto">{`Your home, organized `}</p>
+        <p className="defcc9af6d" dir="auto">{t(`Your home, organized `)}</p>
       </div>
       <div
         className="d24159bf92"
@@ -130,25 +136,21 @@ export default function HomePageHomeOwner() {
             data-node-id="2051:1888"
             {...bind("2051:1888")}
           >
-            <p className="defcc9af6d" dir="auto">
-              Monitoring
-            </p>
+            <p className="defcc9af6d" dir="auto">{t("Monitoring")}</p>
           </div>
           <div
             className="dc27a51189"
             data-node-id="2051:1889"
             {...bind("2051:1889")}
           >
-            <p className="defcc9af6d" dir="auto">
-              Stay Connected to home
-            </p>
+            <p className="defcc9af6d" dir="auto">{t("Stay Connected to home")}</p>
           </div>
           <div
             className="df406642a4"
             data-node-id="2051:1890"
             {...bind("2051:1890")}
           >
-            <p className="defcc9af6d">Open</p>
+            <p className="defcc9af6d">{t("Open")}</p>
           </div>
           <div
             className="dc8f24d99c"
@@ -176,9 +178,7 @@ export default function HomePageHomeOwner() {
             data-node-id="2051:1894"
             {...bind("2051:1894")}
           >
-            <p className="db17863f73" dir="auto">
-              Camera Online
-            </p>
+            <p className="db17863f73" dir="auto">{t("Camera Online")}</p>
           </div>
         </div>
       </div>
@@ -218,25 +218,21 @@ export default function HomePageHomeOwner() {
             data-node-id="2051:1899"
             {...bind("2051:1899")}
           >
-            <p className="defcc9af6d" dir="auto">
-              Monitoring
-            </p>
+            <p className="defcc9af6d" dir="auto">{t("Monitoring")}</p>
           </div>
           <div
             className="db8eba296a"
             data-node-id="2051:1900"
             {...bind("2051:1900")}
           >
-            <p className="defcc9af6d" dir="auto">
-              Stay Connected to home
-            </p>
+            <p className="defcc9af6d" dir="auto">{t("Stay Connected to home")}</p>
           </div>
           <div
             className="df406642a4"
             data-node-id="2051:1901"
             {...bind("2051:1901")}
           >
-            <p className="defcc9af6d">Open</p>
+            <p className="defcc9af6d">{t("Open")}</p>
           </div>
           <div
             className="dc8f24d99c"
@@ -264,9 +260,7 @@ export default function HomePageHomeOwner() {
             data-node-id="2051:1905"
             {...bind("2051:1905")}
           >
-            <p className="db17863f73" dir="auto">
-              Camera Online
-            </p>
+            <p className="db17863f73" dir="auto">{t("Camera Online")}</p>
           </div>
         </div>
       </a>
@@ -301,18 +295,14 @@ export default function HomePageHomeOwner() {
           data-node-id="2051:1909"
           {...bind("2051:1909")}
         >
-          <p className="defcc9af6d" dir="auto">
-            Chats
-          </p>
+          <p className="defcc9af6d" dir="auto">{t("Chats")}</p>
         </div>
         <div
           className="df185c0db8"
           data-node-id="2051:1910"
           {...bind("2051:1910")}
         >
-          <p className="defcc9af6d" dir="auto">
-            Chat with helpers
-          </p>
+          <p className="defcc9af6d" dir="auto">{t("Chat with helpers")}</p>
         </div>
       </a>
       <div
@@ -330,9 +320,7 @@ export default function HomePageHomeOwner() {
           data-node-id="2051:1913"
           {...bind("2051:1913")}
         >
-          <p className="defcc9af6d" dir="auto">
-            Schedule
-          </p>
+          <p className="defcc9af6d" dir="auto">{t("Schedule")}</p>
         </div>
         <div
           className="dc7249c940"
@@ -340,7 +328,7 @@ export default function HomePageHomeOwner() {
           {...bind("2051:1914")}
         >
           <p className="db17863f73" dir="auto">
-            {appointment ? [appointment.service, appointment.time].filter(Boolean).join(' · ') : 'No bookings this day'}
+            {t(appointment ? [appointment.service, appointment.time].filter(Boolean).join(' · ') : 'No bookings this day')}
           </p>
         </div>
         <div
@@ -368,7 +356,7 @@ export default function HomePageHomeOwner() {
           data-node-id="2051:1916"
           {...bind("2051:1916")}
         >
-          <p className="defcc9af6d">View all</p>
+          <p className="defcc9af6d">{t("View all")}</p>
         </div>
         <div
           className="d80c87b3c4"
@@ -390,9 +378,7 @@ export default function HomePageHomeOwner() {
           data-node-id="2051:1920"
           {...bind("2051:1920")}
         >
-          <p className="db17863f73" dir="auto">
-            Browse services
-          </p>
+          <p className="db17863f73" dir="auto">{t("Browse services")}</p>
         </div>
         <div
           className="ddd5c5ab8e"
@@ -421,9 +407,7 @@ export default function HomePageHomeOwner() {
           data-node-id="2051:1922"
           {...bind("2051:1922")}
         >
-          <p className="d230521fb3" dir="auto">
-            Find a helper
-          </p>
+          <p className="d230521fb3" dir="auto">{t("Find a helper")}</p>
         </div>
       </a>
       <HomeWeek selected={selectedDate} onSelect={setSelectedDate} bookings={bookings}/>
@@ -444,18 +428,14 @@ export default function HomePageHomeOwner() {
           data-node-id="2051:1954"
           {...bind("2051:1954")}
         >
-          <p className="db17863f73" dir="auto">
-            Need help choosing?
-          </p>
+          <p className="db17863f73" dir="auto">{t("Need help choosing?")}</p>
         </div>
         <div
           className="d5c2845bff"
           data-node-id="2051:1955"
           {...bind("2051:1955")}
         >
-          <p className="db17863f73" dir="auto">
-            Explore services
-          </p>
+          <p className="db17863f73" dir="auto">{t("Explore services")}</p>
         </div>
         <div
           className="dd8ae13b24"
@@ -540,9 +520,7 @@ export default function HomePageHomeOwner() {
               data-node-id="I2051:1964;407:418"
               {...bind("I2051:1964;407:418")}
             >
-              <p className="defcc9af6d" dir="auto">
-                Home
-              </p>
+              <p className="defcc9af6d" dir="auto">{t("Home")}</p>
             </div>
             <div
               className="deb56045e6"
@@ -572,9 +550,7 @@ export default function HomePageHomeOwner() {
               data-node-id="I2051:1964;407:422"
               {...bind("I2051:1964;407:422")}
             >
-              <p className="defcc9af6d" dir="auto">
-                Store
-              </p>
+              <p className="defcc9af6d" dir="auto">{t("Store")}</p>
             </div>
             <div
               className="d20c7685d3"
@@ -604,9 +580,7 @@ export default function HomePageHomeOwner() {
               data-node-id="I2051:1964;407:426"
               {...bind("I2051:1964;407:426")}
             >
-              <p className="defcc9af6d" dir="auto">
-                Monitoring
-              </p>
+              <p className="defcc9af6d" dir="auto">{t("Monitoring")}</p>
             </div>
             <div
               className="d20c7685d3"
@@ -646,9 +620,7 @@ export default function HomePageHomeOwner() {
               data-node-id="I2051:1964;407:431"
               {...bind("I2051:1964;407:431")}
             >
-              <p className="defcc9af6d" dir="auto">
-                Schedule
-              </p>
+              <p className="defcc9af6d" dir="auto">{t("Schedule")}</p>
             </div>
           </button>
           <button
@@ -671,9 +643,7 @@ export default function HomePageHomeOwner() {
               data-node-id="I2051:1964;407:434"
               {...bind("I2051:1964;407:434")}
             >
-              <p className="defcc9af6d" dir="auto">
-                Profile
-              </p>
+              <p className="defcc9af6d" dir="auto">{t("Profile")}</p>
             </div>
           </button>
         </div>
@@ -717,8 +687,7 @@ export default function HomePageHomeOwner() {
               data-node-id="2051:2010"
               {...bind("2051:2010")}
             >
-              <p className="defcc9af6d" dir="auto">
-                Hello, {profile.name.split(' ')[0]}
+              <p className="defcc9af6d" dir="auto">{t("Hello, ")}{t(profile.name.split(' ')[0])}
               </p>
             </div>
             <div
@@ -727,7 +696,7 @@ export default function HomePageHomeOwner() {
               {...bind("2051:2011")}
             >
               <p className="defcc9af6d" dir="auto">
-                {new Date(selectedDate+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"})}
+                {t(new Date(selectedDate+"T12:00:00").toLocaleDateString(displayLocale("en-GB"),{day:"numeric",month:"short"}))}
               </p>
             </div>
           </div>

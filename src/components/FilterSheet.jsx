@@ -1,3 +1,4 @@
+import { t } from "../data/messages.js";
 import React from "react";
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
@@ -54,7 +55,7 @@ export default function FilterSheet() {
         className="filter-sheet"
         role="dialog"
         aria-modal="true"
-        aria-label="Filter Helpers"
+        aria-label={t("Filter Helpers")}
         drag="y"
         dragListener={false}
         dragControls={dragControls}
@@ -79,12 +80,12 @@ export default function FilterSheet() {
       >
         <div className="filter-title" style={{touchAction:"none"}} onPointerDown={e=>{if(!e.target.closest("button"))dragControls.start(e)}}>
           <button
-            aria-label="Close filters"
+            aria-label={t("Close filters")}
             onClick={() => navigate("/helpers")}
           >
             ×
           </button>
-          <h2>Filter Helpers</h2>
+          <h2>{t("Filter Helpers")}</h2>
           <button
             onClick={() =>
               setDraft({
@@ -94,23 +95,15 @@ export default function FilterSheet() {
                 date: "",
               })
             }
-          >
-            Reset
-          </button>
+          >{t("Reset")}</button>
         </div>
         <div className="filter-banner">
-          <h3>
-            Find the
-            <br />
-            Right Helper
-            <br />
-            for you
-          </h3>
+          <h3>{t("Find the")}<br />{t("Right Helper")}<br />{t("for you")}</h3>
           <img src="/assets/b713a.png" alt="" />
         </div>
         <div className="filter-body">
-          <h3>Service</h3>
-          <p>Choose the service you need</p>
+          <h3>{t("Service")}</h3>
+          <p>{t("Choose the service you need")}</p>
           <div className="chips">
             {services.map((s) => {
               const label = ({ Gardening: "Gardener", Driving: "Driver", Cooking: "Chef", Nursing: "Nurse", Nanny: "BabySitter" })[s] || s;
@@ -119,23 +112,23 @@ export default function FilterSheet() {
                 aria-pressed={normalizeService(draft.service) === normalizeService(label)}
                 onClick={() => set("service", label)}
               >
-                {label}
+                {t(label)}
               </button>;
             })}
           </div>
-          <h3>Availability</h3>
-          <p>Sun-Thu, 9:00 AM - 5:00 PM</p>
+          <h3>{t("Availability")}</h3>
+          <p>{t("Sun-Thu, 9:00 AM - 5:00 PM")}</p>
           <Field
-            label="Preferred date"
+            label={t("Preferred date")}
             type="date"
             min={localDate()}
             value={draft.date}
             onChange={(e) => set("date", e.target.value)}
           />
           <label className="field">
-            <span>Daily budget · EGP {draft.budget}</span>
+            <span>{t("Daily budget · EGP ")}{t(draft.budget)}</span>
             <input
-              aria-label="Maximum daily budget"
+              aria-label={t("Maximum daily budget")}
               type="range"
               min="300"
               max="10000"
@@ -145,24 +138,23 @@ export default function FilterSheet() {
             />
           </label>
           <label className="field">
-            <span>Minimum rating</span>
+            <span>{t("Minimum rating")}</span>
             <select
               value={draft.rating}
               onChange={(e) => set("rating", +e.target.value)}
             >
-              <option value="0">All helpers</option>
+              <option value="0">{t("All helpers")}</option>
               <option value="4.5">4.5 and above</option>
               <option value="4.8">4.8 and above</option>
             </select>
           </label>
-          <div className="filter-results" aria-live="polite"><p>{matches} matching {matches===1?"helper":"helpers"} within your budget</p><Button
+          <div className="filter-results" aria-live="polite"><p>{matches}{t(" matching ")}{t(matches===1?"helper":"helpers")}{t(" within your budget")}</p><Button
             onClick={() => {
               app.setFilters(draft);
               app.setService(draft.service);
               navigate("/helpers");
             }}
-          >
-            Show {matches} {matches === 1 ? "helper" : "helpers"}
+          >{t("Show ")}{matches} {t(matches === 1 ? "helper" : "helpers")}
           </Button></div>
         </div>
       </motion.section>

@@ -1,3 +1,4 @@
+import { t } from "../data/messages.js";
 import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
@@ -18,19 +19,19 @@ export default function NotificationScreen({ app, onClose }) {
     <motion.div className="notification-content" initial={reduced ? false : { opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }} transition={{ duration: reduced ? 0 : .22, delay: reduced ? 0 : .12 }}>
       {items.length ? <>
-        <p className="notification-section-title">Recent activity</p>
+        <p className="notification-section-title">{t("Recent activity")}</p>
         <div className="notification-list">
           {items.map(item => <button className="notification-item" key={item.key} onClick={() => { onClose(); go(item.to); }}>
             <BrandVisual context={item.visual}/>
-            <span><strong>{item.title}</strong><small>{item.detail}</small></span>
+            <span><strong>{t(item.title)}</strong><small>{t(item.detail)}</small></span>
             <BrandIcon name="chevron"/>
           </button>)}
         </div>
       </> : <div className="notification-empty">
         <BrandVisual context="notifications"/>
-        <h2>You're all caught up</h2>
-        <p>New activity will show here.</p>
-        <Button secondary onClick={onClose}>Back to MAZBOT</Button>
+        <h2>{t("You're all caught up")}</h2>
+        <p>{t("New activity will show here.")}</p>
+        <Button secondary onClick={onClose}>{t("Back to MAZBOT")}</Button>
       </div>}
     </motion.div>
   );

@@ -1,3 +1,4 @@
+import { t } from "../data/messages.js";
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
@@ -32,20 +33,20 @@ export function CompanyPill({ children, tone = 'cream' }) {
 }
 
 export function CompanyChips({ options, value, onSelect, label }) {
-  return <div className="company-chips" role="group" aria-label={label}>{options.map(option => {
+  return <div className="company-chips" role="group" aria-label={t(label)}>{options.map(option => {
     const [key, text] = Array.isArray(option) ? option : [option, option];
     const selected = Array.isArray(value) ? value.includes(key) : value === key;
-    return <button key={key} type="button" aria-pressed={selected} onClick={() => onSelect(key)}>{text}</button>;
+    return <button key={key} type="button" aria-pressed={selected} onClick={() => onSelect(key)}>{t(text)}</button>;
   })}</div>;
 }
 
 export function CompanyEmpty({ title, detail, to, action, art = profileArt }) {
-  return <section className="company-empty"><img src={art} alt="" /><h2>{title}</h2>
-    {detail && <p>{detail}</p>}{to && <CompanyAction to={to}>{action}</CompanyAction>}</section>;
+  return <section className="company-empty"><img src={art} alt="" /><h2>{t(title)}</h2>
+    {detail && <p>{t(detail)}</p>}{to && <CompanyAction to={to}>{t(action)}</CompanyAction>}</section>;
 }
 
 export function CompanyDialog({ title, onClose, children, sheet = false, className = '', closing, onExited }) {
-  return createPortal(<div className={`company-dialog ${className}`}><Dialog title={title} onClose={onClose} sheet={sheet} closing={closing} onExited={onExited}>{children}</Dialog></div>, document.querySelector('.device') || document.body);
+  return createPortal(<div className={`company-dialog ${className}`}><Dialog title={t(title)} onClose={onClose} sheet={sheet} closing={closing} onExited={onExited}>{children}</Dialog></div>, document.querySelector('.device') || document.body);
 }
 
 export function CompanyDocument({ label, file, onChange, required = false, readOnly = false }) {
@@ -81,18 +82,18 @@ export function CompanyDocument({ label, file, onChange, required = false, readO
 
   return <section className="company-file-card">
     <span className="company-icon-box"><CompanyIcon name="requests" /></span>
-    <div><h3>{label}</h3><p>{file?.name || (required ? 'Required for review' : 'Optional')}</p></div>
-    <CompanyPill tone={file?'mint':'cream'}>{busy?'Saving…':file?'Saved':'Missing'}</CompanyPill>
+    <div><h3>{t(label)}</h3><p>{t(file?.name || (required ? 'Required for review' : 'Optional'))}</p></div>
+    <CompanyPill tone={file?'mint':'cream'}>{t(busy?'Saving…':file?'Saved':'Missing')}</CompanyPill>
     <div className="company-file-actions">
       {!readOnly && <label className="company-file-picker"><input type="file" accept=".pdf,.jpg,.jpeg,.png"
-        aria-label={label} disabled={busy} onChange={event=>{const chosen=event.target.files[0]; event.target.value=''; void select(chosen);}} />{file?'Replace':'Choose File'}</label>}
-      {file && <button onClick={open} type="button">Preview</button>}
-      {!readOnly && file && <button onClick={()=>{setError('');onChange(null);}} disabled={busy} type="button">Remove</button>}
+        aria-label={t(label)} disabled={busy} onChange={event=>{const chosen=event.target.files[0]; event.target.value=''; void select(chosen);}} />{t(file?'Replace':'Choose File')}</label>}
+      {file && <button onClick={open} type="button">{t("Preview")}</button>}
+      {!readOnly && file && <button onClick={()=>{setError('');onChange(null);}} disabled={busy} type="button">{t("Remove")}</button>}
     </div>
-    {error && <p className="flow-error" role="alert">{error}</p>}
-    {preview && <CompanyDialog title={label} onClose={()=>setPreview('')}>
-      {file.type.startsWith('image/') ? <img className="company-file-preview" src={preview} alt={file.name} />:
-        <><iframe className="company-pdf" title={file.name} src={preview} /><a href={preview} target="_blank" rel="noreferrer">Open PDF in a new tab</a></>}
+    {error && <p className="flow-error" role="alert">{t(error)}</p>}
+    {preview && <CompanyDialog title={t(label)} onClose={()=>setPreview('')}>
+      {file.type.startsWith('image/') ? <img className="company-file-preview" src={preview} alt={t(file.name)} />:
+        <><iframe className="company-pdf" title={t(file.name)} src={preview} /><a href={preview} target="_blank" rel="noreferrer">{t("Open PDF in a new tab")}</a></>}
     </CompanyDialog>}
   </section>;
 }
@@ -122,12 +123,12 @@ export function CompanyPhoto({ value, onChange, label = 'Upload Profile Photo' }
   }
   return <div className="company-photo">
     <label className="company-photo-picker">
-      <span>{value ? <img src={value} alt="Profile preview" /> : <CompanyIcon name="camera" />}</span>
-      <input type="file" aria-label={label} accept="image/jpeg,image/png,image/webp" disabled={busy}
+      <span>{value ? <img src={value} alt={t("Profile preview")} /> : <CompanyIcon name="camera" />}</span>
+      <input type="file" aria-label={t(label)} accept="image/jpeg,image/png,image/webp" disabled={busy}
         onChange={event=>{const file=event.target.files[0];event.target.value='';void select(file);}} />
-      {busy?'Preparing photo…':value?'Replace Photo':label}
+      {t(busy?'Preparing photo…':value?'Replace Photo':label)}
     </label>
-    {value && <button type="button" onClick={()=>onChange('')}>Remove photo</button>}
-    {error && <p role="alert" className="flow-error">{error}</p>}
+    {value && <button type="button" onClick={()=>onChange('')}>{t("Remove photo")}</button>}
+    {error && <p role="alert" className="flow-error">{t(error)}</p>}
   </div>;
 }

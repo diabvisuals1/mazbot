@@ -1,3 +1,4 @@
+import { t } from "../data/messages.js";
 import React, { useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useApp } from '../context/ScreenContext.jsx';
@@ -40,27 +41,27 @@ export default function SafetyCenter() {
       else {await navigator.clipboard.writeText(text);setFeedback('Booking summary copied.');}
     } catch(error) {if(error.name!=='AbortError')setFeedback('Sharing is unavailable on this device.');}
   }
-  return <Shell title="Safety Center">
+  return <Shell title={t("Safety Center")}>
     <OfflineNotice/>
-    <Card tone="mint"><h2>Get support</h2>
-      <p>For immediate danger, move somewhere safe and contact local emergency services.</p>
-      <Select label="Related booking" value={booking?.id||''} onChange={event=>setParams(event.target.value?{booking:event.target.value}:{},{replace:true})}>
-        <option value="">General support</option>{app.bookings.map(item=><option key={item.id} value={item.id}>{item.service} · {item.date}</option>)}
+    <Card tone="mint"><h2>{t("Get support")}</h2>
+      <p>{t("For immediate danger, move somewhere safe and contact local emergency services.")}</p>
+      <Select label={t("Related booking")} value={booking?.id||''} onChange={event=>setParams(event.target.value?{booking:event.target.value}:{},{replace:true})}>
+        <option value="">{t("General support")}</option>{app.bookings.map(item=><option key={item.id} value={item.id}>{t(item.service)} · {t(item.date)}</option>)}
       </Select>
-      <Form key={booking?.id||'support'} label="Save support request" submit={submit}>
-        <Select label="Reason" name="category"><option>General question</option><option>Service issue</option><option>Unsafe situation</option></Select>
-        <Textarea label="What happened?" name="text" minLength={5} maxLength={1200} required/>
+      <Form key={booking?.id||'support'} label={t("Save support request")} submit={submit}>
+        <Select label={t("Reason")} name="category"><option value="General question">{t("General question")}</option><option value="Service issue">{t("Service issue")}</option><option value="Unsafe situation">{t("Unsafe situation")}</option></Select>
+        <Textarea label={t("What happened?")} name="text" minLength={5} maxLength={1200} required/>
       </Form>
     </Card>
-    {booking&&<Card><h2>Booking contacts</h2><CompanyContact booking={booking}/>
-      <Action secondary onClick={share}>Share booking summary</Action>
-      <p>The shared summary includes the service, date, time and reference. The address and conversation stay private.</p>
+    {booking&&<Card><h2>{t("Booking contacts")}</h2><CompanyContact booking={booking}/>
+      <Action secondary onClick={share}>{t("Share booking summary")}</Action>
+      <p>{t("The shared summary includes the service, date, time and reference. The address and conversation stay private.")}</p>
     </Card>}
-    {feedback&&<p className="flow-note" role="status">{feedback}</p>}
-    <details className="flow-card"><summary>Monitoring and privacy</summary><p>MAZBOT does not track your live location during a service. Camera access belongs to the homeowner account. Booking conversations and support reports have separate access rules.</p></details>
-    <section><h2 className="flow-section">Your support requests</h2>
-      {ownReports.length?[...ownReports].reverse().map(report=><Card key={report.id}><span className="flow-badge">{report.status}</span>
-        <h3>{report.category||'Support request'}</h3><p>{report.text}</p></Card>):<p className="flow-note">No support requests yet.</p>}
+    {feedback&&<p className="flow-note" role="status">{t(feedback)}</p>}
+    <details className="flow-card"><summary>{t("Monitoring and privacy")}</summary><p>{t("MAZBOT does not track your live location during a service. Camera access belongs to the homeowner account. Booking conversations and support reports have separate access rules.")}</p></details>
+    <section><h2 className="flow-section">{t("Your support requests")}</h2>
+      {t(ownReports.length?[...ownReports].reverse().map(report=><Card key={report.id}><span className="flow-badge">{t(report.status)}</span>
+        <h3>{t(report.category||'Support request')}</h3><p>{t(report.text)}</p></Card>):<p className="flow-note">{t("No support requests yet.")}</p>)}
     </section>
   </Shell>;
 }

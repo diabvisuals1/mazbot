@@ -1,3 +1,5 @@
+import { t } from "../data/messages.js";
+import { displayLocale } from "../data/language.js";
 import React from "react";
 import { useScreen } from "../context/ScreenContext.jsx";
 const img3DWheelchair = "/assets/912df.png";
@@ -50,9 +52,7 @@ export default function ProductListHomeOwner() {
             dir="auto"
             data-node-id="2051:3072"
             {...bind("2051:3072")}
-          >
-            Mobility aids
-          </p>
+          >{t("Mobility aids")}</p>
           <div
             className="ddef8b0dca"
             data-node-id="2051:3073"
@@ -86,11 +86,7 @@ export default function ProductListHomeOwner() {
             dir="auto"
             data-node-id="2051:3075"
             {...bind("2051:3075")}
-          >
-            Monitoring
-            <br aria-hidden />
-            Equipments
-          </p>
+          >{t("Monitoring")}<br aria-hidden />{t("Equipments")}</p>
           <div
             className="d33ecef46d"
             data-node-id="2051:3076"
@@ -124,11 +120,7 @@ export default function ProductListHomeOwner() {
             dir="auto"
             data-node-id="2051:3078"
             {...bind("2051:3078")}
-          >
-            Nursing
-            <br aria-hidden />
-            supplies
-          </p>
+          >{t("Nursing")}<br aria-hidden />{t("supplies")}</p>
           <div
             className="df43e250c6"
             data-node-id="2051:3079"
@@ -162,9 +154,7 @@ export default function ProductListHomeOwner() {
             dir="auto"
             data-node-id="2051:3081"
             {...bind("2051:3081")}
-          >
-            Cleaning supplies
-          </p>
+          >{t("Cleaning supplies")}</p>
           <div
             className="d176a5aff5"
             data-node-id="2051:3082"
@@ -201,30 +191,22 @@ export default function ProductListHomeOwner() {
           className="d96a84033a"
           data-node-id="2051:3087"
           {...bind("2051:3087")}
-        >
-          Mobility Aid
-        </p>
+        >{t("Mobility Aid")}</p>
         <p
           className="dd1e626b28"
           data-node-id="2051:3088"
           {...bind("2051:3088")}
-        >
-          Monitoring Camera
-        </p>
+        >{t("Monitoring Camera")}</p>
         <p
           className="dd1e626b28"
           data-node-id="2051:3089"
           {...bind("2051:3089")}
-        >
-          Monitoring Camera
-        </p>
+        >{t("Monitoring Camera")}</p>
         <p
           className="df3bb44fa7"
           data-node-id="2051:3090"
           {...bind("2051:3090")}
-        >
-          EGP 300
-        </p>
+        >{t("EGP 300")}</p>
         <div
           className="d0caca9f7a"
           data-node-id="2051:3091"
@@ -258,9 +240,7 @@ export default function ProductListHomeOwner() {
             dir="auto"
             data-node-id="2051:3095"
             {...bind("2051:3095")}
-          >
-            View product
-          </p>
+          >{t("View product")}</p>
         </div>
         <div
           className="d4983063c9"
@@ -329,9 +309,7 @@ export default function ProductListHomeOwner() {
             className="dd843957d0"
             data-node-id="I2051:3104;668:3687"
             {...bind("I2051:3104;668:3687")}
-          >
-            Buy Now
-          </p>
+          >{t("Buy Now")}</p>
         </div>
       </a>
       <div
@@ -350,23 +328,17 @@ export default function ProductListHomeOwner() {
           className="d12cd191ce"
           data-node-id="2051:3109"
           {...bind("2051:3109")}
-        >
-          Mobility Aid
-        </p>
+        >{t("Mobility Aid")}</p>
         <p
           className="dad03676c4"
           data-node-id="2051:3110"
           {...bind("2051:3110")}
-        >
-          Monitoring Camera
-        </p>
+        >{t("Monitoring Camera")}</p>
         <p
           className="d352cbb0db"
           data-node-id="2051:3111"
           {...bind("2051:3111")}
-        >
-          EGP 300
-        </p>
+        >{t("EGP 300")}</p>
         <div
           className="d0caca9f7a"
           data-node-id="2051:3112"
@@ -400,9 +372,7 @@ export default function ProductListHomeOwner() {
             dir="auto"
             data-node-id="2051:3116"
             {...bind("2051:3116")}
-          >
-            View product
-          </p>
+          >{t("View product")}</p>
         </div>
         <div
           className="d4983063c9"
@@ -471,9 +441,7 @@ export default function ProductListHomeOwner() {
             className="d6643b746a"
             data-node-id="I2051:3125;668:3687"
             {...bind("I2051:3125;668:3687")}
-          >
-            Buy Now
-          </p>
+          >{t("Buy Now")}</p>
         </div>
       </div>
       <div
@@ -492,23 +460,17 @@ export default function ProductListHomeOwner() {
           className="d12cd191ce"
           data-node-id="2051:3130"
           {...bind("2051:3130")}
-        >
-          Mobility Aid
-        </p>
+        >{t("Mobility Aid")}</p>
         <p
           className="dad03676c4"
           data-node-id="2051:3131"
           {...bind("2051:3131")}
-        >
-          Monitoring Camera
-        </p>
+        >{t("Monitoring Camera")}</p>
         <p
           className="d352cbb0db"
           data-node-id="2051:3132"
           {...bind("2051:3132")}
-        >
-          EGP 300
-        </p>
+        >{t("EGP 300")}</p>
         <div
           className="d0caca9f7a"
           data-node-id="2051:3133"
@@ -542,9 +504,7 @@ export default function ProductListHomeOwner() {
             dir="auto"
             data-node-id="2051:3137"
             {...bind("2051:3137")}
-          >
-            View product
-          </p>
+          >{t("View product")}</p>
         </div>
         <div
           className="d4983063c9"
@@ -613,9 +573,7 @@ export default function ProductListHomeOwner() {
             className="d6643b746a"
             data-node-id="I2051:3146;668:3687"
             {...bind("I2051:3146;668:3687")}
-          >
-            Buy Now
-          </p>
+          >{t("Buy Now")}</p>
         </div>
       </div>
       <div
@@ -634,23 +592,17 @@ export default function ProductListHomeOwner() {
           className="d12cd191ce"
           data-node-id="2051:3151"
           {...bind("2051:3151")}
-        >
-          Mobility Aid
-        </p>
+        >{t("Mobility Aid")}</p>
         <p
           className="dad03676c4"
           data-node-id="2051:3152"
           {...bind("2051:3152")}
-        >
-          Monitoring Camera
-        </p>
+        >{t("Monitoring Camera")}</p>
         <p
           className="d352cbb0db"
           data-node-id="2051:3153"
           {...bind("2051:3153")}
-        >
-          EGP 300
-        </p>
+        >{t("EGP 300")}</p>
         <div
           className="d0caca9f7a"
           data-node-id="2051:3154"
@@ -684,9 +636,7 @@ export default function ProductListHomeOwner() {
             dir="auto"
             data-node-id="2051:3158"
             {...bind("2051:3158")}
-          >
-            View product
-          </p>
+          >{t("View product")}</p>
         </div>
         <div
           className="d4983063c9"
@@ -755,9 +705,7 @@ export default function ProductListHomeOwner() {
             className="d6643b746a"
             data-node-id="I2051:3167;668:3687"
             {...bind("I2051:3167;668:3687")}
-          >
-            Buy Now
-          </p>
+          >{t("Buy Now")}</p>
         </div>
       </div>
       <div
@@ -776,23 +724,17 @@ export default function ProductListHomeOwner() {
           className="d12cd191ce"
           data-node-id="2051:3172"
           {...bind("2051:3172")}
-        >
-          Mobility Aid
-        </p>
+        >{t("Mobility Aid")}</p>
         <p
           className="dad03676c4"
           data-node-id="2051:3173"
           {...bind("2051:3173")}
-        >
-          Monitoring Camera
-        </p>
+        >{t("Monitoring Camera")}</p>
         <p
           className="d352cbb0db"
           data-node-id="2051:3174"
           {...bind("2051:3174")}
-        >
-          EGP 300
-        </p>
+        >{t("EGP 300")}</p>
         <div
           className="d0caca9f7a"
           data-node-id="2051:3175"
@@ -826,9 +768,7 @@ export default function ProductListHomeOwner() {
             dir="auto"
             data-node-id="2051:3179"
             {...bind("2051:3179")}
-          >
-            View product
-          </p>
+          >{t("View product")}</p>
         </div>
         <div
           className="d4983063c9"
@@ -897,9 +837,7 @@ export default function ProductListHomeOwner() {
             className="d6643b746a"
             data-node-id="I2051:3188;668:3687"
             {...bind("I2051:3188;668:3687")}
-          >
-            Buy Now
-          </p>
+          >{t("Buy Now")}</p>
         </div>
       </div>
       <div
@@ -918,23 +856,17 @@ export default function ProductListHomeOwner() {
           className="d12cd191ce"
           data-node-id="2051:3193"
           {...bind("2051:3193")}
-        >
-          Mobility Aid
-        </p>
+        >{t("Mobility Aid")}</p>
         <p
           className="dad03676c4"
           data-node-id="2051:3194"
           {...bind("2051:3194")}
-        >
-          Monitoring Camera
-        </p>
+        >{t("Monitoring Camera")}</p>
         <p
           className="d352cbb0db"
           data-node-id="2051:3195"
           {...bind("2051:3195")}
-        >
-          EGP 300
-        </p>
+        >{t("EGP 300")}</p>
         <div
           className="d0caca9f7a"
           data-node-id="2051:3196"
@@ -968,9 +900,7 @@ export default function ProductListHomeOwner() {
             dir="auto"
             data-node-id="2051:3200"
             {...bind("2051:3200")}
-          >
-            View product
-          </p>
+          >{t("View product")}</p>
         </div>
         <div
           className="d4983063c9"
@@ -1039,9 +969,7 @@ export default function ProductListHomeOwner() {
             className="d6643b746a"
             data-node-id="I2051:3209;668:3687"
             {...bind("I2051:3209;668:3687")}
-          >
-            Buy Now
-          </p>
+          >{t("Buy Now")}</p>
         </div>
       </div>
       <div
@@ -1054,9 +982,7 @@ export default function ProductListHomeOwner() {
           data-node-id="2051:3211"
           {...bind("2051:3211")}
         >
-          <p className="defcc9af6d" dir="auto">
-            Search
-          </p>
+          <p className="defcc9af6d" dir="auto">{t("Search")}</p>
         </div>
         <div
           className="d647dc5edc"
@@ -1158,11 +1084,7 @@ export default function ProductListHomeOwner() {
                 data-node-id="2051:3227"
                 {...bind("2051:3227")}
               >
-                <p className="d98fbcce75" dir="auto">
-                  Monitoring
-                  <br aria-hidden />
-                  Equipments
-                </p>
+                <p className="d98fbcce75" dir="auto">{t("Monitoring")}<br aria-hidden />{t("Equipments")}</p>
               </div>
               <div
                 className="dee8b8c926"
@@ -1170,7 +1092,7 @@ export default function ProductListHomeOwner() {
                 {...bind("2051:3228")}
               >
                 <p className="defcc9af6d" dir="auto">
-                  {new Date().toLocaleDateString("en-GB", {day:"numeric",month:"short"})}
+                  {t(new Date().toLocaleDateString(displayLocale("en-GB"), {day:"numeric",month:"short"}))}
                 </p>
               </div>
             </div>
@@ -1280,9 +1202,7 @@ export default function ProductListHomeOwner() {
               data-node-id="I2051:3240;413:497"
               {...bind("I2051:3240;413:497")}
             >
-              <p className="defcc9af6d" dir="auto">
-                Home
-              </p>
+              <p className="defcc9af6d" dir="auto">{t("Home")}</p>
             </div>
             <div
               className="deb56045e6"
@@ -1319,9 +1239,7 @@ export default function ProductListHomeOwner() {
               data-node-id="I2051:3240;413:501"
               {...bind("I2051:3240;413:501")}
             >
-              <p className="defcc9af6d" dir="auto">
-                Store
-              </p>
+              <p className="defcc9af6d" dir="auto">{t("Store")}</p>
             </div>
             <div
               className="d20c7685d3"
@@ -1351,9 +1269,7 @@ export default function ProductListHomeOwner() {
               data-node-id="I2051:3240;413:505"
               {...bind("I2051:3240;413:505")}
             >
-              <p className="defcc9af6d" dir="auto">
-                Monitoring
-              </p>
+              <p className="defcc9af6d" dir="auto">{t("Monitoring")}</p>
             </div>
             <div
               className="d20c7685d3"
@@ -1393,9 +1309,7 @@ export default function ProductListHomeOwner() {
               data-node-id="I2051:3240;413:510"
               {...bind("I2051:3240;413:510")}
             >
-              <p className="defcc9af6d" dir="auto">
-                Schedule
-              </p>
+              <p className="defcc9af6d" dir="auto">{t("Schedule")}</p>
             </div>
           </button>
           <button
@@ -1418,9 +1332,7 @@ export default function ProductListHomeOwner() {
               data-node-id="I2051:3240;413:513"
               {...bind("I2051:3240;413:513")}
             >
-              <p className="defcc9af6d" dir="auto">
-                Profile
-              </p>
+              <p className="defcc9af6d" dir="auto">{t("Profile")}</p>
             </div>
           </button>
         </div>

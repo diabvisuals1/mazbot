@@ -1,3 +1,4 @@
+import { t } from "../../data/messages.js";
 import React from 'react';
 import {enhance} from './controls.jsx';
 const assetPathPrefix = "/assets/auth";
@@ -43,18 +44,16 @@ export default function On2Screen({ui}) {
         <img alt="" className="auth-design-8" src={imgFrame1} />
       </div>
       <div className="auth-design-87" data-node-id="2140:2552">
-        <p className="auth-design-44">Put your skills</p>
-        <p className="auth-design-45">to work.</p>
+        <p className="auth-design-44">{t("Put your skills")}</p>
+        <p className="auth-design-45">{t("to work.")}</p>
       </div>
       <div className="auth-design-88" data-node-id="2140:2553">
-        <p className="auth-design-47">Connect with families looking</p>
-        <p className="auth-design-10">for someone like you.</p>
+        <p className="auth-design-47">{t("Connect with families looking")}</p>
+        <p className="auth-design-10">{t("for someone like you.")}</p>
       </div>
       <a className="auth-design-33" data-node-id="2140:2554" data-name="Isolation_Mode">
         <img alt="" className="auth-design-8" src={imgIsolationMode} />
-        <p className="auth-design-34" data-node-id="2140:2556">
-          Next
-        </p>
+        <p className="auth-design-34" data-node-id="2140:2556">{t("Next")}</p>
       </a>
       <a className="auth-design-89" data-node-id="2140:2557" data-name="Isolation_Mode">
         <img alt="" className="auth-design-8" src={imgIsolationMode1} />
@@ -69,7 +68,7 @@ export default function On2Screen({ui}) {
         <img alt="" className="auth-design-8" src={imgVector1} />
       </div>
       <div data-node-id="2184:2506" data-name="Layer_1" style={{position:'absolute',left:75,top:322,width:225,height:257}}>
-        <img src="/assets/auth/on2-chef.svg" alt="Friendly chef holding a cooking pot" style={{width:'100%',height:'100%'}} />
+        <img src="/assets/auth/on2-chef.svg" alt={t("Friendly chef holding a cooking pot")} style={{width:'100%',height:'100%'}} />
       </div>
     </div>
   ), ui);

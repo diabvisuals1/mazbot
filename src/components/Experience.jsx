@@ -1,3 +1,4 @@
+import { t } from "../data/messages.js";
 import React, {useEffect, useRef, useState} from 'react';
 import {animate, motion, useReducedMotion, AnimatePresence} from 'motion/react';
 import {useLocation} from 'react-router-dom';
@@ -7,7 +8,7 @@ const spring={type:'spring',stiffness:360,damping:26};
 export function AnimatedNumber({value,prefix='',className=''}){
  const reduced=useReducedMotion(),previous=useRef(value),[display,setDisplay]=useState(value);
  useEffect(()=>{if(reduced){setDisplay(value);previous.current=value;return;}const animation=animate(previous.current,value,{duration:.32,onUpdate:v=>setDisplay(Math.round(v))});previous.current=value;return()=>animation.stop();},[value,reduced]);
- return <span className={'animated-number '+className} aria-label={prefix+value.toLocaleString()}>{prefix}{display.toLocaleString()}</span>;
+ return <span className={'animated-number '+className} aria-label={t(prefix+value.toLocaleString())}>{prefix}{t(display.toLocaleString())}</span>;
 }
 
 // Artwork preserves the design. Feedback belongs to the control or state change.

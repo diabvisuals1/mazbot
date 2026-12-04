@@ -1,3 +1,4 @@
+import { t } from "../data/messages.js";
 import React from "react";
 import { useState, useEffect, useRef } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
@@ -52,7 +53,7 @@ export function Booking() {
   };
   return (
     <>
-      <Header title={done ? "Request saved" : "Book a helper"} />
+      <Header title={t(done ? "Request saved" : "Book a helper")} />
       <main className="new-content">
         {done ? (
           <motion.div
@@ -61,63 +62,60 @@ export function Booking() {
             animate={{ scale: 1, opacity: 1 }}
           >
             <img src="/assets/a362e.png" alt="" />
-            <h2>Your request is ready</h2>
+            <h2>{t("Your request is ready")}</h2>
             <p>
-              {app.person} · {app.service}
+              {t(app.person)} · {t(app.service)}
             </p>
             <p>
-              {form.date} at {form.time}
+              {t(form.date)}{t(" at ")}{t(form.time)}
             </p>
-            <Button onClick={() => navigate("/schedule")}>View schedule</Button>
-            <Button secondary onClick={() => navigate("/")}>
-              Back home
-            </Button>
+            <Button onClick={() => navigate("/schedule")}>{t("View schedule")}</Button>
+            <Button secondary onClick={() => navigate("/")}>{t("Back home")}</Button>
           </motion.div>
         ) : (
           <form onSubmit={submit}>
             <div className="helper-summary">
               <BookingHelperPortrait booking={{ helper:app.person, helperId:app.workflow.selectedHelper?.name===app.person ? app.workflow.selectedHelper.id : undefined }}/>
               <div>
-                <h2>{app.person}</h2>
-                <p>{app.service}</p>
-                <strong>
-                  EGP {app.helperPrice}
+                <h2>{t(app.person)}</h2>
+                <p>{t(app.service)}</p>
+                <strong>{t("EGP ")}{t(app.helperPrice)}
                   <small> / day</small>
                 </strong>
               </div>
             </div>
-            <h2>Service details</h2>
+            <h2>{t("Service details")}</h2>
             <Field
-              label="Date"
+              label={t("Date")}
               type="date"
               value={form.date}
               onChange={(e) => set("date", e.target.value)}
               error={errors.date}
             />
             <Field
-              label="Start time"
+              label={t("Start time")}
               type="time"
               value={form.time}
               onChange={(e) => set("time", e.target.value)}
               error={errors.time}
             />
             <Field
-              label="Home address"
+              label={t("Home address")}
               autoComplete="street-address"
-              placeholder="Street, building, apartment and area"
+              placeholder={t("Street, building, apartment and area")}
               value={form.address}
               onChange={(e) => set("address", e.target.value)}
               error={errors.address}
             />
             <label className="field">
-              <span>Anything your helper should know?</span>
+              <span>{t("Anything your helper should know?")}</span>
               <textarea
                 value={form.notes}
                 onChange={(e) => set("notes", e.target.value)}
-                placeholder="Optional instructions"
+                placeholder={t("Optional instructions")}
               />
             </label>
-            <Button type="submit">Request booking</Button>
+            <Button type="submit">{t("Request booking")}</Button>
           </form>
         )}
       </main>
@@ -129,19 +127,17 @@ export function Schedule() {
   const navigate = useNavigate();
   return (
     <>
-      <Header title="Schedule" />
+      <Header title={t("Schedule")} />
       <main className="new-content">
-        <h2>Your home, organized</h2>
+        <h2>{t("Your home, organized")}</h2>
         <article className="schedule-card">
           <img src="/assets/a362e.png" alt="" />
           <div>
-            <h3>Cleaning</h3>
-            <p>Today · 10:05 AM – 11:30 AM</p>
-            <span className="pill">In progress</span>
+            <h3>{t("Cleaning")}</h3>
+            <p>{t("Today · 10:05 AM – 11:30 AM")}</p>
+            <span className="pill">{t("In progress")}</span>
           </div>
-          <Button onClick={() => navigate("/monitoring/tracking")}>
-            Track service
-          </Button>
+          <Button onClick={() => navigate("/monitoring/tracking")}>{t("Track service")}</Button>
         </article>
         <AnimatePresence>
           {app.bookings.map((b) => (
@@ -153,29 +149,27 @@ export function Schedule() {
             >
               <div>
                 <h3>
-                  {b.service} · {b.helper}
+                  {t(b.service)} · {t(b.helper)}
                 </h3>
                 <p>
-                  {b.date} · {b.time}
+                  {t(b.date)} · {t(b.time)}
                 </p>
-                <p>{b.address}</p>
-                <span className="pill">{b.status}</span>
+                <p>{t(b.address)}</p>
+                <span className="pill">{t(b.status)}</span>
               </div>
               <Button
                 secondary
                 onClick={() =>
                   app.setBookings(current => current.filter(x => x.id !== b.id))
                 }
-              >
-                Cancel request
-              </Button>
+              >{t("Cancel request")}</Button>
             </motion.article>
           ))}
         </AnimatePresence>
         {!app.bookings.length && (
-          <p className="empty">Your new requests will appear here.</p>
+          <p className="empty">{t("Your new requests will appear here.")}</p>
         )}
-        <Button onClick={() => navigate("/services")}>Find a helper</Button>
+        <Button onClick={() => navigate("/services")}>{t("Find a helper")}</Button>
       </main>
     </>
   );
@@ -187,12 +181,12 @@ export function Account() {
   const [saved, setSaved] = useState(false);
   return (
     <>
-      <Header title="Profile" />
+      <Header title={t("Profile")} />
       <main className="new-content">
         <div className="profile-avatar">
           <img src="/assets/8a4ec.svg" alt="" />
         </div>
-        <h2>Hello, {app.profile.name}</h2>
+        <h2>{t("Hello, ")}{t(app.profile.name)}</h2>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -203,7 +197,7 @@ export function Account() {
           }}
         >
           <Field
-            label="Your name"
+            label={t("Your name")}
             required
             maxLength={40}
             value={name}
@@ -212,15 +206,13 @@ export function Account() {
               setSaved(false);
             }}
           />
-          <Button type="submit">Save profile</Button>
-          {saved && <p role="status">Profile saved.</p>}
+          <Button type="submit">{t("Save profile")}</Button>
+          {saved && <p role="status">{t("Profile saved.")}</p>}
         </form>
-        <h3>Saved items</h3>
-        <p>{app.saved.length} favorites saved.</p>
-        <Button secondary onClick={() => app.setModal("favorites")}>
-          View favorites
-        </Button>
-        <div className="account-links">{[['Switch account type','/roles','helper'],['Account details','/complete-profile','profile'],['Order history','/orders','order'],['Support','/flow/support','support']].map(([label,to,context])=><button key={to} onClick={()=>navigate(to)}><BrandVisual context={context}/><span>{label}</span><BrandIcon name="chevron"/></button>)}</div>
+        <h3>{t("Saved items")}</h3>
+        <p>{t(app.saved.length)}{t(" favorites saved.")}</p>
+        <Button secondary onClick={() => app.setModal("favorites")}>{t("View favorites")}</Button>
+        <div className="account-links">{[['Switch account type','/roles','helper'],['Account details','/complete-profile','profile'],['Order history','/orders','order'],['Support','/flow/support','support']].map(([label,to,context])=><button key={to} onClick={()=>navigate(to)}><BrandVisual context={context}/><span>{t(label)}</span><BrandIcon name="chevron"/></button>)}</div>
       </main>
     </>
   );
@@ -276,32 +268,30 @@ export function Conversation({ channelType }) {
     setShowLatest(false);
     setText("");
   };
-  if (channelType && !channel) return <main className="new-content"><h2>Conversation unavailable</h2>
-    <Button onClick={() => navigate(isHelper ? '/chats' : '/company/messages')}>Back to messages</Button></main>;
+  if (channelType && !channel) return <main className="new-content"><h2>{t("Conversation unavailable")}</h2>
+    <Button onClick={() => navigate(isHelper ? '/chats' : '/company/messages')}>{t("Back to messages")}</Button></main>;
   return (
     <>
-      <Header title={recipient} subtitle="Conversation" />
+      <Header title={recipient} subtitle={t("Conversation")} />
       <main className={'conversation' + (scopedChat ? ' conversation--helper' : '')}>
         <div className="chat-intro">
           {scopedChat ? <HelperPortrait name={recipient} photo={channel?.photo || current?.photo || (!channelType && booking?.ownerAvatar)} /> :
             <BookingHelperPortrait booking={conversationHelper}/>}
           <h3>{recipient}</h3>
-          <p>{booking ? booking.service + ' · ' + booking.status : channelType === 'team' ? 'Company team' : 'Ask about services and availability.'}</p>
+          <p>{t(booking ? booking.service + ' · ' + booking.status : channelType === 'team' ? 'Company team' : 'Ask about services and availability.')}</p>
         </div>
         {related.length > (current ? 1 : 0) && <label className="helper-conversation-booking">
-          <span>Booking</span>
+          <span>{t("Booking")}</span>
           <select value={String(booking.id)} onChange={event => navigate(helperConversationPath({ id: event.target.value }), { replace: true, state: { switchBookingThread: true } })}>
-            {!current && <option value={String(booking.id)}>{[booking.service, booking.date].filter(Boolean).join(' · ')}</option>}
+            {!current && <option value={String(booking.id)}>{t([booking.service, booking.date].filter(Boolean).join(' · '))}</option>}
             {related.map(({ booking: entry, unread }) => <option key={entry.id} value={String(entry.id)}>
-              {[entry.service, entry.date, entry.status, unread ? unread + ' unread' : ''].filter(Boolean).join(' · ')}
+              {t([entry.service, entry.date, entry.status, unread ? unread + ' unread' : ''].filter(Boolean).join(' · '))}
             </option>)}
           </select>
         </label>}
-        <div className="message-list" ref={list} onScroll={onMessageScroll} role="log" aria-label={'Messages with '+recipient} aria-live="polite" aria-relevant="additions text">
-          {!scopedChat && <p className="message incoming">
-            Hello! How can I help with your home today?
-          </p>}
-          {scopedChat && !messages.length && <p className="message-saved">No messages yet. Send a message to start the conversation.</p>}
+        <div className="message-list" ref={list} onScroll={onMessageScroll} role="log" aria-label={t('Messages with '+recipient)} aria-live="polite" aria-relevant="additions text">
+          {!scopedChat && <p className="message incoming">{t("Hello! How can I help with your home today?")}</p>}
+          {scopedChat && !messages.length && <p className="message-saved">{t("No messages yet. Send a message to start the conversation.")}</p>}
           {messages.map((m) => (
             <motion.p
               initial={reduced?false:{ y: 7, opacity: 0 }}
@@ -314,24 +304,22 @@ export function Conversation({ channelType }) {
               {m.text}
             </motion.p>
           ))}
-          {messages.length>0&&<p className="message-saved">Saved</p>}
+          {messages.length>0&&<p className="message-saved">{t("Saved")}</p>}
         </div>
-        {showLatest&&<motion.button className="chat-jump-latest" initial={{opacity:0,scale:.8}} animate={{opacity:1,scale:1}} aria-label="Jump to latest message" onClick={()=>{stickToBottom.current=true;setShowLatest(false);list.current?.scrollTo({top:list.current.scrollHeight,behavior:reduced?'auto':'smooth'})}}>↓</motion.button>}
+        {showLatest&&<motion.button className="chat-jump-latest" initial={{opacity:0,scale:.8}} animate={{opacity:1,scale:1}} aria-label={t("Jump to latest message")} onClick={()=>{stickToBottom.current=true;setShowLatest(false);list.current?.scrollTo({top:list.current.scrollHeight,behavior:reduced?'auto':'smooth'})}}>↓</motion.button>}
         {!scopedChat && !messages.length&&<div className="chat-suggestions">{["Are you available this week?","What services do you offer?","Can we discuss the booking?"].map(t=><button key={t} onClick={()=>{setText(t);composer.current?.focus()}}>{t}</button>)}</div>}
         {thread && <form className="composer" onSubmit={send}>
           <input
             ref={composer}
-            aria-label="Message"
-            placeholder="Write a message…"
+            aria-label={t("Message")}
+            placeholder={t("Write a message…")}
             value={text}
             onChange={(e) => setText(e.target.value)}
             maxLength={1000}
           />
-          <Button type="submit" disabled={!text.trim()}>
-            Send
-          </Button>
+          <Button type="submit" disabled={!text.trim()}>{t("Send")}</Button>
         </form>}
-        {channelType !== 'team' && <Button onClick={() => navigate(booking ? '/flow/bookings/'+encodeURIComponent(booking.id) : role==='owner'?'/booking':'/helper/requests')}>{booking ? scopedChat ? 'View booking' : 'View booking request' : role==='owner'?'Continue to booking':'View requests'}</Button>}
+        {channelType !== 'team' && <Button onClick={() => navigate(booking ? '/flow/bookings/'+encodeURIComponent(booking.id) : role==='owner'?'/booking':'/helper/requests')}>{t(booking ? scopedChat ? 'View booking' : 'View booking request' : role==='owner'?'Continue to booking':'View requests')}</Button>}
       </main>
     </>
   );
@@ -344,37 +332,37 @@ export function Cart() {
   const total = app.cart.reduce((s, p) => s + p.price * p.quantity, 0);
   return (
     <>
-      <Header title="Your cart" />
+      <Header title={t("Your cart")} />
       <main className="new-content">
         {done ? (
           <div className="success-card">
-            <h2>Order details saved</h2>
+            <h2>{t("Order details saved")}</h2>
 
-            <Button onClick={() => navigate("/store")}>Back to store</Button>
+            <Button onClick={() => navigate("/store")}>{t("Back to store")}</Button>
           </div>
         ) : (
           <>
-            <h2>Home & Care Store</h2>
+            <h2>{t("Home & Care Store")}</h2>
             {app.cart.length ? (
               <AnimatePresence initial={false}>{app.cart.map((p) => (
                 <motion.article layout="position" initial={reduced?false:{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={reduced?{}:{opacity:0,height:0,marginBottom:0,padding:0}} className="cart-card" key={p.key}>
-                  <img src={p.image} alt={p.name} />
+                  <img src={p.image} alt={t(p.name)} />
                   <div>
-                    <h3>{p.name}</h3>
+                    <h3>{t(p.name)}</h3>
                     {p.addons?.length > 0 && (
-                      <small>{p.addons.join(", ")}</small>
+                      <small>{t(p.addons.join(", "))}</small>
                     )}
-                    <p>EGP {p.price.toLocaleString()}</p>
+                    <p>{t("EGP ")}{t(p.price.toLocaleString())}</p>
                     <div className="stepper">
                       <button
-                        aria-label={"Decrease " + p.name + " quantity"}
+                        aria-label={t("Decrease " + p.name + " quantity")}
                         onClick={() => app.updateCart(p.key, -1)}
                       >
                         −
                       </button>
                       <AnimatedNumber value={p.quantity}/>
                       <button
-                        aria-label={"Increase " + p.name + " quantity"}
+                        aria-label={t("Increase " + p.name + " quantity")}
                         onClick={() => app.updateCart(p.key, 1)}
                       >
                         +
@@ -385,32 +373,26 @@ export function Cart() {
                       onClick={() =>
                         app.setCart(app.cart.filter((x) => x.key !== p.key))
                       }
-                    >
-                      Remove
-                    </button>
+                    >{t("Remove")}</button>
                   </div>
                 </motion.article>
               ))}</AnimatePresence>
             ) : (
               <div className="empty">
                 <img src="/assets/9d2af.png" alt="" />
-                <p>Your cart is waiting for a little home care.</p>
-                <Button onClick={() => navigate("/store")}>
-                  Explore store
-                </Button>
+                <p>{t("Your cart is waiting for a little home care.")}</p>
+                <Button onClick={() => navigate("/store")}>{t("Explore store")}</Button>
               </div>
             )}
             {app.cart.length > 0 && (
               <>
                 <div className="total">
-                  <strong>Total</strong>
+                  <strong>{t("Total")}</strong>
                   <strong><AnimatedNumber prefix="EGP " value={total}/></strong>
                 </div>
                 <Button
                   onClick={() => navigate('/checkout')}
-                >
-                  Continue to checkout
-                </Button>
+                >{t("Continue to checkout")}</Button>
               </>
             )}
           </>
@@ -425,5 +407,5 @@ export function CategoryPage({ name }) {
  const items=name==='Nursing supplies'
  ? [{key:'Blood pressure monitor',name:'Blood pressure monitor',price:300,image:'/assets/8edef.png',description:'Monitor blood pressure at home'}]
  : [{key:'Cleaning spray bottle',name:'Cleaning spray bottle',price:150,image:'/assets/4d9d1.png',description:'A refillable spray bottle for everyday home cleaning'}];
- return <><Header title={name}/><main className="new-content"><h2>{name}</h2>{items.map(item=><article className="category-product" key={item.key}><img src={item.image} alt={item.name}/><h3>{item.name}</h3><p>EGP {item.price}</p><Button onClick={()=>{app.setProduct(item);app.setQuantity(1);app.setAddons([]);navigate('/store/product');}}>View product</Button></article>)}<Button secondary onClick={()=>navigate('/store')}>Back to store</Button></main></>;
+ return <><Header title={t(name)}/><main className="new-content"><h2>{t(name)}</h2>{items.map(item=><article className="category-product" key={item.key}><img src={item.image} alt={t(item.name)}/><h3>{t(item.name)}</h3><p>{t("EGP ")}{t(item.price)}</p><Button onClick={()=>{app.setProduct(item);app.setQuantity(1);app.setAddons([]);navigate('/store/product');}}>{t("View product")}</Button></article>)}<Button secondary onClick={()=>navigate('/store')}>{t("Back to store")}</Button></main></>;
 }

@@ -1,3 +1,6 @@
+import { dateFormatter, numberFormatter } from "../data/language.js";
+import { t } from "../data/messages.js";
+import ProfileLanguageSetting from "../components/ProfileLanguageSetting.jsx";
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { BrandIcon, BrandVisual } from '../components/BrandVisual.jsx';
@@ -19,9 +22,9 @@ const profileLinks = [
   ['Earnings', 'Payments and withdrawals', 'wallet', '/helper/earnings'],
 ];
 const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-const dayFormat = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' });
-const timeFormat = new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: '2-digit' });
-const rateFormat = new Intl.NumberFormat('en-EG', { maximumFractionDigits: 2 });
+const dayFormat = dateFormatter('en-GB', { day: 'numeric', month: 'short' });
+const timeFormat = dateFormatter('en-US', { hour: 'numeric', minute: '2-digit' });
+const rateFormat = numberFormatter('en-EG', { maximumFractionDigits: 2 });
 
 function scheduleSummary(profile) {
   const today = localDate();
@@ -44,19 +47,19 @@ function ProfileRates({ app, profile }) {
   const pricingProfile = { ...profile, price: profile.rate ?? profile.price };
   return <section className="helper-profile-card helper-profile-rates" aria-labelledby="helper-rates-title">
     <div className="helper-profile-section-heading">
-      <h2 id="helper-rates-title">Rates & availability</h2>
-      <Link to="/helper/rates" state={{ fromHelperProfile: true }} aria-label="Edit rates and availability">Edit <BrandIcon name="chevron" /></Link>
+      <h2 id="helper-rates-title">{t("Rates & availability")}</h2>
+      <Link to="/helper/rates" state={{ fromHelperProfile: true }} aria-label={t("Edit rates and availability")}>{t("Edit ")}<BrandIcon name="chevron" /></Link>
     </div>
     {services.length ? <dl className="helper-profile-rate-list">{services.map(service => {
       const { amount, unit } = serviceRate(pricingProfile, service);
       const formatted = Number.isFinite(Number(amount)) && Number(amount) > 0 ? rateFormat.format(Number(amount)) : '';
       return <div key={service}>
-        <dt><span><BrandVisual context={service} /></span>{service}</dt>
-        <dd>{formatted ? <><strong>EGP {formatted}</strong><small> / {unit === 'hour' ? 'hour' : 'day'}</small></> : 'Rate not set'}</dd>
+        <dt><span><BrandVisual context={service} /></span>{t(service)}</dt>
+        <dd>{t(formatted ? <><strong>{t("EGP ")}{formatted}</strong><small> / {t(unit === 'hour' ? 'hour' : 'day')}</small></> : 'Rate not set')}</dd>
       </div>;
-    })}</dl> : <p className="helper-profile-copy">Add the services you offer to set your rates.</p>}
+    })}</dl> : <p className="helper-profile-copy">{t("Add the services you offer to set your rates.")}</p>}
     <div className="helper-profile-hours">
-      <div><span className="helper-profile-hours-icon"><BrandIcon name="calendar" /></span><div><strong>Working schedule</strong><p>{scheduleSummary(profile)}</p></div></div>
+      <div><span className="helper-profile-hours-icon"><BrandIcon name="calendar" /></span><div><strong>{t("Working schedule")}</strong><p>{t(scheduleSummary(profile))}</p></div></div>
       <HelperAvailability workflow={app.workflow} setWorkflow={app.setWorkflow} />
     </div>
   </section>;
@@ -70,16 +73,16 @@ function ProfileIdentity({ profile, bookings, onEdit, editing }) {
     <div className="helper-profile-identity-row">
       <HelperPortrait name={name} photo={profilePortrait(profile)} className="helper-profile-photo" />
       <div>
-        <span>House Helper</span>
-        <h2 id="helper-profile-name">{name}</h2>
-        <p><BrandIcon name="pin" /> {profile.area || 'Add your service area'}</p>
+        <span>{t("House Helper")}</span>
+        <h2 id="helper-profile-name">{t(name)}</h2>
+        <p><BrandIcon name="pin" /> {t(profile.area || 'Add your service area')}</p>
       </div>
-      <button type="button" className="helper-profile-edit" aria-expanded={editing} aria-label="Edit profile" onClick={onEdit}><BrandIcon name="edit" /></button>
+      <button type="button" className="helper-profile-edit" aria-expanded={editing} aria-label={t("Edit profile")} onClick={onEdit}><BrandIcon name="edit" /></button>
     </div>
     <div className="helper-profile-stats">
-      <Link to="/helper/requests"><strong>{requests}</strong><span>Requests</span></Link>
-      <Link to="/schedule?tab=Completed"><strong>{completed}</strong><span>Completed</span></Link>
-      <Link to="/helper/experience"><strong>{profile.experience ?? '—'}</strong><span>Years of experience</span></Link>
+      <Link to="/helper/requests"><strong>{requests}</strong><span>{t("Requests")}</span></Link>
+      <Link to="/schedule?tab=Completed"><strong>{completed}</strong><span>{t("Completed")}</span></Link>
+      <Link to="/helper/experience"><strong>{t(profile.experience ?? '—')}</strong><span>{t("Years of experience")}</span></Link>
     </div>
   </section>;
 }
@@ -89,8 +92,8 @@ function ProfileVerification({ profile }) {
   const tone = status === 'Verified' ? 'verified' : status === 'Under review' ? 'pending' : 'action';
   return <Link to="/helper/verification" className={`helper-profile-verification ${tone}`}>
     <span className="helper-profile-link-icon"><BrandIcon name="shield" /></span>
-    <strong>Verification</strong>
-    <span className="helper-profile-status">{status}</span>
+    <strong>{t("Verification")}</strong>
+    <span className="helper-profile-status">{t(status)}</span>
     <BrandIcon name="chevron" />
   </Link>;
 }
@@ -100,10 +103,10 @@ function ProfileDetails({ profile, phone, onEdit }) {
   const fields = [['Service area', profile.area], ['Phone', profile.phone || phone], ['Email', profile.email],
     ['Preferred contact', profile.contactPreference], ['Languages', languages]];
   return <section className="helper-profile-card" aria-labelledby="helper-details-title">
-    <div className="helper-profile-section-heading"><h2 id="helper-details-title">Personal details</h2><button type="button" aria-label="Edit personal details" onClick={onEdit}>Edit <BrandIcon name="chevron" /></button></div>
-    {profile.bio && <p className="helper-profile-copy" dir="auto">{profile.bio}</p>}
+    <div className="helper-profile-section-heading"><h2 id="helper-details-title">{t("Personal details")}</h2><button type="button" aria-label={t("Edit personal details")} onClick={onEdit}>{t("Edit ")}<BrandIcon name="chevron" /></button></div>
+    {profile.bio && <p className="helper-profile-copy" dir="auto">{t(profile.bio)}</p>}
     <dl className="helper-profile-details">{fields.map(([label, value]) => <div key={label}>
-      <dt>{label}</dt><dd dir="auto" className={value ? undefined : 'missing'}>{value || 'Not added'}</dd>
+      <dt>{t(label)}</dt><dd dir="auto" className={value ? undefined : 'missing'}>{t(value || 'Not added')}</dd>
     </div>)}</dl>
   </section>;
 }
@@ -116,21 +119,22 @@ export default function HelperAccountProfile() {
   const bookings = getHelperBookings(app.bookings, profile);
   const openEditor = () => setEditing(true);
 
-  return <main className="helper-account-profile" aria-label="Helper profile">
+  return <main className="helper-account-profile" aria-label={t("Helper profile")}>
     <ProfileIdentity profile={profile} bookings={bookings} onEdit={openEditor} editing={editing} />
     <ProfileVerification profile={profile} />
     <ProfileRates app={app} profile={profile} />
     <ProfileDetails profile={profile} phone={app.workflow.phone} onEdit={openEditor} />
     <section className="helper-profile-card" aria-labelledby="helper-settings-title">
-      <div className="helper-profile-section-heading"><h2 id="helper-settings-title">Professional profile</h2></div>
+      <div className="helper-profile-section-heading"><h2 id="helper-settings-title">{t("Professional profile")}</h2></div>
       <div className="helper-profile-links">{profileLinks.map(([title, subtitle, icon, path]) => <Link key={path} to={path}>
-        <span className="helper-profile-link-icon"><BrandIcon name={icon} /></span><span><strong>{title}</strong><small>{subtitle}</small></span><BrandIcon name="chevron" />
+        <span className="helper-profile-link-icon"><BrandIcon name={icon} /></span><span><strong>{t(title)}</strong><small>{t(subtitle)}</small></span><BrandIcon name="chevron" />
       </Link>)}</div>
     </section>
-    <div className="helper-profile-card helper-profile-links" aria-label="Account settings">
-      <Link to="/flow/support"><span>Help & support</span><BrandIcon name="chevron" /></Link>
-      <Link to="/roles"><span>Switch account type</span><BrandIcon name="chevron" /></Link>
-      <button type="button" className="helper-profile-logout" onClick={app.logout}><span>Log out</span><BrandIcon name="exit" /></button>
+    <div className="helper-profile-card helper-profile-links" aria-label={t("Account settings")}>
+      <ProfileLanguageSetting />
+      <Link to="/flow/support"><span>{t("Help & support")}</span><BrandIcon name="chevron" /></Link>
+      <Link to="/roles"><span>{t("Switch account type")}</span><BrandIcon name="chevron" /></Link>
+      <button type="button" className="helper-profile-logout" onClick={app.logout}><span>{t("Log out")}</span><BrandIcon name="exit" /></button>
     </div>
     {editing && <ProfileEditor data={profile} role="helper" onClose={() => setEditing(false)} />}
   </main>;

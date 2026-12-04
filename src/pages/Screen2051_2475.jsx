@@ -1,3 +1,5 @@
+import { t } from "../data/messages.js";
+import { displayLocale } from "../data/language.js";
 import React from "react";
 import { useScreen } from "../context/ScreenContext.jsx";
 import {helperDirectory} from "../data/workflow.js";
@@ -50,9 +52,7 @@ export default function ChatsMainHomeOwner() {
               data-node-id="2051:2479"
               {...bind("2051:2479")}
             >
-              <p className="defcc9af6d" dir="auto">
-                Search
-              </p>
+              <p className="defcc9af6d" dir="auto">{t("Search")}</p>
             </div>
             <div
               className="d647dc5edc"
@@ -92,9 +92,7 @@ export default function ChatsMainHomeOwner() {
                       dir="auto"
                       data-node-id="2051:2487"
                       {...bind("2051:2487")}
-                    >
-                      Souad Ibrahim
-                    </p>
+                    >{t("Souad Ibrahim")}</p>
                     <div
                       className="d8c2b50a30"
                       data-node-id="2051:2488"
@@ -114,7 +112,7 @@ export default function ChatsMainHomeOwner() {
                       data-node-id="2051:2491"
                       {...bind("2051:2491")}
                     >
-                      Housekeeper · Cook
+                      {t("Housekeeper · Cook")}
                     </p>
                     <div
                       className="dd8ba1f161"
@@ -139,16 +137,14 @@ export default function ChatsMainHomeOwner() {
                       className="d51014ef9c"
                       data-node-id="2051:2497"
                       {...bind("2051:2497")}
-                    >
-                      Online
-                    </p>
+                    >{t("Online")}</p>
                     <div
                       className="d6b742b4ed"
                       data-node-id="2051:2498"
                       {...bind("2051:2498")}
                     >
                       <p className="defcc9af6d" dir="auto">
-                        12:42 PM
+                        {t("12:42 PM")}
                       </p>
                     </div>
                   </div>
@@ -213,9 +209,7 @@ export default function ChatsMainHomeOwner() {
                       dir="auto"
                       data-node-id="2051:2506"
                       {...bind("2051:2506")}
-                    >
-                      Fatma EL-Sayed
-                    </p>
+                    >{t("Fatma EL-Sayed")}</p>
                     <div
                       className="d8c2b50a30"
                       data-node-id="2051:2507"
@@ -235,7 +229,7 @@ export default function ChatsMainHomeOwner() {
                       data-node-id="2051:2510"
                       {...bind("2051:2510")}
                     >
-                      Housekeeper · Cook
+                      {t("Housekeeper · Cook")}
                     </p>
                     <div
                       className="dd8ba1f161"
@@ -260,16 +254,14 @@ export default function ChatsMainHomeOwner() {
                       className="d51014ef9c"
                       data-node-id="2051:2516"
                       {...bind("2051:2516")}
-                    >
-                      Online
-                    </p>
+                    >{t("Online")}</p>
                     <div
                       className="d2b75fb115"
                       data-node-id="2051:2517"
                       {...bind("2051:2517")}
                     >
                       <p className="defcc9af6d" dir="auto">
-                        9:25 PM
+                        {t("9:25 PM")}
                       </p>
                     </div>
                   </div>
@@ -334,9 +326,7 @@ export default function ChatsMainHomeOwner() {
                       dir="auto"
                       data-node-id="2051:2525"
                       {...bind("2051:2525")}
-                    >
-                      Shaimaa Ali
-                    </p>
+                    >{t("Shaimaa Ali")}</p>
                     <div
                       className="d8c2b50a30"
                       data-node-id="2051:2526"
@@ -356,7 +346,7 @@ export default function ChatsMainHomeOwner() {
                       data-node-id="2051:2529"
                       {...bind("2051:2529")}
                     >
-                      Housekeeper · Cook
+                      {t("Housekeeper · Cook")}
                     </p>
                     <div
                       className="dd8ba1f161"
@@ -381,9 +371,7 @@ export default function ChatsMainHomeOwner() {
                       className="d51014ef9c"
                       data-node-id="2051:2535"
                       {...bind("2051:2535")}
-                    >
-                      Online
-                    </p>
+                    >{t("Online")}</p>
                     <div
                       className="d1cea575aa"
                       data-node-id="2051:2536"
@@ -455,9 +443,7 @@ export default function ChatsMainHomeOwner() {
                       dir="auto"
                       data-node-id="2051:2544"
                       {...bind("2051:2544")}
-                    >
-                      Amal Mostafa
-                    </p>
+                    >{t("Amal Mostafa")}</p>
                     <div
                       className="d8c2b50a30"
                       data-node-id="2051:2545"
@@ -477,7 +463,7 @@ export default function ChatsMainHomeOwner() {
                       data-node-id="2051:2548"
                       {...bind("2051:2548")}
                     >
-                      Housekeeper · Cook
+                      {t("Housekeeper · Cook")}
                     </p>
                     <div
                       className="dd8ba1f161"
@@ -502,9 +488,7 @@ export default function ChatsMainHomeOwner() {
                       className="d51014ef9c"
                       data-node-id="2051:2554"
                       {...bind("2051:2554")}
-                    >
-                      Online
-                    </p>
+                    >{t("Online")}</p>
                     <div
                       className="d1cea575aa"
                       data-node-id="2051:2555"
@@ -568,9 +552,7 @@ export default function ChatsMainHomeOwner() {
         data-node-id="2051:2560"
         {...bind("2051:2560")}
       >
-        <p className="defcc9af6d" dir="auto">
-          Favourite Chats:
-        </p>
+        <p className="defcc9af6d" dir="auto">{t("Favourite Chats:")}</p>
       </div>
       <div
         className="dd31f5b5ad"
@@ -608,9 +590,7 @@ export default function ChatsMainHomeOwner() {
             data-node-id="2051:2568"
             {...bind("2051:2568")}
           >
-            <p className="defcc9af6d" dir="auto">
-              Chats
-            </p>
+            <p className="defcc9af6d" dir="auto">{t("Chats")}</p>
           </div>
           <div
             className="d8fd4d9ba6"
@@ -618,7 +598,7 @@ export default function ChatsMainHomeOwner() {
             {...bind("2051:2569")}
           >
             <p className="defcc9af6d" dir="auto">
-              {new Date().toLocaleDateString("en-GB", {day:"numeric",month:"short"})}
+              {t(new Date().toLocaleDateString(displayLocale("en-GB"), {day:"numeric",month:"short"}))}
             </p>
           </div>
         </div>
@@ -681,9 +661,7 @@ export default function ChatsMainHomeOwner() {
             dir="auto"
             data-node-id="2051:2576"
             {...bind("2051:2576")}
-          >
-            Souad Ibrahim
-          </p>
+          >{t("Souad Ibrahim")}</p>
         </div>
         <div
           className="d7e6fd0f22"
@@ -748,9 +726,7 @@ export default function ChatsMainHomeOwner() {
             dir="auto"
             data-node-id="2051:2582"
             {...bind("2051:2582")}
-          >
-            Fatma EL-Sayed
-          </p>
+          >{t("Fatma EL-Sayed")}</p>
         </div>
         <div
           className="d7e6fd0f22"
@@ -815,9 +791,7 @@ export default function ChatsMainHomeOwner() {
             dir="auto"
             data-node-id="2051:2588"
             {...bind("2051:2588")}
-          >
-            Shaimaa Ali
-          </p>
+          >{t("Shaimaa Ali")}</p>
         </div>
         <div
           className="d7e6fd0f22"
@@ -882,9 +856,7 @@ export default function ChatsMainHomeOwner() {
             dir="auto"
             data-node-id="2051:2594"
             {...bind("2051:2594")}
-          >
-            Amal Mostafa
-          </p>
+          >{t("Amal Mostafa")}</p>
         </div>
         <div
           className="d7e6fd0f22"
@@ -949,9 +921,7 @@ export default function ChatsMainHomeOwner() {
             dir="auto"
             data-node-id="2051:2600"
             {...bind("2051:2600")}
-          >
-            Eman Ragab
-          </p>
+          >{t("Eman Ragab")}</p>
         </div>
       </div>
       <div
@@ -1045,9 +1015,7 @@ export default function ChatsMainHomeOwner() {
               data-node-id="I2051:2606;407:418"
               {...bind("I2051:2606;407:418")}
             >
-              <p className="defcc9af6d" dir="auto">
-                Home
-              </p>
+              <p className="defcc9af6d" dir="auto">{t("Home")}</p>
             </div>
             <div
               className="deb56045e6"
@@ -1077,9 +1045,7 @@ export default function ChatsMainHomeOwner() {
               data-node-id="I2051:2606;407:422"
               {...bind("I2051:2606;407:422")}
             >
-              <p className="defcc9af6d" dir="auto">
-                Store
-              </p>
+              <p className="defcc9af6d" dir="auto">{t("Store")}</p>
             </div>
             <div
               className="d20c7685d3"
@@ -1109,9 +1075,7 @@ export default function ChatsMainHomeOwner() {
               data-node-id="I2051:2606;407:426"
               {...bind("I2051:2606;407:426")}
             >
-              <p className="defcc9af6d" dir="auto">
-                Monitoring
-              </p>
+              <p className="defcc9af6d" dir="auto">{t("Monitoring")}</p>
             </div>
             <div
               className="d20c7685d3"
@@ -1151,9 +1115,7 @@ export default function ChatsMainHomeOwner() {
               data-node-id="I2051:2606;407:431"
               {...bind("I2051:2606;407:431")}
             >
-              <p className="defcc9af6d" dir="auto">
-                Schedule
-              </p>
+              <p className="defcc9af6d" dir="auto">{t("Schedule")}</p>
             </div>
           </button>
           <button
@@ -1176,9 +1138,7 @@ export default function ChatsMainHomeOwner() {
               data-node-id="I2051:2606;407:434"
               {...bind("I2051:2606;407:434")}
             >
-              <p className="defcc9af6d" dir="auto">
-                Profile
-              </p>
+              <p className="defcc9af6d" dir="auto">{t("Profile")}</p>
             </div>
           </button>
         </div>

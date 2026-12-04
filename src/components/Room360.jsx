@@ -1,3 +1,4 @@
+import { t } from "../data/messages.js";
 import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -283,14 +284,14 @@ export default function Room360({ room = 'living', roomName = 'Living Room' }) {
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
   };
   return <div className="room360" data-state={status}>
-    <div className="room360-stage" ref={host} tabIndex={status === 'ready' ? 0 : -1} role="application" aria-label={roomName + ' panoramic room preview. Swipe to look around, pinch to zoom, or use arrow keys.'} aria-busy={status === 'loading'} onPointerDown={begin} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end} onKeyDown={event => {
+    <div className="room360-stage" ref={host} tabIndex={status === 'ready' ? 0 : -1} role="application" aria-label={t(roomName + ' panoramic room preview. Swipe to look around, pinch to zoom, or use arrow keys.')} aria-busy={status === 'loading'} onPointerDown={begin} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end} onKeyDown={event => {
       const directions = { ArrowLeft: [-.14, 0], ArrowRight: [.14, 0], ArrowUp: [0, .1], ArrowDown: [0, -.1] };
       if (directions[event.key]) { event.preventDefault(); engine.current?.rotate(...directions[event.key]); }
       else if (event.key === '+' || event.key === '=') { event.preventDefault(); engine.current?.zoom((engine.current?.getFov() || 76) - 8); }
       else if (event.key === '-') { event.preventDefault(); engine.current?.zoom((engine.current?.getFov() || 76) + 8); }
     }} />
-    {status === 'loading' && <div className="room360-loading" role="status" aria-label="Loading room panorama"><span aria-hidden="true"/></div>}
-    {status === 'error' && <div className="room360-error" role="alert"><p>Couldn’t load this room. Tap Reset to try again.</p></div>}
-    <button className="room360-reset" disabled={status === 'loading'} onClick={() => status === 'error' ? setRetry(value => value + 1) : engine.current?.reset()} aria-label="Reset room view"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 7M3 4v7h7"/></svg></button>
+    {status === 'loading' && <div className="room360-loading" role="status" aria-label={t("Loading room panorama")}><span aria-hidden="true"/></div>}
+    {status === 'error' && <div className="room360-error" role="alert"><p>{t("Couldn’t load this room. Tap Reset to try again.")}</p></div>}
+    <button className="room360-reset" disabled={status === 'loading'} onClick={() => status === 'error' ? setRetry(value => value + 1) : engine.current?.reset()} aria-label={t("Reset room view")}><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.6 7M3 4v7h7"/></svg></button>
   </div>;
 }

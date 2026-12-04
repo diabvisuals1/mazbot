@@ -7,6 +7,7 @@ import { claimLaunchVariant } from "./components/LaunchScreen.jsx";
 import catalog from "./data/catalog.json";
 import { initializePrototypeData } from "./data/prototypeData.js";
 import { initialWorkflow } from "./data/workflow.js";
+import { initializeLanguage } from "./data/language.js";
 import "./styles/fonts.css";
 import "./styles/design.css";
 import "./styles/app.css";
@@ -17,7 +18,9 @@ import "./styles/phone-frame.css";
 import "./styles/chat-motion.css";
 import "./styles/helper-home.css";
 import "./styles/handset.css";
+import "./styles/locale.css";
 initializePrototypeData(window.localStorage, { initialWorkflow, products: Object.values(catalog.products) });
+initializeLanguage();
 const launchVariant = claimLaunchVariant();
 
 createRoot(document.getElementById("root")).render(

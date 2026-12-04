@@ -35,11 +35,11 @@
 .assistant-suggestion-heading{display:flex;justify-content:space-between;align-items:center;margin:20px 3px 10px;gap:8px}
 .assistant-suggestion-heading h3{font-size:12px;font-weight:800}
 .assistant-suggestion-heading>span{font-size:8px;color:#7a8a86}
-.assistant-suggestions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.assistant-suggestions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 .assistant-suggestion{display:flex;align-items:center;gap:7px;padding:11px 10px;min-height:53px;border:1px solid #dfe9e4;border-radius:17px;text-align:left;background:#fff}
 .assistant-suggestion.mint{background:#dfeee7;border-color:#dfeee7}
 .assistant-suggestion.peach{background:#f8dfc9;border-color:#f8dfc9}
-.assistant-suggestion>span{flex:1;font-size:10px;font-weight:700;white-space:nowrap}
+.assistant-suggestion>span{flex:1;min-width:0;font-size:10px;font-weight:700;overflow-wrap:anywhere}
 .assistant-suggestion>svg{width:17px;flex:none}
 .assistant-suggestion>svg:last-child{width:13px;color:#66817b}
 .assistant-conversation-date{font-size:9px;text-align:center;color:#7a8c87;padding:5px 0 20px}

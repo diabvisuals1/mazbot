@@ -1,3 +1,5 @@
+import { t } from "../data/messages.js";
+import { displayLocale } from "../data/language.js";
 import React, { useState } from 'react';
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useApp } from '../context/ScreenContext.jsx';
@@ -21,7 +23,7 @@ const labels = {'Issue reported':'Issue reported','Replacement requested':'Repla
 const statusLabel = (booking,now) => labels[booking.status] || scheduleStatus(booking,'company',now);
 const sortDate = (a,b) => (bookingTime(a).start??Infinity)-(bookingTime(b).start??Infinity);
 const latestFirst = (a,b) => recent(b).localeCompare(recent(a));
-const dayLabel = key => parseDate(key)?.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})||'Date to confirm';
+const dayLabel = key => parseDate(key)?.toLocaleDateString(displayLocale('en-GB'),{weekday:'long',day:'numeric',month:'long'})||'Date to confirm';
 
 export function CompanyAppointmentCard({ booking, member, returnPath }) {
   const group=scheduleGroup(booking);
@@ -30,15 +32,15 @@ export function CompanyAppointmentCard({ booking, member, returnPath }) {
   return <Link className={'company-appointment '+tone} to={'/flow/bookings/'+encodeURIComponent(booking.id)} state={{ scheduleReturn:returnPath }}>
     <BookingHelperPortrait booking={booking} name={name} className="company-appointment-avatar" loading="lazy"/>
     <span className="company-appointment-main">
-      <strong>{booking.service||'Home service'}</strong>
-      <span className="company-appointment-helper">{name}</span>
-      <span className="company-appointment-line"><CompanyIcon name="clock"/>{timeRange(bookingTime(booking))}</span>
-      {booking.address&&<span className="company-appointment-line"><CompanyIcon name="pin"/>{booking.address}</span>}
+      <strong>{t(booking.service||'Home service')}</strong>
+      <span className="company-appointment-helper">{t(name)}</span>
+      <span className="company-appointment-line"><CompanyIcon name="clock"/>{t(timeRange(bookingTime(booking)))}</span>
+      {booking.address&&<span className="company-appointment-line"><CompanyIcon name="pin"/>{t(booking.address)}</span>}
     </span>
     <span className="company-appointment-side">
-      <CompanyPill tone={tone}>{statusLabel(booking,new Date())}</CompanyPill>
+      <CompanyPill tone={tone}>{t(statusLabel(booking,new Date()))}</CompanyPill>
       <span className="company-appointment-end">
-        {booking.price!=null&&<b>{money(booking.price)}</b>}
+        {booking.price!=null&&<b>{t(money(booking.price))}</b>}
         <span className="company-round-arrow"><CompanyIcon name="arrow"/></span>
       </span>
     </span>
@@ -51,12 +53,12 @@ export function CompanyBookingCard({ booking, request=false, now=new Date() }) {
   const href=request?'/company/requests/':'/flow/bookings/';
   return <Link className={'company-booking-card '+tone} to={href+encodeURIComponent(booking.id)}>
     {booking.helper ? <BookingHelperPortrait booking={booking} className="company-booking-portrait"/> : <BrandVisual context={booking.service}/>}
-    <div><div className="company-booking-heading"><strong>{booking.service||'Home service'}</strong><CompanyPill tone={tone}>{statusLabel(booking,now)}</CompanyPill></div>
-      <small><CompanyIcon name="person"/>{request?booking.owner||'House owner':(booking.helper||'Helper to be assigned')+' · '+(booking.owner||'House owner')}</small>
-      <small><CompanyIcon name="clock"/>{request && booking.requirements?.workType ? booking.requirements.workType+' · ':''}{booking.date?parseDate(booking.date)?.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' · ':''}{time}</small>
-      {request&&hours!=null&&<small>{hours} {Number(hours)===1?'hour':'hours'}</small>}
-      {booking.address&&<small><CompanyIcon name="pin"/>{booking.address}</small>}
-      {booking.price!=null&&<b>{money(booking.price)}</b>}
+    <div><div className="company-booking-heading"><strong>{t(booking.service||'Home service')}</strong><CompanyPill tone={tone}>{t(statusLabel(booking,now))}</CompanyPill></div>
+      <small><CompanyIcon name="person"/>{t(request?booking.owner||'House owner':(booking.helper||'Helper to be assigned')+' · '+(booking.owner||'House owner'))}</small>
+      <small><CompanyIcon name="clock"/>{t(request && booking.requirements?.workType ? booking.requirements.workType+' · ':'')}{t(booking.date?parseDate(booking.date)?.toLocaleDateString(displayLocale('en-GB'),{day:'numeric',month:'short'})+' · ':'')}{t(time)}</small>
+      {request&&hours!=null&&<small>{hours} {t(Number(hours)===1?'hour':'hours')}</small>}
+      {booking.address&&<small><CompanyIcon name="pin"/>{t(booking.address)}</small>}
+      {booking.price!=null&&<b>{t(money(booking.price))}</b>}
     </div><span className="company-round-arrow"><CompanyIcon name="arrow"/></span>
   </Link>;
 }
@@ -90,13 +92,13 @@ export function CompanySchedule() {
   const cardProps={role:'company',now,returnPath:'/company/bookings'+search};
   return <CompanyPage className="schedule-page company-schedule">
     <ScheduleWeek selected={date} today={today} bookings={scheduled} selectDay={value=>update('date',value)}/>
-    <div className="company-section-heading"><h2>Bookings</h2><button className="company-text-link" aria-expanded={filters} onClick={()=>setFilters(!filters)}><CompanyIcon name="filter"/> Filters</button></div>
-    {filters&&<section className="company-form-card"><div className="company-field-row equal"><Select label="Helper" value={helper} onChange={event=>update('helper',event.target.value)}><option value="">All helpers</option>{team.map(member=><option key={member.id} value={member.id}>{member.name}</option>)}</Select><Select label="Service" value={service} onChange={event=>update('service',event.target.value)}><option value="">All services</option>{[...new Set(app.bookings.map(booking=>booking.service))].filter(Boolean).map(value=><option key={value}>{value}</option>)}</Select></div><Select label="Booking status" value={status} onChange={event=>update('status',event.target.value)}><option value="">All statuses</option>{[...new Set(app.bookings.map(booking=>booking.status))].map(value=><option key={value}>{value}</option>)}</Select></section>}
-    <CompanyChips options={views} value={view} label="Booking view" onSelect={value=>update('view',value==='Schedule'?'':value)}/>
-    {view==='Schedule'?<><div className="company-section-heading"><h2>{dayLabel(date)}</h2><CompanyPill tone="mint">{day.count} {day.count===1?'service':'services'}</CompanyPill></div>
-      {day.count?<Timeline day={dayTimeline} {...cardProps}/>:<CompanyEmpty title="No services on this date" art="/assets/a362e.png"/>}</>:
-      filtered.length?<div className="company-stack">{filtered.map(booking=><BookingTile key={booking.id} {...cardProps} booking={booking} time={bookingTime(booking)} showDate/>)}</div>:<CompanyEmpty title={`No ${view.toLowerCase()} bookings`} art="/assets/a362e.png"/>}
-    <div className="company-detail-actions"><CompanyAction secondary to="/company/active">Active Services</CompanyAction><CompanyAction secondary to="/company/completion">Service History</CompanyAction><CompanyAction secondary to="/company/capacity">Team Capacity</CompanyAction></div>
+    <div className="company-section-heading"><h2>{t("Bookings")}</h2><button className="company-text-link" aria-expanded={filters} onClick={()=>setFilters(!filters)}><CompanyIcon name="filter"/>{t(" Filters")}</button></div>
+    {filters&&<section className="company-form-card"><div className="company-field-row equal"><Select label={t("Helper")} value={helper} onChange={event=>update('helper',event.target.value)}><option value="">{t("All helpers")}</option>{team.map(member=><option key={member.id} value={member.id}>{t(member.name)}</option>)}</Select><Select label={t("Service")} value={service} onChange={event=>update('service',event.target.value)}><option value="">{t("All services")}</option>{[...new Set(app.bookings.map(booking=>booking.service))].filter(Boolean).map(value=><option key={value} value={value}>{t(value)}</option>)}</Select></div><Select label={t("Booking status")} value={status} onChange={event=>update('status',event.target.value)}><option value="">{t("All statuses")}</option>{[...new Set(app.bookings.map(booking=>booking.status))].map(value=><option key={value} value={value}>{t(value)}</option>)}</Select></section>}
+    <CompanyChips options={views} value={view} label={t("Booking view")} onSelect={value=>update('view',value==='Schedule'?'':value)}/>
+    {view==='Schedule'?<><div className="company-section-heading"><h2>{t(dayLabel(date))}</h2><CompanyPill tone="mint">{t(day.count)} {t(day.count===1?'service':'services')}</CompanyPill></div>
+      {day.count?<Timeline day={dayTimeline} {...cardProps}/>:<CompanyEmpty title={t("No services on this date")} art="/assets/a362e.png"/>}</>:
+      filtered.length?<div className="company-stack">{filtered.map(booking=><BookingTile key={booking.id} {...cardProps} booking={booking} time={bookingTime(booking)} showDate/>)}</div>:<CompanyEmpty title={t(`No ${view.toLowerCase()} bookings`)} art="/assets/a362e.png"/>}
+    <div className="company-detail-actions"><CompanyAction secondary to="/company/active">{t("Active Services")}</CompanyAction><CompanyAction secondary to="/company/completion">{t("Service History")}</CompanyAction><CompanyAction secondary to="/company/capacity">{t("Team Capacity")}</CompanyAction></div>
   </CompanyPage>;
 }
 
@@ -108,11 +110,11 @@ export function CompanyServiceList({ history = false }) {
     ['Active','Trial'].includes(booking.status)?'In progress':booking.status==='Issue reported'?'Issues':booking.status;
   const list=all.filter(booking=>filter==='All'||group(booking)===filter).sort(history?latestFirst:sortDate);
   const reports=(app.workflow.reports||[]).filter(report=>report.bookingId?app.bookings.some(b=>b.id===report.bookingId):report.companyId===companyId(app.workflow));
-  return <CompanyPage><CompanyChips options={choices} value={filter} label="Service status" onSelect={setFilter}/>
-    {list.length?<div className="company-stack">{list.map(booking=><React.Fragment key={booking.id}><CompanyBookingCard booking={booking}/>{history&&(booking.completedAt||booking.review)&&<p className="company-note">{booking.completedAt&&new Date(booking.completedAt).toLocaleDateString('en-GB')} {booking.review&&`· ★ ${booking.review.rating} · ${booking.review.text}`}</p>}</React.Fragment>)}</div>:
-      <CompanyEmpty title={history?'No services in this view':'No active services in this view'} art="/assets/a362e.png"/>}
-    {!history&&reports.map(report=><section key={report.id} className="company-form-card"><CompanyPill>{report.status}</CompanyPill><h3>Support Request</h3><p>{report.text}</p></section>)}
-    <CompanyAction secondary to={history?'/company/bookings':'/flow/support'}>{history?'Back to Bookings':'Get Support'}</CompanyAction>
+  return <CompanyPage><CompanyChips options={choices} value={filter} label={t("Service status")} onSelect={setFilter}/>
+    {list.length?<div className="company-stack">{list.map(booking=><React.Fragment key={booking.id}><CompanyBookingCard booking={booking}/>{history&&(booking.completedAt||booking.review)&&<p className="company-note">{t(booking.completedAt&&new Date(booking.completedAt).toLocaleDateString(displayLocale('en-GB')))} {t(booking.review&&`· ★ ${booking.review.rating} · ${booking.review.text}`)}</p>}</React.Fragment>)}</div>:
+      <CompanyEmpty title={t(history?'No services in this view':'No active services in this view')} art="/assets/a362e.png"/>}
+    {t(!history&&reports.map(report=><section key={report.id} className="company-form-card"><CompanyPill>{t(report.status)}</CompanyPill><h3>{t("Support Request")}</h3><p>{t(report.text)}</p></section>))}
+    <CompanyAction secondary to={history?'/company/bookings':'/flow/support'}>{t(history?'Back to Bookings':'Get Support')}</CompanyAction>
   </CompanyPage>;
 }
 
@@ -158,49 +160,49 @@ export function CompanyBookingDetail({ id, request = false }) {
   return <CompanyPage>
     <section className="company-booking-intro company-form-card mint">{booking.helper?
       <BookingHelperPortrait booking={booking} className="company-booking-portrait"/>:<BrandVisual context={booking.service}/>}
-      <div><CompanyPill tone="mint">{statusLabel(booking,new Date())}</CompanyPill><h2>{booking.service}</h2>
-        {booking.helper&&<p><strong>{booking.helper}</strong></p>}<p>{booking.owner||'House owner'}</p></div></section>
-    {notice&&<p className="company-success" role="status"><CompanyIcon name="check"/>{notice}</p>}
-    <section className="company-form-card"><h3>Service Details</h3><dl>
-      <div><dt>Assigned helper</dt><dd>{booking.helper||'Waiting for assignment'}</dd></div><div><dt>Schedule</dt><dd>{dayLabel(booking.date)} · {timeRange(bookingTime(booking))}</dd></div>
-      <div><dt>Duration</dt><dd>{booking.requirements?.hours??booking.hours??'To confirm'} {booking.requirements?.hours||booking.hours?'hours':''}</dd></div>
-      <div><dt>Location</dt><dd>{booking.address||'To confirm'}</dd></div><div><dt>Service value</dt><dd>{money(booking.price)}</dd></div></dl>
-      {booking.notes&&<><h3>Requirements</h3><p className="company-booking-notes">{booking.notes}</p></>}
-      {booking.proposal&&<><h3>Proposed Changes</h3><TermsComparison booking={booking}/></>}
-      <p>{stage}{nextAction&&' · '+nextAction}</p>
+      <div><CompanyPill tone="mint">{t(statusLabel(booking,new Date()))}</CompanyPill><h2>{t(booking.service)}</h2>
+        {booking.helper&&<p><strong>{t(booking.helper)}</strong></p>}<p>{t(booking.owner||'House owner')}</p></div></section>
+    {notice&&<p className="company-success" role="status"><CompanyIcon name="check"/>{t(notice)}</p>}
+    <section className="company-form-card"><h3>{t("Service Details")}</h3><dl>
+      <div><dt>{t("Assigned helper")}</dt><dd>{t(booking.helper||'Waiting for assignment')}</dd></div><div><dt>{t("Schedule")}</dt><dd>{t(dayLabel(booking.date))} · {t(timeRange(bookingTime(booking)))}</dd></div>
+      <div><dt>{t("Duration")}</dt><dd>{t(booking.requirements?.hours??booking.hours??'To confirm')} {t(booking.requirements?.hours||booking.hours?'hours':'')}</dd></div>
+      <div><dt>{t("Location")}</dt><dd>{t(booking.address||'To confirm')}</dd></div><div><dt>{t("Service value")}</dt><dd>{t(money(booking.price))}</dd></div></dl>
+      {booking.notes&&<><h3>{t("Requirements")}</h3><p className="company-booking-notes">{t(booking.notes)}</p></>}
+      {booking.proposal&&<><h3>{t("Proposed Changes")}</h3><TermsComparison booking={booking}/></>}
+      <p>{stage}{t(nextAction&&' · '+nextAction)}</p>
     </section>
-    {canAssign&&stage!=='Expired'&&<section className="company-form-card"><h3>Helper Assignment</h3><p>{booking.assignedAt?'The assigned helper can respond in their workspace.':'Choose a verified team member who can take this booking.'}</p>
+    {canAssign&&stage!=='Expired'&&<section className="company-form-card"><h3>{t("Helper Assignment")}</h3><p>{t(booking.assignedAt?'The assigned helper can respond in their workspace.':'Choose a verified team member who can take this booking.')}</p>
       {booking.status==='Replacement requested'&&<><div className="company-field-row equal">
-        <Input label="Replacement date" type="date" min={dateKey(new Date())} value={terms.date||''} onChange={event=>setReplacement({date:event.target.value,time:terms.time})}/>
-        <Input label="Replacement time" type="time" value={terms.time||''} onChange={event=>setReplacement({date:terms.date,time:event.target.value})}/>
-      </div><p>Both participants will review the agreement before the new helper can start.</p></>}
-      {needsFutureTime&&<p className="company-note">Choose a future time to see available replacements.</p>}
-      <CompanyAction disabled={!candidates.length||needsFutureTime} onClick={()=>{setError('');setDialog('assign');}}>Assign Helper</CompanyAction>{!candidates.length&&!needsFutureTime&&<>
-      <p className="company-note">No other verified team member matches the service, location and time.</p>
-      <CompanyAction secondary to="/company/capacity">Review another time</CompanyAction></>}</section>}
-    <section className="company-form-card"><h3>Service Agreement</h3><dl><div><dt>House owner</dt><dd>{booking.agreementAccepted?.owner||(!booking.agreementVersion&&booking.agreedAt)?'Accepted':'Pending'}</dd></div><div><dt>House helper</dt><dd>{booking.agreementAccepted?.helper?'Accepted':'Pending'}</dd></div><div><dt>Payment</dt><dd>{payment}</dd></div></dl>
-      {booking.status==='Completion pending'&&<p>Waiting for the house owner to confirm completion.</p>}
-      {booking.status==='Refunded'&&<p>{money(booking.refundAmount)} decision recorded. {booking.refundReason}</p>}
+        <Input label={t("Replacement date")} type="date" min={dateKey(new Date())} value={terms.date||''} onChange={event=>setReplacement({date:event.target.value,time:terms.time})}/>
+        <Input label={t("Replacement time")} type="time" value={terms.time||''} onChange={event=>setReplacement({date:terms.date,time:event.target.value})}/>
+      </div><p>{t("Both participants will review the agreement before the new helper can start.")}</p></>}
+      {needsFutureTime&&<p className="company-note">{t("Choose a future time to see available replacements.")}</p>}
+      <CompanyAction disabled={!candidates.length||needsFutureTime} onClick={()=>{setError('');setDialog('assign');}}>{t("Assign Helper")}</CompanyAction>{!candidates.length&&!needsFutureTime&&<>
+      <p className="company-note">{t("No other verified team member matches the service, location and time.")}</p>
+      <CompanyAction secondary to="/company/capacity">{t("Review another time")}</CompanyAction></>}</section>}
+    <section className="company-form-card"><h3>{t("Service Agreement")}</h3><dl><div><dt>{t("House owner")}</dt><dd>{t(booking.agreementAccepted?.owner||(!booking.agreementVersion&&booking.agreedAt)?'Accepted':'Pending')}</dd></div><div><dt>{t("House helper")}</dt><dd>{t(booking.agreementAccepted?.helper?'Accepted':'Pending')}</dd></div><div><dt>{t("Payment")}</dt><dd>{payment}</dd></div></dl>
+      {booking.status==='Completion pending'&&<p>{t("Waiting for the house owner to confirm completion.")}</p>}
+      {booking.status==='Refunded'&&<p>{t(money(booking.refundAmount))}{t(" decision recorded. ")}{t(booking.refundReason)}</p>}
     </section>
-    {booking.issue&&<section className="company-form-card peach"><h3>Reported Issue</h3><p>{booking.issue}</p><p>{booking.history?.findLast(item=>item.event==='issue')?.at?.slice(0,10)}</p>{booking.resolution&&<p>{booking.resolution}</p>}</section>}
-    {actions.map((action,index)=><CompanyAction key={action} secondary={index>0} onClick={()=>{setError('');setDialog(action);}}>{decisionLabels[action]}</CompanyAction>)}
-    {booking.review&&<section className="company-form-card"><h3>Review</h3><p>★ {booking.review.rating} · {booking.review.text}</p></section>}
-    {companyChannel(booking,app.workflow,'owner')&&<CompanyAction secondary to={companyMessagePath(booking,'owner')}>Message Homeowner</CompanyAction>}
-    {companyChannel(booking,app.workflow,'helper')&&<CompanyAction secondary to={companyMessagePath(booking,'helper')}>Message Helper</CompanyAction>}
+    {booking.issue&&<section className="company-form-card peach"><h3>{t("Reported Issue")}</h3><p>{t(booking.issue)}</p><p>{t(booking.history?.findLast(item=>item.event==='issue')?.at?.slice(0,10))}</p>{booking.resolution&&<p>{t(booking.resolution)}</p>}</section>}
+    {actions.map((action,index)=><CompanyAction key={action} secondary={index>0} onClick={()=>{setError('');setDialog(action);}}>{t(decisionLabels[action])}</CompanyAction>)}
+    {booking.review&&<section className="company-form-card"><h3>{t("Review")}</h3><p>★ {t(booking.review.rating)} · {t(booking.review.text)}</p></section>}
+    {companyChannel(booking,app.workflow,'owner')&&<CompanyAction secondary to={companyMessagePath(booking,'owner')}>{t("Message Homeowner")}</CompanyAction>}
+    {companyChannel(booking,app.workflow,'helper')&&<CompanyAction secondary to={companyMessagePath(booking,'helper')}>{t("Message Helper")}</CompanyAction>}
     {['Active','Trial','Completion pending'].includes(booking.status)&&<ServiceProgress booking={booking}/>}
     <BookingActivity booking={booking}/>
-    <CompanyAction secondary to={backTo}>Back to {fromHome?'Home':request?'Requests':'Bookings'}</CompanyAction>
+    <CompanyAction secondary to={backTo}>{t("Back to ")}{t(fromHome?'Home':request?'Requests':'Bookings')}</CompanyAction>
     {dialog&&<CompanyDialog title={decision} onClose={()=>{setDialog('');setError('');setSelected('');}} sheet>
       <form onSubmit={confirm}>
-        {dialog==='assign'?<><p>Matches are verified for this service, area and time. The list prioritizes fewer commitments, then relevant experience.</p><div className="company-stack">{candidates.map(member=><div key={member.id}>
+        {dialog==='assign'?<><p>{t("Matches are verified for this service, area and time. The list prioritizes fewer commitments, then relevant experience.")}</p><div className="company-stack">{candidates.map(member=><div key={member.id}>
           <CompanyHelperCard member={member} bookings={app.bookings} status="Available" selected={selected===member.id} onClick={()=>setSelected(member.id)}/>
-          <small>{dayCapacity(member,app.bookings,terms.date).intervals.length} other commitments that day</small>
+          <small>{t(dayCapacity(member,app.bookings,terms.date).intervals.length)}{t(" other commitments that day")}</small>
         </div>)}</div></>:
-          <p>{dialog==='settleRefund'?'Record a decision against the payment saved for this booking.':`Confirm this update for ${booking.owner || 'the house owner'} and ${booking.helper || 'the assigned helper'}.`}</p>}
-        {dialog==='settleRefund'&&<Input label="Amount (EGP)" name="amount" type="number" min="0" max={Number(booking.paid||0)} step="0.01" required/>}
-        {['resolve','settleRefund'].includes(dialog)&&<Textarea label="Decision notes" name="notes" required minLength={3}/>}
-        {error&&<p className="flow-error" role="alert">{error}</p>}
-        <CompanyAction type="submit" disabled={dialog==='assign'&&!selected}>{dialog==='assign'?'Confirm Assignment':decision}</CompanyAction>
+          <p>{t(dialog==='settleRefund'?'Record a decision against the payment saved for this booking.':`Confirm this update for ${booking.owner || 'the house owner'} and ${booking.helper || 'the assigned helper'}.`)}</p>}
+        {dialog==='settleRefund'&&<Input label={t("Amount (EGP)")} name="amount" type="number" min="0" max={Number(booking.paid||0)} step="0.01" required/>}
+        {['resolve','settleRefund'].includes(dialog)&&<Textarea label={t("Decision notes")} name="notes" required minLength={3}/>}
+        {error&&<p className="flow-error" role="alert">{t(error)}</p>}
+        <CompanyAction type="submit" disabled={dialog==='assign'&&!selected}>{t(dialog==='assign'?'Confirm Assignment':decision)}</CompanyAction>
       </form>
     </CompanyDialog>}
   </CompanyPage>;

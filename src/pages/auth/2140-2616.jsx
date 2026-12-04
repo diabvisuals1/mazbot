@@ -1,3 +1,4 @@
+import { t } from "../../data/messages.js";
 import React from 'react';
 import {enhance} from './controls.jsx';
 const assetPathPrefix = "/assets/auth";
@@ -23,9 +24,7 @@ export default function SignupScreen({ui}) {
       </div>
       <div className="auth-design-115" data-node-id="2140:2618" data-name="Isolation_Mode">
         <img alt="" className="auth-design-8" src={imgIsolationMode} />
-        <p className="auth-design-116" data-node-id="2140:2620">
-          Create account
-        </p>
+        <p className="auth-design-116" data-node-id="2140:2620">{t("Create account")}</p>
       </div>
       <div className="auth-design-25" data-node-id="2140:2621" data-name="Home Bar">
         <div className="auth-design-26" data-node-id="2140:2622" data-name="Rectangle" />
@@ -52,20 +51,20 @@ export default function SignupScreen({ui}) {
         </div>
       </div>
       <div className="auth-design-117" data-node-id="2140:2641">
-        <p className="auth-design-44">Create your</p>
-        <p className="auth-design-45">account.</p>
+        <p className="auth-design-44">{t("Create your")}</p>
+        <p className="auth-design-45">{t("account.")}</p>
       </div>
       <div className="auth-design-118" data-node-id="2140:2642">
-        <p className="auth-design-47">Join Mazbot to find trusted help</p>
-        <p className="auth-design-10">or offer your skills.</p>
+        <p className="auth-design-47">{t("Join Mazbot to find trusted help")}</p>
+        <p className="auth-design-10">{t("or offer your skills.")}</p>
       </div>
       <div className="auth-design-119" data-node-id="2140:2643">
-        <p className="auth-design-120">By continuing, you agree to our</p>
-        <p className="auth-design-121">{`Terms & Privacy Policy`}</p>
+        <p className="auth-design-120">{t("By continuing, you agree to our")}</p>
+        <p className="auth-design-121">{t(`Terms & Privacy Policy`)}</p>
       </div>
-      <p className="auth-design-122" data-node-id="2140:2644">{`Already have an account? `}</p>
+      <p className="auth-design-122" data-node-id="2140:2644">{t(`Already have an account? `)}</p>
       <a className="auth-design-123" data-node-id="2140:2645">
-        <p className="auth-design-124">Log in</p>
+        <p className="auth-design-124">{t("Log in")}</p>
       </a>
       <div className="auth-design-125" data-node-id="2140:2646" data-name="Layer_1">
         <img alt="" className="auth-design-8" src={imgLayer1} />
@@ -82,9 +81,7 @@ export default function SignupScreen({ui}) {
             <img alt="" className="auth-design-30" src={imgVector1} />
           </div>
         </div>
-        <p className="auth-design-131" dir="auto" data-node-id="2140:2658">
-          Full Name
-        </p>
+        <p className="auth-design-131" dir="auto" data-node-id="2140:2658">{t("Full Name")}</p>
       </div>
       <div className="auth-design-132" data-node-id="2140:2659">
         <div className="auth-design-133" data-node-id="2140:2660" data-name="Vector">
@@ -92,9 +89,7 @@ export default function SignupScreen({ui}) {
             <img alt="" className="auth-design-30" src={imgVector2} />
           </div>
         </div>
-        <p className="auth-design-135" dir="auto" data-node-id="2140:2661">
-          Password
-        </p>
+        <p className="auth-design-135" dir="auto" data-node-id="2140:2661">{t("Password")}</p>
         <div className="auth-design-136" data-node-id="2140:2662" data-name="Vector">
           <div className="auth-design-137">
             <img alt="" className="auth-design-30" src={imgVector3} />
@@ -107,9 +102,7 @@ export default function SignupScreen({ui}) {
             <img alt="" className="auth-design-30" src={imgVector4} />
           </div>
         </div>
-        <p className="auth-design-131" dir="auto" data-node-id="2140:2665">
-          Phone number
-        </p>
+        <p className="auth-design-131" dir="auto" data-node-id="2140:2665">{t("Phone number")}</p>
       </div>
     </div>
   ), ui);

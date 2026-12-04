@@ -1,3 +1,5 @@
+import { dateFormatter } from "../data/language.js";
+import { t } from "../data/messages.js";
 import React from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
@@ -16,8 +18,8 @@ const emptyText = {
   past: ['No past conversations yet', 'Messages from past bookings will appear here.'],
 };
 const MotionLink = motion.create(Link);
-const dateLabel = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' });
-const timeLabel = new Intl.DateTimeFormat('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true });
+const dateLabel = dateFormatter('en-GB', { day: 'numeric', month: 'short' });
+const timeLabel = dateFormatter('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true });
 
 function formatTime(value) {
   if (!value) return '';
@@ -35,15 +37,15 @@ export default function HelperInbox({ view, onViewChange }) {
   const [title, description] = query.trim()
     ? ['No matching conversations', 'Try another name or search for a service.'] : emptyText[tab];
 
-  return <main className="helper-inbox" aria-label="Messages inbox">
+  return <main className="helper-inbox" aria-label={t("Messages inbox")}>
     <label className="chat-sheet-search helper-inbox-search">
       <BrandIcon name="search" />
-      <input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search chats" aria-label="Search conversations" />
+      <input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={t("Search chats")} aria-label={t("Search conversations")} />
     </label>
-    <div className="helper-inbox-tabs" role="group" aria-label="Filter conversations">
-      {tabs.map(([value, label]) => <button type="button" key={value} aria-pressed={tab === value} onClick={() => onViewChange({ tab: value, query })}>{label}</button>)}
+    <div className="helper-inbox-tabs" role="group" aria-label={t("Filter conversations")}>
+      {tabs.map(([value, label]) => <button type="button" key={value} aria-pressed={tab === value} onClick={() => onViewChange({ tab: value, query })}>{t(label)}</button>)}
     </div>
-    {chats.length ? <ul className="helper-inbox-list" aria-label="Conversations">
+    {chats.length ? <ul className="helper-inbox-list" aria-label={t("Conversations")}>
       {chats.map(chat => {
         const time = formatTime(chat.at);
         return <li key={chat.key}>
@@ -51,23 +53,23 @@ export default function HelperInbox({ view, onViewChange }) {
             {chat.type === 'company' && !chat.photo ? <span className="helper-inbox-company-icon"><HelperDashboardIcon name="team" size={23} /></span> :
               <HelperPortrait name={chat.name} photo={chat.photo} loading="lazy" />}
             <span className="helper-inbox-details">
-              <strong>{chat.name}</strong>
-              <small>{chat.context}</small>
-              <span dir="auto" className="helper-inbox-preview">{chat.latest ? (chat.latest.sender === 'helper' ? 'You: ' : '') + chat.latest.text : 'Start a conversation'}</span>
+              <strong>{t(chat.name)}</strong>
+              <small>{t(chat.context)}</small>
+              <span dir="auto" className="helper-inbox-preview">{t(chat.latest ? (chat.latest.sender === 'helper' ? 'You: ' : '') + chat.latest.text : 'Start a conversation')}</span>
             </span>
             <span className="helper-inbox-meta">
-              {time && <time dateTime={chat.at}>{time}</time>}
-              {chat.unread > 0 && <span className="helper-inbox-unread" aria-label={`${chat.unread} unread`}>{chat.unread > 99 ? '99+' : chat.unread}</span>}
+              {time && <time dateTime={chat.at}>{t(time)}</time>}
+              {chat.unread > 0 && <span className="helper-inbox-unread" aria-label={t(`${chat.unread} unread`)}>{t(chat.unread > 99 ? '99+' : chat.unread)}</span>}
             </span>
           </MotionLink>
         </li>;
       })}
     </ul> : <section className="helper-inbox-empty" aria-live="polite">
       <img src="/assets/helper-home/final/chats.png" alt="" decoding="async" />
-      <h2>{title}</h2>
-      <p>{description}</p>
-      {query.trim() ? <button type="button" onClick={() => setQuery('')}>Clear search</button> :
-        tab === 'owner' || tab === 'all' ? <Link to="/schedule">View bookings <BrandIcon /></Link> : null}
+      <h2>{t(title)}</h2>
+      <p>{t(description)}</p>
+      {query.trim() ? <button type="button" onClick={() => setQuery('')}>{t("Clear search")}</button> :
+        tab === 'owner' || tab === 'all' ? <Link to="/schedule">{t("View bookings ")}<BrandIcon /></Link> : null}
     </section>}
   </main>;
 }

@@ -1,3 +1,4 @@
+import { t } from "../../data/messages.js";
 import React from 'react';
 import {enhance} from './controls.jsx';
 const assetPathPrefix = "/assets/auth";
@@ -13,9 +14,7 @@ export default function Welcome({ui}) {
       <a className="auth-design-1" data-node-id="2140:2421">
         <div className="auth-design-2" data-node-id="2140:2422">
           <div className="auth-design-3" data-node-id="2140:2423">
-            <p className="auth-design-4" dir="auto">
-              Get Started
-            </p>
+            <p className="auth-design-4" dir="auto">{t("Get Started")}</p>
           </div>
           <div className="auth-design-5" data-node-id="2140:2424">
             <div className="auth-design-6">
@@ -28,8 +27,8 @@ export default function Welcome({ui}) {
       </a>
       <a className="auth-design-9" data-node-id="2140:2426">
         <p>
-          <span className="auth-design-10">{`Already have an account? `}</span>
-          <span className="auth-design-11">Log in</span>
+          <span className="auth-design-10">{t(`Already have an account? `)}</span>
+          <span className="auth-design-11">{t("Log in")}</span>
         </p>
       </a>
       <div className="auth-design-12" data-node-id="2140:2427">
@@ -63,7 +62,7 @@ export default function Welcome({ui}) {
           </div>
         </div>
       </div>
-      <p className="auth-design-24" data-node-id="2140:2440">{`Better care Brighter days `}</p>
+      <p className="auth-design-24" data-node-id="2140:2440">{t(`Better care Brighter days `)}</p>
       <div className="auth-design-25" data-node-id="2140:2441" data-name="Home Bar">
         <div className="auth-design-26" data-node-id="2140:2442" data-name="Rectangle" />
       </div>

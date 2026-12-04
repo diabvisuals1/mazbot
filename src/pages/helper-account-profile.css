@@ -73,7 +73,7 @@
 .helper-profile-links > a:nth-child(even) .helper-profile-link-icon { background: var(--low-peach); }
 .helper-profile-links .helper-profile-link-icon svg { width: 18px; height: 18px; }
 .helper-profile-card.helper-profile-links { padding-bottom: 5px; }
-.helper-profile-card.helper-profile-links > a:first-child { border-top: 0; }
+.helper-profile-card.helper-profile-links > :first-child { border-top: 0; }
 .helper-profile-links .helper-profile-logout { color: #994528; font-weight: 800; }
 
 @media (max-width: 340px) {

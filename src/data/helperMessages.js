@@ -1,3 +1,4 @@
+import { matchesLocalized } from './messages.js';
 import { companyChannel, companyMessagePath, teamChannel, unreadOperationalMessages } from './bookingMessages.js';
 import { getHelperBookings, getHelperUnread, helperBookingGroup, helperConversationPath, helperThreadKey } from './helperDashboard.js';
 
@@ -40,8 +41,7 @@ export function helperOwnerConversations(app, booking) {
 
 export function helperInboxRows(app, { pastOnly = false, query = '' } = {}) {
   const bookings = getHelperBookings(app.bookings, app.workflow.helper);
-  const term = query.trim().toLowerCase();
-  const matches = (...parts) => !term || parts.filter(Boolean).join(' ').toLowerCase().includes(term);
+  const matches = (...parts) => matchesLocalized(query, ...parts);
   const contacts = new Map();
   for (const booking of bookings) {
     const chat = bookingChat(app, booking);

@@ -85,9 +85,12 @@
 }
 
 .phone-frame.phone-frame--handset .bottom-nav {
-  left: calc((100% + var(--safe-left) - var(--safe-right)) / 2);
+  left: var(--safe-left);
+  right: var(--safe-right);
   bottom: var(--phone-nav-bottom);
   width: min(420px, calc(100% - var(--safe-left) - var(--safe-right) - 24px));
+  margin-inline: auto;
+  transform: none;
   justify-content: space-evenly;
   gap: 0;
 }

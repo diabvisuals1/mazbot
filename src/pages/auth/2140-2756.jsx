@@ -1,3 +1,4 @@
+import { t } from "../../data/messages.js";
 import React from 'react';
 import {enhance} from './controls.jsx';
 const assetPathPrefix = "/assets/auth";
@@ -47,12 +48,12 @@ export default function ForgotPassScreen({ui}) {
         </div>
       </div>
       <div className="auth-design-179" data-node-id="2140:2777">
-        <p className="auth-design-44">Recover your</p>
-        <p className="auth-design-45">password.</p>
+        <p className="auth-design-44">{t("Recover your")}</p>
+        <p className="auth-design-45">{t("password.")}</p>
       </div>
       <div className="auth-design-180" data-node-id="2140:2778">
-        <p className="auth-design-47">Enter the phone number you used</p>
-        <p className="auth-design-10">during registration</p>
+        <p className="auth-design-47">{t("Enter the phone number you used")}</p>
+        <p className="auth-design-10">{t("during registration")}</p>
       </div>
       <div className="auth-design-181" data-node-id="2140:2779">
         <div className="auth-design-139" data-node-id="2140:2780" data-name="Vector">
@@ -60,30 +61,22 @@ export default function ForgotPassScreen({ui}) {
             <img alt="" className="auth-design-30" src={imgVector} />
           </div>
         </div>
-        <p className="auth-design-131" dir="auto" data-node-id="2140:2781">
-          Phone number
-        </p>
+        <p className="auth-design-131" dir="auto" data-node-id="2140:2781">{t("Phone number")}</p>
       </div>
       <a className="auth-design-182" data-node-id="2140:2782" data-name="Isolation_Mode">
         <img alt="" className="auth-design-8" src={imgIsolationMode} />
-        <p className="auth-design-116" data-node-id="2140:2784">
-          Recover
-        </p>
+        <p className="auth-design-116" data-node-id="2140:2784">{t("Recover")}</p>
       </a>
-      <p className="auth-design-183" data-node-id="2140:2785">
-        Remember your password?
-      </p>
+      <p className="auth-design-183" data-node-id="2140:2785">{t("Remember your password?")}</p>
       <a className="auth-design-184" data-node-id="2140:2786">
-        <p className="auth-design-124">Log in</p>
+        <p className="auth-design-124">{t("Log in")}</p>
       </a>
       <div className="auth-design-185" data-node-id="2140:2787">
         <img alt="" className="auth-design-8" src={imgEllipse9} />
       </div>
-      <p className="auth-design-186" data-node-id="2140:2788">
-        Dont have an account?
-      </p>
+      <p className="auth-design-186" data-node-id="2140:2788">{t("Dont have an account?")}</p>
       <a className="auth-design-187" data-node-id="2140:2789">
-        <p className="auth-design-124">Sign up</p>
+        <p className="auth-design-124">{t("Sign up")}</p>
       </a>
       <div className="auth-design-155" data-node-id="2140:2790" data-name="Vector">
         <img alt="" className="auth-design-8" src={imgVector1} />
