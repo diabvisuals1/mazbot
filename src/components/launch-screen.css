@@ -11,6 +11,11 @@
   overflow: hidden;
 }
 
+.launch-stage {
+  position: absolute;
+  inset: 0;
+}
+
 .launch-ornament,
 .launch-art,
 .launch-track,

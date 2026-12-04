@@ -46,6 +46,7 @@ const HelperInbox = lazy(() => import("./pages/HelperInbox.jsx"));
 import { initialWorkflow, helperDirectory, matchesHelper, uid } from "./data/workflow.js";
 import { getCameraPreview } from './data/camera-route.js';
 import { getOwnerBookings, updateOwnerProfile } from './data/ownerBookings.js';
+import { usesHandsetLayout } from './data/handsetLayout.js';
 import { helperHomePath } from './data/helperDashboard.js';
 import { authPaths, canShowModal, roleHomes, roleRouteRedirect } from './data/roleAccess.js';
 const Home = lazy(() => import("./pages/Screen2051_1878.jsx"));
@@ -90,6 +91,7 @@ const screens = [
   ["/store/monitoring", "2051:3069", 1254, Equipment],
   ["/store/product", "2051:3241", 1254, Product],
 ];
+const fixedArtboards = new Set(['2051:1878','2051:2267','2051:2475','2051:2607','2051:2892','2051:3069']);
 const defaultProduct = {
   key: "Monitoring Camera",
   name: "Monitoring Camera",
@@ -126,6 +128,7 @@ const sharedActions = new Set(["navigate", "back", "issue"]);
 
 function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setProfile, launchVariant, launching, finishLaunch }) {
   const navigate = useNavigate(), location = useLocation(), reduced = useReducedMotion();
+  const [handset] = useState(usesHandsetLayout);
   const isOwner = workflow.role === "owner";
   const isHelper = workflow.role === "helper";
   const roleHome = roleHomes[workflow.role];
@@ -207,25 +210,32 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
     const device = deviceRef.current;
     if (!device) return;
     const updateScale = () => {
-      const scale = Math.min(1, (window.innerWidth - 16) / 435, (window.innerHeight - 16) / 872);
-      device.parentElement.style.setProperty("--phone-scale", String(Math.max(.1, scale)));
-      device.style.setProperty("--design-scale", "1");
-      device.style.setProperty("--auth-scale", "1");
-      device.style.setProperty("--auth-y-adjust", "1");
+      const frame = device.parentElement;
+      if (handset) {
+        const scale = Math.min(480, scroll.current?.clientWidth || device.clientWidth) / 375;
+        if (!scale) return;
+        const styles = getComputedStyle(frame);
+        const safeTop = parseFloat(styles.getPropertyValue('--safe-top')) || 0;
+        const safeBottom = parseFloat(styles.getPropertyValue('--safe-bottom')) || 0;
+        const availableHeight = device.clientHeight - safeTop - safeBottom;
+        frame.style.setProperty('--handset-artboard-scale', String(scale));
+        frame.style.setProperty('--handset-design-height', `${availableHeight / scale}px`);
+        frame.style.setProperty('--handset-launch-scale', String(Math.min(scale, availableHeight / 650)));
+      } else {
+        const scale = Math.min(1, (window.innerWidth - 16) / 435, (window.innerHeight - 16) / 872);
+        frame.style.setProperty('--phone-scale', String(Math.max(.1, scale)));
+      }
     };
     updateScale();
     const observer = new ResizeObserver(updateScale);
     observer.observe(device);
-    window.visualViewport?.addEventListener("resize", updateScale);
-    window.addEventListener("orientationchange", updateScale);
+    if (handset && scroll.current) observer.observe(scroll.current);
     window.addEventListener("resize", updateScale);
     return () => {
       observer.disconnect();
-      window.visualViewport?.removeEventListener("resize", updateScale);
-      window.removeEventListener("orientationchange", updateScale);
       window.removeEventListener("resize", updateScale);
     };
-  }, []);
+  }, [handset]);
   const [toast, setToast] = useState("");
   const [saved, setSaved] = usePersistent("favorites", []);
   const cameraPreview = isOwner ? getCameraPreview(location, workflow.devices) : null;
@@ -410,7 +420,8 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
             ? bookings.find(booking => String(booking.id) === String(c.bookingId) && booking.helper?.toLowerCase() === personName.toLowerCase())
             : [...bookings].reverse().find((booking) => booking.helper?.toLowerCase() === personName.toLowerCase());
           setPerson(personName);
-          if (helper?.image) setHelperImage(helper.image);
+          const image = relatedBooking?.helperImage || helper?.image;
+          if (image) setHelperImage(image);
           setWorkflow((current) => ({ ...current, selectedBooking: relatedBooking?.id || null }));
           setChatMeta((current) => ({ ...current, unread: { ...(current.unread || {}), [personName]: 0 } }));
         }
@@ -505,7 +516,7 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
     location.pathname === "/chats/all";
   return (
     <ScreenContext.Provider value={app}>
-      <div className="phone-frame">
+      <div className={handset ? 'phone-frame phone-frame--handset' : 'phone-frame'}>
       <div ref={deviceRef} className={"device "+(!authPaths.includes(location.pathname)?"with-topbar":"")+(workflow.role==="helper"?' device--helper':'')+(cameraPreview?' is-room-preview':'')+(launching?' is-launching':'')} >
         {!authPaths.includes(location.pathname)&&<TopBar/>}
         <div className="app-scroll" ref={scroll} inert={isFilters || !!modal || chatListExpanded}>
@@ -533,7 +544,7 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
                       path={path}
                       element={
                         isHelper && ["/chats", "/chats/all"].includes(path) ? <HelperInbox /> : <div
-                          className="screen-canvas"
+                          className={fixedArtboards.has(id) ? 'screen-canvas screen-canvas--artboard' : 'screen-canvas'}
                           data-screen={id}
                           style={{ height }}
                         >
@@ -656,11 +667,11 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
             </Dialog>
           )}
         </AnimatePresence>
-        <PhoneStatusBar helperHome={workflow.role === "helper" && location.pathname === helperHomePath} />
+        {!handset && <PhoneStatusBar helperHome={workflow.role === "helper" && location.pathname === helperHomePath} />}
         <Experience />
         {launching && <LaunchScreen variant={launchVariant} onComplete={finishLaunch} />}
       </div>
-      <svg className="phone-hardware" viewBox="0 0 435 872" aria-hidden="true">
+      {!handset && <svg className="phone-hardware" viewBox="0 0 435 872" aria-hidden="true">
         <path fill="black" fillRule="evenodd" d="M70 10H365A60 60 0 0 1 425 70V802A60 60 0 0 1 365 862H70A60 60 0 0 1 10 802V70A60 60 0 0 1 70 10ZM70 30A40 40 0 0 0 30 70V802A40 40 0 0 0 70 842H365A40 40 0 0 0 405 802V70A40 40 0 0 0 365 30Z"/>
         <path fill="black" d="M151 30H284Q276 30 276 38V47Q276 56 267 56H168Q159 56 159 47V38Q159 30 151 30Z"/>
         <rect x="2" y="205" width="10" height="27" rx="5"/>
@@ -668,7 +679,7 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
         <rect x="2" y="316" width="10" height="64" rx="5"/>
         <rect x="423" y="203" width="10" height="112" rx="5"/>
         <rect x="159" y="831" width="117" height="5" rx="2.5"/>
-      </svg>
+      </svg>}
       </div>
     </ScreenContext.Provider>
   );

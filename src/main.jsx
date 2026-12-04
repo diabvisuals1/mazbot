@@ -4,6 +4,9 @@ import { BrowserRouter } from "react-router-dom";
 import { MotionConfig } from "motion/react";
 import App from "./App.jsx";
 import { claimLaunchVariant } from "./components/LaunchScreen.jsx";
+import catalog from "./data/catalog.json";
+import { initializePrototypeData } from "./data/prototypeData.js";
+import { initialWorkflow } from "./data/workflow.js";
 import "./styles/fonts.css";
 import "./styles/design.css";
 import "./styles/app.css";
@@ -13,6 +16,8 @@ import "./styles/brand-pages.css";
 import "./styles/phone-frame.css";
 import "./styles/chat-motion.css";
 import "./styles/helper-home.css";
+import "./styles/handset.css";
+initializePrototypeData(window.localStorage, { initialWorkflow, products: Object.values(catalog.products) });
 const launchVariant = claimLaunchVariant();
 
 createRoot(document.getElementById("root")).render(

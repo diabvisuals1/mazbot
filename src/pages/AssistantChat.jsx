@@ -59,7 +59,7 @@ export default function AssistantChat() {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         const bounds = device.getBoundingClientRect();
-        const designScale = bounds.width / 375;
+        const designScale = bounds.width / device.offsetWidth;
         const overlap = designScale > 0 ? (bounds.bottom - viewport.height - viewport.offsetTop) / designScale : 0;
         const covered = document.activeElement === field && overlap > 50;
         if (covered) device.style.setProperty('--assistant-keyboard-inset', `${Math.max(20, Math.ceil(overlap + 12))}px`);

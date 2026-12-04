@@ -39,7 +39,7 @@ export default function TopBar(){
  if(app.cameraPreview) return <header className="shared-topbar shared-topbar-preview">
   <div className="shared-topbar-row"><button aria-label="Go back" onClick={()=>app.goBack('/monitoring/cameras')}><img src="/assets/top-back.svg" alt=""/></button><div><h1>{app.cameraPreview.name}</h1></div><span className="topbar-spacer" aria-hidden="true"/></div>
  </header>;
- return <header className={'shared-topbar'+(open?' notifications-open':'')+(isHelperHome?' shared-topbar--helper-home':'')} style={{height:open?812:isHelperHome?'var(--helper-topbar-height)':129,borderBottomLeftRadius:open?0:35,borderBottomRightRadius:open?0:35,transition:reduced?'none':'height 420ms cubic-bezier(.4,0,.2,1), border-radius 420ms cubic-bezier(.4,0,.2,1)'}}>
+ return <header className={'shared-topbar'+(open?' notifications-open':'')+(isHelperHome?' shared-topbar--helper-home':'')} style={{height:open?'100%':'var(--phone-topbar-height, 129px)',borderBottomLeftRadius:open?0:35,borderBottomRightRadius:open?0:35,transition:reduced?'none':'height 420ms cubic-bezier(.4,0,.2,1), border-radius 420ms cubic-bezier(.4,0,.2,1)'}}>
   <div className={showHelperGreeting ? 'shared-topbar-row helper-home-greeting' : 'shared-topbar-row'}>
    <button aria-label={open?(cartOpen?'Close cart':'Close notifications'):app.chatListExpanded?'Collapse chat list':home?'Open profile':'Go back'} onClick={()=>open?dismiss():app.chatListExpanded?app.setChatListExpanded(false):home?go('/account'):app.goBack()}>
     {showHelperGreeting && !account.avatar

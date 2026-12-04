@@ -104,22 +104,24 @@ export default function LaunchScreen({ variant, onComplete }) {
 
   return (
     <div className="launch-screen" data-variant={illustration}>
-      {ornaments.map(({ position, src, props }) => (
-        <motion.div key={position} className={`launch-ornament launch-ornament--${position}`}
-          {...(reduced ? {} : { ...props, animate: ready ? props.animate : undefined })}>
-          <img src={assetPath + src} alt="" />
-        </motion.div>
-      ))}
-      <div className={`launch-art launch-art--${illustration}`}>
-        <img src={assetPath + illustration + (reduced ? ".png" : ".gif")} alt=""
-          onLoad={() => setReady(true)} onError={onComplete} />
+      <div className="launch-stage">
+        {ornaments.map(({ position, src, props }) => (
+          <motion.div key={position} className={`launch-ornament launch-ornament--${position}`}
+            {...(reduced ? {} : { ...props, animate: ready ? props.animate : undefined })}>
+            <img src={assetPath + src} alt="" />
+          </motion.div>
+        ))}
+        <div className={`launch-art launch-art--${illustration}`}>
+          <img src={assetPath + illustration + (reduced ? ".png" : ".gif")} alt=""
+            onLoad={() => setReady(true)} onError={onComplete} />
+        </div>
+        <div className="launch-track" role="progressbar" aria-label="Loading Mazbot"
+          aria-valuemin={0} aria-valuemax={100} aria-valuenow={reduced ? undefined : percent}>
+          <span style={{ width: `${40 + 208 * percent / 99}px` }} />
+        </div>
+        <p className="launch-label" aria-hidden="true">Loading</p>
+        <p className="launch-percent" aria-hidden="true">{percent}%</p>
       </div>
-      <div className="launch-track" role="progressbar" aria-label="Loading Mazbot"
-        aria-valuemin={0} aria-valuemax={100} aria-valuenow={reduced ? undefined : percent}>
-        <span style={{ width: `${40 + 208 * percent / 99}px` }} />
-      </div>
-      <p className="launch-label" aria-hidden="true">Loading</p>
-      <p className="launch-percent" aria-hidden="true">{percent}%</p>
     </div>
   );
 }

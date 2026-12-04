@@ -1,5 +1,6 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { BrandIcon } from './BrandVisual.jsx';
+import { helperThreadKey } from '../data/helperDashboard.js';
 
 const PEEK_Y = 192;
 const chats = [
@@ -13,6 +14,27 @@ const chats = [
 
 const unreadCount = (app, name) =>
   Object.entries(app.chatMeta?.unread || {}).find(([person]) => person.toLowerCase() === name.toLowerCase())?.[1] || 0;
+
+function getChatRows(app) {
+  const active = new Map();
+  const ownerBookings = app.workflow.role === 'owner' ? app.bookings : [];
+  for (const booking of ownerBookings) {
+    const latest = app.messages[helperThreadKey(booking)]?.at(-1);
+    const at = latest?.createdAt;
+    if (!booking.helper || !at) continue;
+    const name = booking.helper.toLowerCase();
+    if (active.has(name) && active.get(name).at > at) continue;
+    active.set(name, {
+      name: booking.helper, bookingId: booking.id, service: latest.text, at,
+      image: booking.helperImage || '/assets/home-avatar.svg',
+      time: new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
+    });
+  }
+  return [
+    ...Array.from(active.values()).sort((a, b) => b.at.localeCompare(a.at)),
+    ...chats.filter(chat => !active.has(chat.name.toLowerCase())).map(chat => ({ ...chat, image: '/assets/' + chat.image })),
+  ];
+}
 
 function readTranslateY(element) {
   const value = getComputedStyle(element).transform;
@@ -29,7 +51,7 @@ export default function ChatExpandedSheet({ app, expanded, onExpandedChange }) {
   const initialized = useRef(false);
   const lastTouchAt = useRef(0);
   const reduced = typeof window !== 'undefined' && (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false);
-  const visible = chats.filter(chat => chat.name.toLowerCase().includes(query.toLowerCase()));
+  const visible = getChatRows(app).filter(chat => chat.name.toLowerCase().includes(query.toLowerCase()));
 
   expandedRef.current = expanded;
 
@@ -180,15 +202,15 @@ export default function ChatExpandedSheet({ app, expanded, onExpandedChange }) {
           <button
             key={chat.name}
             className="chat-sheet-row"
-            onClick={() => app.act({ action: 'chat', label: `Chat with ${chat.name}`, person: chat.name }, chat.name)}
+            onClick={() => app.act({ action: 'chat', label: `Chat with ${chat.name}`, person: chat.name, bookingId: chat.bookingId }, chat.name)}
           >
-            <img src={`/assets/${chat.image}`} alt="" />
+            <img src={chat.image} alt="" />
             <span className="chat-sheet-details">
               <strong>{chat.name}</strong>
               <small>{chat.service}</small>
             </span>
             <span className="chat-sheet-meta">
-              <b className={chat.status === 'Online' ? 'online' : 'offline'}>{chat.status}</b>
+              {chat.status && <b className={chat.status === 'Online' ? 'online' : 'offline'}>{chat.status}</b>}
               {unreadCount(app, chat.name) > 0 && <small className="chat-sheet-unread">{unreadCount(app, chat.name)} new</small>}
               <small>{chat.time}</small>
             </span>

@@ -30,7 +30,10 @@ const imgRightSide = "/assets/a4ec7.svg";
 export default function HomePageHomeOwner() {
   const { bind, profile, bookings } = useScreen("2051:1878");
   const [selectedDate,setSelectedDate]=useState(localDate());
-  const appointment=bookings.find(b=>b.date===selectedDate&&!["Cancelled","Declined"].includes(b.status));
+  const appointments = bookings.filter(b => b.date === selectedDate);
+  const appointment = appointments.find(b => ['Active', 'Trial', 'Completion pending'].includes(b.status)) ||
+    appointments.find(b => b.status === 'Confirmed') ||
+    appointments.find(b => !['Cancelled', 'Declined', 'Request closed'].includes(b.status));
   return (
     <div
       className="d70d903686"
@@ -337,7 +340,7 @@ export default function HomePageHomeOwner() {
           {...bind("2051:1914")}
         >
           <p className="db17863f73" dir="auto">
-            {appointment?`${appointment.service} ? ${appointment.time}`:"No bookings this day"}
+            {appointment ? [appointment.service, appointment.time].filter(Boolean).join(' · ') : 'No bookings this day'}
           </p>
         </div>
         <div

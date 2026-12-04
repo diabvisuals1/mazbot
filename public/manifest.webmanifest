@@ -1,0 +1,16 @@
+{
+  "id": "/",
+  "name": "MAZBOT",
+  "short_name": "MAZBOT",
+  "description": "Find trusted help and care for your home.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#002027",
+  "background_color": "#fcf8f4",
+  "icons": [
+    { "src": "/icons/mazbot-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/mazbot-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/mazbot-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

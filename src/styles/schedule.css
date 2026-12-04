@@ -3,14 +3,6 @@
   background: white;
 }
 
-.phone-frame .device:has(.schedule-page) > .app-scroll {
-  bottom: 100px;
-}
-
-.phone-frame .device:has(.schedule-page) .route-view {
-  padding-bottom: 16px;
-}
-
 .schedule-page {
   --schedule-rail: 61px;
   --schedule-marker: 20px;

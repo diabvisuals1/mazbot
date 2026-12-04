@@ -1,0 +1,201 @@
+#root:has(> .phone-frame--handset) {
+  display: block;
+  padding: 0;
+}
+
+.phone-frame--handset {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --phone-topbar-height: calc(85px + var(--safe-top));
+  --phone-nav-bottom: calc(12px + var(--safe-bottom));
+  --phone-nav-clearance: calc(90px + var(--safe-bottom));
+  --phone-room-top: calc(64px + var(--safe-top));
+  width: 100%;
+  height: 100dvh;
+  zoom: 1;
+}
+
+.phone-frame.phone-frame--handset .device {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+}
+
+.phone-frame--handset .device::after {
+  display: none;
+}
+
+.phone-frame.phone-frame--handset .device > .app-scroll {
+  position: absolute;
+  inset: 0 var(--safe-right) 0 var(--safe-left);
+  width: auto;
+  height: auto;
+}
+
+.phone-frame.phone-frame--handset .device.with-topbar > .app-scroll,
+.phone-frame--handset .chat-expanded-sheet {
+  top: var(--phone-topbar-height);
+}
+
+.phone-frame.phone-frame--handset .device.is-room-preview > .app-scroll {
+  top: var(--phone-room-top);
+}
+
+.phone-frame--handset :is(.route-view, .route-content, .screen-canvas) {
+  width: 100%;
+}
+
+.phone-frame.phone-frame--handset .screen-canvas.screen-canvas--artboard[data-screen] {
+  width: 375px;
+  margin-inline: auto;
+  zoom: var(--handset-artboard-scale, 1);
+}
+
+.phone-frame.phone-frame--handset .device:not(.is-room-preview):not(:has(.bottom-nav, .persona-nav)) .route-view:not(:has(.auth-page)) {
+  padding-bottom: calc(28px + var(--safe-bottom));
+}
+
+.phone-frame.phone-frame--handset .shared-topbar .shared-topbar-row {
+  height: var(--phone-topbar-height);
+  max-width: none;
+  padding: calc(12px + var(--safe-top)) calc(16px + var(--safe-right)) 12px calc(16px + var(--safe-left));
+}
+
+.phone-frame.phone-frame--handset .shared-topbar-preview,
+.phone-frame.phone-frame--handset .shared-topbar-preview .shared-topbar-row {
+  height: var(--phone-room-top);
+}
+
+.phone-frame.phone-frame--handset .shared-topbar .notification-content {
+  inset: var(--phone-topbar-height) var(--safe-right) 0 var(--safe-left);
+  height: auto;
+  padding-bottom: calc(24px + var(--safe-bottom));
+}
+
+.phone-frame--handset .chat-expanded-sheet {
+  left: var(--safe-left);
+  right: var(--safe-right);
+}
+
+.phone-frame--handset .chat-sheet-list {
+  padding-bottom: var(--phone-nav-clearance);
+}
+
+.phone-frame.phone-frame--handset .bottom-nav {
+  left: calc((100% + var(--safe-left) - var(--safe-right)) / 2);
+  bottom: var(--phone-nav-bottom);
+  width: min(420px, calc(100% - var(--safe-left) - var(--safe-right) - 24px));
+  justify-content: space-evenly;
+  gap: 0;
+}
+
+.phone-frame--handset .bottom-nav button {
+  width: min(50px, 20%);
+}
+
+.phone-frame--handset .bottom-nav button > span {
+  width: 100%;
+}
+
+.phone-frame--handset .bottom-nav button span span:not(.nav-highlight) {
+  font-size: clamp(7.25px, 2.4vw, 9px);
+}
+
+.phone-frame.phone-frame--handset .persona-nav {
+  left: calc(12px + var(--safe-left));
+  right: calc(12px + var(--safe-right));
+  bottom: var(--phone-nav-bottom);
+  max-width: 420px;
+  margin-inline: auto;
+}
+
+.phone-frame--handset .conversation {
+  height: max(420px, calc(100dvh - var(--phone-topbar-height) - var(--phone-nav-clearance)));
+}
+
+.phone-frame--handset .device--helper .conversation {
+  height: max(420px, calc(100dvh - var(--phone-topbar-height) - 28px - var(--safe-bottom)));
+}
+
+.phone-frame.phone-frame--handset .route-view:has(.auth-page) {
+  display: block;
+  height: auto;
+  min-height: 100%;
+  padding: var(--safe-top) 0 var(--safe-bottom);
+  overflow: visible;
+  background: white;
+}
+
+.phone-frame.phone-frame--handset .auth-page {
+  margin-inline: auto;
+  zoom: var(--handset-artboard-scale, 1);
+}
+
+.phone-frame--handset .auth-page:has(.onboarding-frame) {
+  height: max(770px, var(--handset-design-height, 812px));
+}
+
+.phone-frame--handset .auth-page .onboarding-frame {
+  height: 100%;
+}
+
+.phone-frame--handset .auth-page .onboarding-next {
+  top: auto;
+  bottom: 38px;
+}
+
+.phone-frame--handset .auth-page .onboarding-dots {
+  top: auto;
+  bottom: 104px;
+}
+
+.phone-frame--handset .auth-page:has([data-name="Welcome"]) {
+  --welcome-shift: clamp(-85px, calc(var(--handset-design-height, 812px) - 760px), 0px);
+  height: max(610px, var(--handset-design-height, 812px));
+}
+
+.phone-frame--handset .auth-page [data-name="Welcome"] {
+  height: 100%;
+}
+
+.phone-frame--handset .auth-page :is([data-node-id="2140:2421"], [data-node-id="2140:2426"]) {
+  top: auto;
+}
+
+.phone-frame--handset .auth-page [data-node-id="2140:2421"] { bottom: 74px; }
+.phone-frame--handset .auth-page [data-node-id="2140:2426"] { bottom: 43px; }
+.phone-frame--handset .auth-page .auth-design-14 { top: calc(380.69px + var(--welcome-shift)); }
+.phone-frame--handset .auth-page .auth-design-15 { top: calc(235px + var(--welcome-shift)); bottom: auto; height: 140px; }
+.phone-frame--handset .auth-page .auth-design-24 { top: calc(428px + var(--welcome-shift)); }
+
+.phone-frame--handset .device :is([data-name="Status Bar"], [data-name="StatusBar / iPhone 13"], [data-name="Home Bar"], [data-name="Home Indicator"], [data-name="Home indicator"], .auth-design-25, .auth-design-35) {
+  display: none !important;
+}
+
+.phone-frame--handset .launch-stage {
+  inset: 50% auto auto 50%;
+  width: 375px;
+  height: 812px;
+  zoom: var(--handset-launch-scale, 1);
+  transform: translate(-50%, -50%);
+}
+
+@media (max-width: 340px) {
+  .phone-frame--handset .schedule-page {
+    --schedule-rail: 52px;
+    padding-inline: 10px;
+  }
+
+  .phone-frame--handset .schedule-week-controls {
+    grid-template-columns: 34px minmax(0, 1fr) auto 34px;
+    gap: 3px;
+  }
+
+  .phone-frame--handset .schedule-booking {
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 6px;
+  }
+}

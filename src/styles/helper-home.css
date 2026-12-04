@@ -12,10 +12,6 @@
   background: white;
 }
 
-.phone-frame .device:has(> .shared-topbar--helper-home)::after {
-  background: transparent;
-}
-
 .phone-frame .shared-topbar--helper-home {
   background: var(--dark-petrol);
 }

@@ -1,0 +1,163 @@
+import { registeredHelperId, updateProfessionalProfile } from './helperDashboard.js';
+import { dateKey, shiftDate } from './schedule.js';
+
+const storagePrefix = 'mazbot:';
+const seedKey = 'prototype-data-v1';
+const address = 'Nasr City, Cairo';
+const seifAvatar = '/assets/helper-home/final/avatar.svg';
+const bookingId = key => key + '-sample';
+
+function makeBookingSamples(profile, helper, now) {
+  const today = dateKey(now);
+  const days = offset => shiftDate(today, offset);
+  const at = (offset, time) => new Date(days(offset) + 'T' + time).toISOString();
+  const cleaning = {
+    helper: helper.name, helperId: registeredHelperId, helperImage: helper.avatar || seifAvatar,
+    service: helper.services?.includes('Cleaning') ? 'Cleaning' : helper.services?.[0] || 'Cleaning',
+  };
+  const housekeeping = helper.services?.includes('Housekeeping') ? { ...cleaning, service: 'Housekeeping' } : cleaning;
+  const souad = { helper: 'Souad Ibrahim', helperImage: '/assets/e91be.png', service: 'Cleaning' };
+  const fatma = { helper: 'Fatma El-Sayed', helperImage: '/assets/8526c.png', service: 'Caretaking' };
+
+  function booking(key, provider, day, time, hours, price, notes, status, activityDay, extra = {}) {
+    const date = days(day);
+    const createdAt = at(Math.min(day, activityDay) - 2, '10:00');
+    const activityAt = at(activityDay, activityDay === 0 ? '00:00' : '17:00');
+    const expectedPayment = ['Confirmed', 'Active', 'Reviewed'].includes(status);
+    const hasAgreement = expectedPayment || status === 'Summary ready';
+    const event = { Reviewed: 'review', Confirmed: 'pay', Active: 'start', 'Changes proposed': 'propose',
+      Cancelled: 'cancel', 'Summary ready': 'equipment' }[status];
+    return {
+      id: bookingId(key), sample: true, ownerId: profile.id, owner: profile.name, ...provider,
+      date, time, hours, price, address, notes, status, createdAt, agreementVersion: 2,
+      requirements: { service: provider.service, date, time, hours, notes, address, budget: price,
+        workType: 'One-time', duration: '1 visit' },
+      agreementAccepted: hasAgreement ? { owner: createdAt, helper: createdAt } : {},
+      ...(expectedPayment && { paid: price, paidAt: createdAt, paymentMethod: 'Card' }),
+      ...(status === 'Reviewed' && { completedAt: activityAt }),
+      history: [{ status: 'Requested', role: 'owner', at: createdAt },
+        ...(event ? [{ event, status, at: activityAt }] : [])],
+      ...extra,
+    };
+  }
+
+  const morningVisitDay = now.getHours() >= 11 ? 0 : -1;
+  const requestNotes = 'Please focus on the living room and kitchen. Supplies are ready at home.';
+  const bookingList = [
+    booking('weekly-clean', housekeeping, -4, '10:00', 2, 400, 'Weekly tidy-up and laundry sorting.', 'Reviewed', -4,
+      { review: { rating: 4, text: 'On time, careful, and easy to communicate with.' } }),
+    booking('morning-visit', cleaning, morningVisitDay, '09:00', 2, 450, 'Dust the living room and mop the hallway.', 'Reviewed', morningVisitDay,
+      { review: { rating: 5, text: 'The living room felt fresh again. Everything was put back in its place.' } }),
+    booking('cancelled-visit', cleaning, -1, '13:00', 2, 420, 'Tidy the living room before the weekend.', 'Cancelled', -3),
+    booking('care-visit', fatma, 0, '13:45', 1, 550, 'Help with an afternoon meal and home care.', 'Confirmed', -1),
+    booking('afternoon-visit', housekeeping, 0, '15:00', 2, 450, 'Freshen up the guest room and change the bed linen.', 'Confirmed', -1),
+    booking('saturday-visit', housekeeping, 1, '10:00', 2, 450, 'Organize the linen cupboard and fold the laundry.', 'Confirmed', -1,
+      { ownerId: 'sample-owner-omar', owner: 'Omar Adel' }),
+    booking('weekend-request', cleaning, 2, '11:00', 3, 520, requestNotes, 'Requested', 0),
+    booking('kitchen-request', souad, 3, '10:30', 2, 475, 'Tidy the kitchen after a family lunch.', 'Requested', 0),
+    booking('hallway-request', cleaning, 5, '13:00', 2, 480, 'Wipe down the entryway and clean the guest bathroom.', 'Requested', -1,
+      { ownerId: 'sample-owner-mariam', owner: 'Mariam Hassan' }),
+    booking('new-terms', cleaning, 4, '10:00', 2, 450, 'Hallway and living room only.', 'Changes proposed', -1, {
+      proposalBy: 'helper', proposal: { date: days(4), time: '12:00', hours: 2, price: 450,
+        terms: 'Hallway and living room only.', changeNote: 'I can arrive at noon that day.' },
+    }),
+    booking('payment-pending', cleaning, 6, '10:00', 2, 460, 'Dust furniture and clear the dining table.', 'Summary ready', -1),
+    booking('todays-clean', cleaning, 0, '11:30', 2, 475, 'Clean the kitchen counters and dust the living room.', 'Active', 0),
+  ];
+
+  const conversations = {
+    'afternoon-visit': [['owner', 'The spare bed linen is on the chair in the guest room.'],
+      ['helper', 'Perfect, I’ll take care of it when I arrive.']],
+    'weekend-request': [['owner', 'Hi! Could we do the living room first? We have guests coming later.'],
+      ['owner', 'I’ve left the cleaning supplies under the kitchen sink.']],
+    'hallway-request': [['owner', 'Would you be able to spend a little extra time on the entryway?']],
+    'saturday-visit': [['owner', 'The clean laundry is in the basket by the cupboard.'],
+      ['helper', 'Got it. I’ll see you tomorrow morning.']],
+    'new-terms': [['owner', 'Would two hours be enough for the hallway and living room?'],
+      ['helper', 'Two hours should be enough. I’ve suggested noon in the booking.']],
+    'care-visit': [['owner', 'Is 1:45 PM still a good time for the visit?'],
+      ['helper', 'Yes, I’ll be there at 1:45 PM.']],
+    'kitchen-request': [['owner', 'Could we start with the kitchen counters and the dining table?'],
+      ['helper', 'Of course. Thanks for sharing the details.']],
+    'todays-clean': [['owner', 'Feel free to start in the kitchen. I’ve cleared the counters.'],
+      ['helper', 'Thanks! I’ll move on to the living room after that.']],
+  };
+  const messages = Object.fromEntries(Object.entries(conversations).map(([key, lines]) => [
+    'booking:' + bookingId(key), lines.map(([sender, text], index) => ({
+      id: `sample-${key}-${index}`, sender, text, createdAt: at(-1, '16:0' + index),
+    })),
+  ]));
+  return { bookings: bookingList, messages };
+}
+
+function sampleHelper(today) {
+  return {
+    name: 'Seif Adel', avatar: seifAvatar, area: 'Nasr City', ready: true, available: true,
+    bio: 'I help families keep their homes clean, organized, and ready for the week.',
+    services: ['Cleaning', 'Housekeeping'], experience: 4, rate: 450,
+    skills: 'Deep cleaning, laundry care, and home organization',
+    workHistory: 'Regular home visits and one-off cleaning before family gatherings.',
+    serviceRates: { Cleaning: { amount: 225, unit: 'hour' }, Housekeeping: { amount: 450, unit: 'day' } },
+    days: [0, 1, 2, 3, 4, 5, 6], workWindow: { start: '09:00', end: '18:00' },
+    verification: 'Reviewed in preview', verificationUpdatedAt: new Date(shiftDate(today, -9) + 'T12:00').toISOString(),
+    sample: true,
+  };
+}
+
+function sampleOrders(products, profile, today) {
+  return ['Blood pressure monitor', 'Ramp'].flatMap((key, index) => {
+    const product = products.find(item => item.key === key);
+    if (!product) return [];
+    const date = shiftDate(today, index === 0 ? -5 : -1);
+    return [{
+      id: index === 0 ? 'MZ-10482-sample' : 'MZ-10519-sample', sample: true, preview: true,
+      name: profile.name, address, items: [{ ...product, quantity: 1 }], total: product.price,
+      subtotal: product.price, delivery: 0, payment: 'Cash on delivery',
+      status: index === 0 ? 'Delivered' : 'Confirmed', createdAt: new Date(date + 'T12:00').toISOString(),
+    }];
+  });
+}
+
+// Initialize the local prototype once, before React reads any persistent state.
+export function initializePrototypeData(storage, { initialWorkflow, products = [], now = new Date() }) {
+  const read = (key, fallback) => {
+    try { return JSON.parse(storage.getItem(storagePrefix + key)) ?? fallback; }
+    catch { return fallback; }
+  };
+  const save = (key, value) => storage.setItem(storagePrefix + key, JSON.stringify(value));
+
+  try {
+    if (storage.getItem(storagePrefix + seedKey)) return;
+    const today = dateKey(now);
+    const savedWorkflow = read('workflow', initialWorkflow);
+    let workflow = { ...initialWorkflow, ...savedWorkflow };
+    const savedProfile = read('profile', null);
+    const profile = savedProfile
+      ? { ...savedProfile, id: savedProfile.id ?? 'sample-owner' }
+      : { id: 'sample-owner', name: 'Diab', area: 'Nasr City', bio: 'Keeping home comfortable, one little thing at a time.' };
+    const helper = workflow.helper;
+    const hasHelperProfile = helper.name?.trim() || helper.ready || helper.experience > 0 || helper.bio ||
+      helper.documents?.length || Object.keys(helper.documentSlots || {}).length || helper.serviceRates || helper.workWindow;
+    if (!hasHelperProfile) {
+      workflow = updateProfessionalProfile(workflow, sampleHelper(today), seifAvatar);
+    }
+    const company = workflow.company;
+    if (!company.ready && !company.name && !company.registration && !company.documents?.length && !workflow.jobs.length && !workflow.applications.length) {
+      workflow = { ...workflow, company: { ...company, name: 'Palm House Services', area: 'Cairo',
+        bio: 'Home cleaning and everyday household support in Cairo.', ready: true, sample: true } };
+    }
+    if (!workflow.orders.length) workflow = { ...workflow, orders: sampleOrders(products, profile, today) };
+    const bookings = read('bookings', []);
+    const samples = !bookings.length && workflow.helper.name ? makeBookingSamples(profile, workflow.helper, now) : null;
+
+    if (!savedProfile || savedProfile.id == null) save('profile', profile);
+    save('workflow', workflow);
+    if (samples) {
+      save('messages', { ...samples.messages, ...read('messages', {}) });
+      save('bookings', samples.bookings);
+    }
+    save(seedKey, true);
+  } catch {
+    // Storage can be unavailable. The application can still open with its built-in defaults.
+  }
+}

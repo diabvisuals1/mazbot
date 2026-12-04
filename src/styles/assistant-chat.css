@@ -1,8 +1,9 @@
 /* The transcript owns vertical scrolling; the composer stays above the phone navigation. */
-.phone-frame .device:has(.assistant-chat)>.app-scroll{overflow:hidden;bottom:100px}
-.phone-frame .device:has(.assistant-chat) .route-view{height:100%;min-height:0;padding-bottom:0;background:#fff}
+.phone-frame .device:has(.assistant-chat)>.app-scroll{overflow:hidden}
+.phone-frame .device:has(.assistant-chat) .route-view{height:100%;min-height:0;background:#fff}
 .phone-frame .device:has(.assistant-chat) .route-content{height:100%;overflow:visible}
 .phone-frame .device:has(.assistant-chat[data-keyboard-open="true"])>.app-scroll{bottom:var(--assistant-keyboard-inset,100px)}
+.phone-frame .device:has(.assistant-chat[data-keyboard-open="true"]) .route-view{padding-bottom:0}
 .phone-frame .device:has(.assistant-chat[data-keyboard-open="true"])>.bottom-nav,.phone-frame .device:has(.assistant-chat[data-keyboard-open="true"])>.persona-nav{display:none}
 .assistant-chat{position:relative;display:flex;flex-direction:column;height:100%;min-height:0;background:#fff;color:#002027;font-family:'Plus Jakarta Sans',sans-serif;isolation:isolate}
 .assistant-chat button,.assistant-chat textarea{-webkit-tap-highlight-color:transparent}
