@@ -6,6 +6,7 @@ import { AnimatedNumber, LivingArt } from "../components/Experience.jsx";
 import { useApp } from "../context/ScreenContext.jsx";
 import { BrandVisual, BrandIcon } from "../components/BrandVisual.jsx";
 import { Header, Button, Field } from "../components/Primitives.jsx";
+import { helperThreadKey, isAssignedHelper } from "../data/helperDashboard.js";
 export function Booking() {
   const app = useApp(),
     navigate = useNavigate();
@@ -223,16 +224,26 @@ export function Conversation() {
   const reduced=useReducedMotion(),list=useRef(null),composer=useRef(null),stickToBottom=useRef(true);
   const navigate = useNavigate();
   const [text, setText] = useState("");
-  const booking = app.bookings.find(b=>b.id===app.workflow.selectedBooking && b.helper===app.person);
-  const thread = booking ? 'booking:'+booking.id : app.person;
+  const isHelper = app.workflow.role === 'helper';
+  const booking = app.bookings.find(b=>b.id===app.workflow.selectedBooking && (isHelper ? isAssignedHelper(b, app.workflow.helper) : b.helper===app.person));
+  const thread = booking ? helperThreadKey(booking) : isHelper ? null : app.person;
   const messages = app.messages[thread] || [];
+  const latestMessageId = messages.at(-1)?.id;
+  const {setChatMeta} = app;
+  useEffect(() => {
+    if (!isHelper || !thread || latestMessageId == null) return;
+    setChatMeta(current => current.helperReadThrough?.[thread] === latestMessageId ? current : {
+      ...current,
+      helperReadThrough: { ...current.helperReadThrough, [thread]: latestMessageId },
+    });
+  }, [isHelper, thread, latestMessageId, setChatMeta]);
   const [showLatest,setShowLatest]=useState(false);
   useEffect(()=>{const el=list.current;if(!el||!stickToBottom.current)return;const frame=requestAnimationFrame(()=>el.scrollTo({top:el.scrollHeight,behavior:reduced?'auto':'smooth'}));return()=>cancelAnimationFrame(frame);},[messages.length,reduced]);
   const onMessageScroll=()=>{const el=list.current;if(!el)return;const near=el.scrollHeight-el.scrollTop-el.clientHeight<64;stickToBottom.current=near;setShowLatest(!near&&messages.length>1);};
   const recipient = app.workflow.role==='helper' ? booking?.owner || 'Home owner' : app.person;
   const send = (e) => {
     e.preventDefault();
-    if (!text.trim()) return;
+    if (!thread || !text.trim()) return;
     app.setMessages(current=>({
       ...current,
       [thread]: [...(current[thread]||[]), { id: globalThis.crypto?.randomUUID?.()||Date.now(), text: text.trim(), own: true, sender: app.workflow.role, createdAt: new Date().toISOString() }],
@@ -246,14 +257,14 @@ export function Conversation() {
       <Header title={recipient} subtitle="Conversation" />
       <main className="conversation">
         <div className="chat-intro">
-          <img src={app.helperImage} alt="" />
+          <img src={isHelper ? '/assets/home-avatar.svg' : app.helperImage} alt="" />
           <h3>{recipient}</h3>
-          <p>Ask about services and availability.</p>
+          <p>{booking ? booking.service + ' · ' + booking.status : isHelper ? 'Discuss this booking with the house owner.' : 'Ask about services and availability.'}</p>
         </div>
         <div className="message-list" ref={list} onScroll={onMessageScroll} role="log" aria-label={'Messages with '+recipient} aria-live="polite" aria-relevant="additions text">
-          <p className="message incoming">
+          {!isHelper && <p className="message incoming">
             Hello! How can I help with your home today?
-          </p>
+          </p>}
           {messages.map((m) => (
             <motion.p
               initial={reduced?false:{ y: 7, opacity: 0 }}
@@ -268,8 +279,8 @@ export function Conversation() {
           {messages.length>0&&<p className="message-saved">Saved</p>}
         </div>
         {showLatest&&<motion.button className="chat-jump-latest" initial={{opacity:0,scale:.8}} animate={{opacity:1,scale:1}} aria-label="Jump to latest message" onClick={()=>{stickToBottom.current=true;setShowLatest(false);list.current?.scrollTo({top:list.current.scrollHeight,behavior:reduced?'auto':'smooth'})}}>↓</motion.button>}
-        {!messages.length&&<div className="chat-suggestions">{["Are you available this week?","What services do you offer?","Can we discuss the booking?"].map(t=><button key={t} onClick={()=>{setText(t);composer.current?.focus()}}>{t}</button>)}</div>}
-        <form className="composer" onSubmit={send}>
+        {!isHelper && !messages.length&&<div className="chat-suggestions">{["Are you available this week?","What services do you offer?","Can we discuss the booking?"].map(t=><button key={t} onClick={()=>{setText(t);composer.current?.focus()}}>{t}</button>)}</div>}
+        {thread && <form className="composer" onSubmit={send}>
           <input
             ref={composer}
             aria-label="Message"
@@ -281,7 +292,7 @@ export function Conversation() {
           <Button type="submit" disabled={!text.trim()}>
             Send
           </Button>
-        </form>
+        </form>}
         <Button onClick={() => navigate(booking ? '/flow/bookings/'+booking.id : app.workflow.role==='owner'?'/booking':'/helper/requests')}>{booking ? 'View booking request' : app.workflow.role==='owner'?'Continue to booking':'View requests'}</Button>
       </main>
     </>

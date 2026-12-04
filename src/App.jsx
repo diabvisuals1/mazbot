@@ -19,6 +19,7 @@ import { ScreenContext } from "./context/ScreenContext.jsx";
 import {ImageExplorer} from "./components/ImageExplorer.jsx";
 import Experience, { AnimatedNumber } from "./components/Experience.jsx";
 import PageSkeleton from "./components/PageSkeleton.jsx";
+import LaunchScreen from "./components/LaunchScreen.jsx";
 import TopBar from "./components/TopBar.jsx";
 import PhoneStatusBar from "./components/PhoneStatusBar.jsx";
 import ChatExpandedSheet from "./components/ChatExpandedSheet.jsx";
@@ -40,8 +41,11 @@ const AccountProfile = lazy(() => import('./pages/AccountProfile.jsx'));
 const AuthPages = lazy(() => import("./pages/AuthPages.jsx"));
 const authPaths = ["/start","/onboarding","/onboarding/2","/onboarding/3","/auth","/signup","/forgot-password","/verify"];
 const FlowPages = lazy(() => import("./pages/FlowPages.jsx"));
+const HelperHome = lazy(() => import("./pages/HelperHome.jsx"));
+const HelperInbox = lazy(() => import("./pages/HelperInbox.jsx"));
 import { initialWorkflow, helperDirectory, roleHomes, matchesHelper, uid } from "./data/workflow.js";
 import { getCameraPreview } from './data/camera-route.js';
+import { helperHomePath } from './data/helperDashboard.js';
 const Home = lazy(() => import("./pages/Screen2051_1878.jsx"));
 const Services = lazy(() => import("./pages/Screen2051_2267.jsx"));
 const Helpers = lazy(() => import("./pages/HelpersList.jsx"));
@@ -90,10 +94,12 @@ const defaultProduct = {
   price: 300,
   image: "/assets/c4d8a.png",
 };
-export default function App() {
+export default function App({ launchVariant }) {
   const navigate = useNavigate(),
     location = useLocation();
   const reduced = useReducedMotion();
+  const [launching, setLaunching] = useState(launchVariant != null);
+  const finishLaunch = useCallback(() => setLaunching(false), []);
   const scroll = useRef(null);
   const deviceRef = useRef(null);
   const visitedScreens = useRef([location.pathname + location.search]);
@@ -450,6 +456,7 @@ export default function App() {
     setOnlineOnly,
   };
   const active = screens.find((s) => s[0] === location.pathname);
+  const isHelperInbox = workflow.role === "helper" && ["/chats", "/chats/all"].includes(location.pathname);
   const isFilters = location.pathname === "/helpers/filters";
   const isHelperJourney = ["/services", "/helpers", "/helpers/filters", "/helpers/profile"].includes(location.pathname);
   const isMonitoringJourney = location.pathname.startsWith('/monitoring') || location.pathname === '/flow/assistant' || location.pathname === '/flow/devices' || location.pathname.startsWith('/flow/device/');
@@ -466,7 +473,7 @@ export default function App() {
   return (
     <ScreenContext.Provider value={app}>
       <div className="phone-frame">
-      <div ref={deviceRef} className={"device "+(!authPaths.includes(location.pathname)?"with-topbar":"")+(cameraPreview?' is-room-preview':'')} >
+      <div ref={deviceRef} className={"device "+(!authPaths.includes(location.pathname)?"with-topbar":"")+(workflow.role==="helper"?' device--helper':'')+(cameraPreview?' is-room-preview':'')+(launching?' is-launching':'')} >
         {!authPaths.includes(location.pathname)&&<TopBar/>}
         <div className="app-scroll" ref={scroll} inert={isFilters || !!modal || chatListExpanded}>
           <AnimatePresence key={isMonitoringJourney ? routeViewKey : 'app-routes'} mode={chatTransition ? "sync" : "wait"} custom={chatTransition ? "chat-up" : null}>
@@ -492,7 +499,7 @@ export default function App() {
                       key={path}
                       path={path}
                       element={
-                        <div
+                        workflow.role === "helper" && ["/chats", "/chats/all"].includes(path) ? <HelperInbox /> : <div
                           className="screen-canvas"
                           data-screen={id}
                           style={{ height }}
@@ -549,6 +556,7 @@ export default function App() {
                     }
                   />
                   <Route path="/booking" element={<FlowPages />} />
+                  <Route path={helperHomePath} element={<HelperHome />} />
                   <Route path="/schedule" element={<FlowPages />} />
                   <Route path="/onboarding/*" element={<AuthPages/>}/>{authPaths.filter(path=>!path.startsWith('/onboarding')).map(path=><Route key={path} path={path} element={<AuthPages/>}/>)}
                   {["/complete-profile","/roles","/flow/*","/helper/*","/company/*","/checkout","/orders","/orders/:id"].map(path=><Route key={path} path={path} element={<FlowPages/>}/>)}
@@ -588,8 +596,8 @@ export default function App() {
             </motion.div>
           </AnimatePresence>
         </div>
-        {location.pathname === "/chats" && <ChatExpandedSheet app={app} expanded={chatListExpanded} onExpandedChange={setChatListExpanded} />}
-        {!cameraPreview && !isFilters && ![...authPaths,"/complete-profile","/roles"].includes(location.pathname) && <Navigation />}
+        {location.pathname === "/chats" && !isHelperInbox && <ChatExpandedSheet app={app} expanded={chatListExpanded} onExpandedChange={setChatListExpanded} />}
+        {!cameraPreview && !isFilters && !(workflow.role==="helper" && location.pathname==="/chats/conversation") && ![...authPaths,"/complete-profile","/roles"].includes(location.pathname) && <Navigation />}
         <AnimatePresence>{isFilters && <FilterSheet key="helper-filters" />}</AnimatePresence>
         <AnimatePresence>
           {toast && (
@@ -615,8 +623,9 @@ export default function App() {
             </Dialog>
           )}
         </AnimatePresence>
-        <PhoneStatusBar />
+        <PhoneStatusBar helperHome={workflow.role === "helper" && location.pathname === helperHomePath} />
         <Experience />
+        {launching && <LaunchScreen variant={launchVariant} onComplete={finishLaunch} />}
       </div>
       <svg className="phone-hardware" viewBox="0 0 435 872" aria-hidden="true">
         <path fill="black" fillRule="evenodd" d="M70 10H365A60 60 0 0 1 425 70V802A60 60 0 0 1 365 862H70A60 60 0 0 1 10 802V70A60 60 0 0 1 70 10ZM70 30A40 40 0 0 0 30 70V802A40 40 0 0 0 70 842H365A40 40 0 0 0 405 802V70A40 40 0 0 0 365 30Z"/>

@@ -3,35 +3,19 @@ import StoreCheckout from './StoreCheckout.jsx';
 import {displayLabel} from '../data/display-labels.js';
 import RoleSelection from '../components/RoleSelection.jsx';
 import React, { useState } from 'react';
-import { motion, useReducedMotion } from 'motion/react';
 import { ImageExplorer } from '../components/ImageExplorer.jsx';
-import { LivingArt } from '../components/Experience.jsx';
-import { useLocation, useNavigate, Link } from 'react-router-dom';
+import { useLocation, useNavigate, Navigate } from 'react-router-dom';
 import { useApp } from '../context/ScreenContext.jsx';
 import { services, helperDirectory, roleHomes, roleNames, localDate, uid, matchesHelper, transitionBooking } from '../data/workflow.js';
 import '../styles/flow.css';
 import {BrandVisual, BrandIcon} from '../components/BrandVisual.jsx';
+import { appointmentFits } from '../data/helperDashboard.js';
+import { HelperProfessional, isProfessionalRoute } from './HelperProfessional.jsx';
+import { EditBookingTerms, HelperBookingDetail, HelperBookings } from './HelperBookings.jsx';
 
-const money = n => `EGP ${Number(n || 0).toLocaleString()}`;
-export function Action({ children, to, secondary=false, ...props }) {
-  const go=useNavigate(), reduced=useReducedMotion();
-  return <motion.button whileTap={reduced?undefined:{scale:.97}} className={'flow-button'+(secondary?' secondary':'')} type="button" onClick={to?()=>go(to):undefined} {...props}>{to&&<BrandVisual className="flow-action-art" context={to}/>}<span className="flow-action-label">{React.Children.map(children, child=>typeof child==='string'?child.replace(/\s*\u2192\s*$/,''):child)}</span>{to&&<span className="flow-action-chevron"><BrandIcon name="chevron"/></span>}</motion.button>;
-}
-function Input({ label, type='text', ...props }) { return <label className="flow-field"><span>{label}</span><input key={props.name||label} type={type} {...props}/></label>; }
-function Select({ label, children, ...props }) { return <label className="flow-field"><span>{label}</span><select {...props}>{children}</select></label>; }
-function Textarea({ label, ...props }) { return <label className="flow-field"><span>{label}</span><textarea rows={3} {...props}/></label>; }
-function Card({ children, tone='' }) { return <section className={'flow-card '+tone}>{children}</section>; }
-function Empty({ text, to, action='Continue' }) { return <Card tone="empty"><BrandVisual context={text}/><h2>{text}</h2>{to&&<Action to={to}>{action}</Action>}</Card>; }
-function Form({ children, submit, label='Continue' }) {
-  const [error,setError]=useState('');
-  return <form onSubmit={e=>{e.preventDefault();setError('');try{submit(Object.fromEntries(new FormData(e.currentTarget)));}catch(err){setError(err.message);}}}>{children}{error&&<p role="alert" className="flow-error">{error}</p>}<Action type="submit">{label} <span>→</span></Action></form>;
-}
-function Check({ children, ...props }) {return <label className="flow-check"><input type="checkbox" {...props}/><span>{children}</span></label>;}
-function Shell({ title, subtitle, children, image, back=true }) {
-  const app=useApp(), go=useNavigate();
-  return <main className="flow-page"><header className="flow-header"><div className="flow-heading">{back&&<button aria-label="Go back" onClick={()=>go(-1)}><BrandIcon name="back"/></button>}<div><h1>{title}</h1></div><Link className="flow-role-switch" to="/roles" aria-label="Switch role"><img src="/assets/c94ae.svg" alt=""/></Link></div></header><div className="flow-content">{subtitle&&<p className="flow-intro">{subtitle}</p>}{!React.Children.toArray(children).some(child=>child.type===Hero)&&<div className="flow-context-art"><BrandVisual context={title+' '+(subtitle||'')} src={image}/></div>}{children}</div></main>;
-}
-function Hero({ title, text, image }) { return <section className="flow-hero"><div><h2>{title}</h2><p>{text}</p></div><LivingArt><BrandVisual src={image} context={title+' '+text}/></LivingArt></section>; }
+import { Action, Input, Select, Textarea, Card, Empty, Form, Check, Shell, Hero, money } from './FlowControls.jsx';
+export { Action } from './FlowControls.jsx';
+
 function useFlow() {
   const app=useApp(), go=useNavigate(), w=app.workflow;
   const patch=values=>app.setWorkflow(old=>({...old,...values}));
@@ -50,9 +34,9 @@ export default function FlowPages() {
   if(p==='/flow/requirements'||p.startsWith('/flow/prepare/'))return <BookingForm/>;
   if(p==='/services'||p==='/helpers'||p==='/helpers/filters'||p.startsWith('/flow/prepare/')||p==='/flow/requirements')return <Preparation key={p} page={p}/>;
   if(p==='/booking')return <BookingForm/>;
-  if(p==='/schedule'||p==='/flow/bookings')return <BookingList/>;
+  if(p==='/schedule'||p==='/flow/bookings')return <RoleBookings/>;
   if(p==='/monitoring/tracking')return <CurrentTracking/>;
-  if(p.startsWith('/flow/bookings/'))return <BookingDetail key={p} id={p.split('/')[3]}/>;
+  if(p.startsWith('/flow/bookings/'))return <RoleBookingDetail key={p} id={p.split('/')[3]}/>;
   if(p.startsWith('/helper/'))return <HelperPages key={p} page={p}/>;
   if(p.startsWith('/company/'))return <CompanyPages key={p} page={p}/>;
   if(p==='/checkout')return <StoreCheckout/>;
@@ -71,7 +55,7 @@ function Entry({ page }) {
  if(page==='/auth')return <Shell title="Let's get you connected" subtitle="Sign up or return to your account"><Form label="Continue with phone" submit={v=>{const phone=v.phone.replace(/\s/g,'');if(!/^\+?\d{10,15}$/.test(phone))throw Error('Enter a phone number with 10–15 digits.');patch({phone,authenticated:false,verified:false});go('/verify');}}><Input label="Phone number" name="phone" type="tel" autoComplete="tel" placeholder="+20 10 1234 5678" defaultValue={w.phone} required/><Check required>My phone number is correct.</Check></Form></Shell>;
  if(page==='/verify')return <Shell title="Verify your phone" subtitle={w.phone||'Start with your phone number'}>{!w.phone?<Action to="/auth">Enter phone number</Action>:<Form label="Verify phone" submit={v=>{if(v.code!=='123456')throw Error('Enter verification code 123456.');patch({authenticated:true,verified:true});go('/complete-profile');}}><Card tone="mint"><p>Verification code</p><strong className="flow-code">123456</strong></Card><Input label="Verification code" name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required/><Action secondary onClick={()=>app.setToast('Verification code: 123456')}>Show code again</Action></Form>}</Shell>;
  if(page==='/complete-profile')return <Shell title="Make yourself at home"><Form label="Choose your role" submit={v=>{app.setProfile({...app.profile,...v});go('/roles');}}><Input label="Full name" name="name" defaultValue={app.profile.name} required minLength={2}/><Input label="Email (optional)" name="email" type="email" defaultValue={app.profile.email||''}/><Input label="City / area" name="area" defaultValue={app.profile.area||''} required/></Form></Shell>;
- return <RoleSelection onChoose={role=>{patch({role,onboarded:true});go(role==='helper'&&!w.helper.ready?'/helper/experience':role==='company'&&!w.company.ready?'/company/profile':roleHomes[role]);}}/>;
+ return <RoleSelection onChoose={role=>{patch({role,onboarded:true});go(role==='company'&&!w.company.ready?'/company/profile':roleHomes[role]);}}/>;
 }
 
 function Preparation({ page }) {
@@ -94,15 +78,21 @@ function RegisterBooking() {
    app.setBookings(old=>[...old,b]);app.setBookingDraft(null);patch({selectedBooking:b.id,replacementFor:null});go('/flow/bookings/'+b.id);
  }}><Input label="Date" name="date" type="date" min={localDate()} defaultValue={r.date||app.filters.date} required/><Input label="Start time" name="time" type="time" defaultValue={r.time||'10:00'} required/><Input label="Home address" name="address" minLength={8} defaultValue={r.address} required/><Textarea label="Service requirements" name="notes" defaultValue={r.notes} required/><Check name="trial" defaultChecked={r.trial}>Trial service required</Check><p className="flow-note">You can review your request from Schedule.</p></Form></Shell>;
 }
+function RoleBookings() {
+ return useApp().workflow.role==='helper' ? <HelperBookings/> : <BookingList/>;
+}
+function RoleBookingDetail({ id }) {
+ return useApp().workflow.role==='helper' ? <HelperBookingDetail id={id}/> : <BookingDetail id={id}/>;
+}
 function BookingList() {
- const {app,w,go}=useFlow();
- const list=app.bookings.filter(b=>w.role!=='helper'||b.helper===w.helper.name);
+ const {app,w}=useFlow();
+ const list=app.bookings;
  return <Shell title={w.role==='owner'?'Your schedule':'Bookings & schedule'} subtitle="Follow every request from start to finish"><Hero title="Everything in one place." text={`${list.length} requests in your schedule.`}/>{list.slice().reverse().map(b=><BookingCard key={b.id} b={b}/>)}{!list.length&&<Empty text="Your next service starts here." to={w.role==='owner'?'/services':'/helper/jobs'} action={w.role==='owner'?'Find a helper':'Find jobs'}/>}<Action secondary to={roleHomes[w.role]}>Back to home</Action></Shell>;
 }
 function CurrentTracking() {
   const {app,w}=useFlow();
-  const booking=app.bookings.find(b=>b.id===w.selectedBooking) || app.bookings.slice().reverse().find(b=>['Confirmed','Trial','Active','Issue reported'].includes(b.status));
-  return booking?<BookingDetail id={String(booking.id)}/>:<Shell title="Service tracking"><Empty text="Choose a booking to track." to="/schedule" action="Open schedule"/></Shell>;
+  const booking=app.bookings.find(b=>b.id===w.selectedBooking) || app.bookings.slice().reverse().find(b=>['Confirmed','Trial','Active','Issue reported','Completion pending'].includes(b.status));
+  return booking?<RoleBookingDetail id={String(booking.id)}/>:<Shell title="Service tracking"><Empty text="Choose a booking to track." to="/schedule" action="Open schedule"/></Shell>;
 }
 function BookingCard({ b }) { return <Card><span className="flow-badge">{b.status}</span><h2>{b.service}</h2><p>{b.helper} · {b.owner||'Home owner'}</p><p>{b.date} · {b.time}</p><strong>{money(b.price)}</strong><Action secondary to={'/flow/bookings/'+b.id}>View booking →</Action></Card>; }
 
@@ -111,17 +101,25 @@ function BookingDetail({ id }) {
  const [error,setError]=useState(''); const [equipment,setEquipment]=useState(b?.equipment||[]);
  const [view,setView]=useState('');
  if(!b)return <Shell title="Booking not found"><Empty text="This request is no longer available." to="/schedule"/></Shell>;
- const owner=w.role==='owner', provider=w.role==='company'||(w.role==='helper'&&w.helper.name===b.helper);
- const act=(event,data={})=>{try{setError('');update(id,event,data);setView('');}catch(e){setError(e.message);}};
+ const owner=w.role==='owner', provider=w.role==='company', modern=b.agreementVersion===2;
+ const act=(event,data={})=>{try{
+   setError('');
+   const terms=event==='propose'?data.proposal:event==='acceptChanges'?b.proposal:b;
+   if(modern&&['accept','propose','acceptChanges','sign'].includes(event)&&!appointmentFits(b,terms,app.bookings,w.helper))throw Error('This time conflicts with the helper’s schedule. Choose another time.');
+   update(id,event,data);setView('');
+ }catch(e){setError(e.message);}};
  const restart=()=>{app.setService(b.service);app.setPerson(b.helper);app.setHelperPrice(b.price);patch({requirements:{...w.requirements,service:b.service,notes:b.notes,date:'',address:b.address,trial:b.trialRequired},replacementFor:b.id});go('/helpers');};
  const total=Number(b.price)+Number(b.equipmentTotal||0);
  return <Shell title="Booking details" subtitle={`Request ${String(b.id).slice(0,8)}`}><Card tone="mint"><span className="flow-badge">{b.status}</span><h2>{b.service}</h2><p>{b.helper} · {b.date} at {b.time}</p><p>{b.address}</p>{b.coordinates&&<a href={`https://www.openstreetmap.org/?mlat=${b.coordinates.lat}&mlon=${b.coordinates.lng}#map=17/${b.coordinates.lat}/${b.coordinates.lng}`} target="_blank" rel="noreferrer">View pinned location</a>}<p style={{whiteSpace:'pre-line'}}>{b.notes}</p>{b.requirements&&<div className="booking-request-summary"><p>{b.requirements.workType||'Daily'} · {b.requirements.duration||'1 month'} · {b.requirements.hours} hours per visit</p><p>{(b.requirements.days||[]).map(day=>['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][day]).join(' · ')}</p>{b.service==='Nanny'&&<p>{b.requirements.children||1} children · Ages: {(b.requirements.ages||[]).join(', ')||'To confirm'}</p>}<p>Budget: EGP {b.requirements.minBudget||0}–{b.requirements.budget} / day</p></div>}<strong>{money(b.price)} / service</strong>{b.trialRequired&&<p>Includes a trial service</p>}</Card>{error&&<p role="alert" className="flow-error">{error}</p>}
  <div className="flow-toolbar"><Action secondary onClick={()=>{app.setPerson(b.helper);app.setHelperImage(b.helperImage||app.helperImage);patch({selectedBooking:b.id});go('/chats/conversation');}}>Chat</Action><Action secondary to="/roles">Switch role</Action></div>
  {b.status==='Requested'&&<Card><h2>Waiting for a response</h2><p>Review your request details while you wait for a response.</p>{provider&&<><Action onClick={()=>act('accept')}>Accept request</Action><Action secondary onClick={()=>setView('changes')}>Propose changes</Action><Action secondary onClick={()=>act('decline')}>Decline request</Action></>}{owner&&<Action secondary onClick={()=>act('cancel')}>Cancel request</Action>}</Card>}
- {view==='changes'&&<Card><h2>Propose new terms</h2><Form label="Send changes" submit={v=>act('propose',{proposal:{date:v.date,time:v.time,price:Number(v.price),changeNote:v.changeNote}})}><Input label="New date" name="date" type="date" min={localDate()} defaultValue={b.date} required/><Input label="New time" name="time" type="time" defaultValue={b.time} required/><Input label="New price (EGP)" name="price" type="number" min="1" defaultValue={b.price} required/><Textarea label="Reason for changes" name="changeNote" required/></Form></Card>}
- {b.status==='Changes proposed'&&<Card><h2>Review proposed changes</h2><p>{b.proposal?.date} at {b.proposal?.time}</p><strong>{money(b.proposal?.price)}</strong><p>{b.proposal?.changeNote}</p>{owner?<><Action onClick={()=>act('acceptChanges')}>Accept changes</Action><Action secondary onClick={()=>act('rejectChanges')}>Decline changes</Action></>:<p>Waiting for the owner's decision.</p>}</Card>}
+ {view==='changes'&&<EditBookingTerms booking={b} close={()=>setView('')} submit={proposal=>{
+   if(modern&&!appointmentFits(b,proposal,app.bookings,w.helper))throw Error('Choose a time that fits the helper’s schedule.');
+   update(id,'propose',{proposal});setError('');setView('');
+ }}/>}
+ {b.status==='Changes proposed'&&<Card><h2>Review proposed changes</h2><p>{b.proposal?.date} at {b.proposal?.time}{b.proposal?.hours?' · '+b.proposal.hours+' hours':''}</p><strong>{money(b.proposal?.price)}</strong><p>{b.proposal?.terms}</p><p>{b.proposal?.changeNote}</p>{(owner ? b.proposalBy!=='owner' : provider&&b.proposalBy==='owner')?<><Action onClick={()=>act('acceptChanges')}>Accept changes</Action><Action secondary onClick={()=>setView('changes')}>Suggest changes</Action><Action secondary onClick={()=>act('rejectChanges')}>Decline changes</Action></>:<p>Waiting for the other party’s decision.</p>}</Card>}
  {['Declined','Request closed','Cancelled','Replacement requested'].includes(b.status)&&<Card><h2>{b.status==='Replacement requested'?'Find a replacement':'Find another match'}</h2><p>Your previous request is kept in your history.</p>{owner&&<Action onClick={restart}>Browse other profiles</Action>}</Card>}
- {b.status==='Accepted'&&<Card><h2>Service agreement</h2><p>{b.helper} will provide {b.service.toLowerCase()} at {b.address} on {b.date} at {b.time} for {money(b.price)}.</p><p>{b.trialRequired?'A trial visit is included. You can continue, request a replacement, or end the agreement.':'You can report a service issue for company support.'}</p>{owner?<Form label="Accept service agreement" submit={()=>act('sign',{agreedAt:new Date().toISOString()})}><Check required>I have reviewed the service, schedule and price.</Check></Form>:<p>Waiting for the owner to accept the agreement.</p>}</Card>}
+ {b.status==='Accepted'&&<Card><h2>Service agreement</h2><p>{b.helper} will provide {b.service.toLowerCase()} at {b.address} on {b.date} at {b.time} for {money(b.price)}.</p><p>{b.trialRequired?'A trial visit is included. You can continue, request a replacement, or end the agreement.':'You can report a service issue for company support.'}</p>{modern&&<dl><div><dt>House owner</dt><dd>{b.agreementAccepted?.owner?'Accepted':'Pending'}</dd></div><div><dt>House helper</dt><dd>{b.agreementAccepted?.helper?'Accepted':'Pending'}</dd></div></dl>}{owner&&!b.agreementAccepted?.owner&&<Form label="Accept service agreement" submit={()=>act('sign',modern?{}:{agreedAt:new Date().toISOString()})}><Check required>I have reviewed the service, schedule and price.</Check></Form>}{owner&&modern&&<Action secondary onClick={()=>setView('changes')}>Suggest changes</Action>}{owner&&<Action secondary onClick={()=>act('cancel')}>Cancel request</Action>}</Card>}
  {b.status==='Agreement signed'&&<Card><h2>Need equipment?</h2><p>Add optional equipment or continue without it.</p>{[['Monitoring Camera',300],['Mobility Ramp',300]].map(([name,price])=><Check key={name} disabled={!owner} checked={equipment.includes(name)} onChange={e=>setEquipment(old=>e.target.checked?[...old,name]:old.filter(x=>x!==name))}>{name} · {money(price)}</Check>)}{owner&&<Action onClick={()=>act('equipment',{equipment,equipmentTotal:equipment.length*300})}>{equipment.length?'Add equipment & continue':'Continue without equipment'}</Action>}</Card>}
  {b.status==='Summary ready'&&<Card><h2>Booking summary</h2><dl><div><dt>Service</dt><dd>{money(b.price)}</dd></div><div><dt>Equipment</dt><dd>{money(b.equipmentTotal)}</dd></div><div><dt>Total</dt><dd>{money(total)}</dd></div></dl>{owner&&<Form label="Confirm booking" submit={v=>act('pay',{paid:total,paymentMethod:v.method,paidAt:new Date().toISOString(),paymentReference:uid()})}><Select label="Payment method" name="method"><option>Card</option><option>Wallet</option></Select><Check required>I have reviewed the booking details.</Check></Form>}</Card>}
  {b.status==='Confirmed'&&<Card tone="peach"><h2>Booking confirmed</h2><p>Booking total: {money(b.paid)}.</p><p>Your service is on the schedule. {b.trialRequired?'The first visit is a trial.':''}</p>{provider?<Action onClick={()=>act('start')}>Start {b.trialRequired?'trial':'service'}</Action>:<p>The assigned helper can start the service from their schedule.</p>}<Action secondary to="/schedule">View schedule</Action></Card>}
@@ -129,6 +127,7 @@ function BookingDetail({ id }) {
  {b.status==='Active'&&<Card tone="mint"><h2>Service in progress</h2><div className="flow-progress"><span>Confirmed</span><span>Started</span><span>In progress</span></div>{provider&&<Action onClick={()=>act('complete',{completedAt:new Date().toISOString()})}>Mark service complete</Action>}<Action secondary to="/flow/devices">Connected devices</Action></Card>}
  {['Active','Trial','Confirmed'].includes(b.status)&&(owner||(w.role==='helper'&&provider))&&<Action secondary onClick={()=>setView('issue')}>Report an issue</Action>}
  {view==='issue'&&<Card><Form label="Save support request" submit={v=>act('issue',{issue:v.issue})}><Textarea label="What happened?" name="issue" required minLength={5}/></Form></Card>}
+ {b.status==='Completion pending'&&<Card tone="mint"><h2>Confirm service completion</h2><p>The helper marked this service as completed.</p>{owner&&<Action onClick={()=>act('confirmCompletion',{completedAt:new Date().toISOString()})}>Confirm Completion</Action>}</Card>}
  {b.status==='Issue reported'&&<Card><h2>Company intervention</h2><p>{b.issue}</p>{w.role==='company'?<><Action onClick={()=>act('resolve',{resolution:'Resolved by company'})}>Resolve & resume service</Action><Action secondary onClick={()=>act('replace')}>Arrange replacement</Action><Action secondary onClick={()=>act('end')}>End agreement</Action></>:<p>Your support request is saved.</p>}</Card>}
  {b.status==='Ended'&&<Card><h2>Agreement ended</h2><p>The next step is a refund / compensation review.</p>{(owner||w.role==='company')&&<Action onClick={()=>act('refund')}>Request refund review</Action>}</Card>}
  {b.status==='Refund review'&&<Card><h2>Refund / compensation review</h2><p>Amount under review: {money(b.paid)}</p>{w.role==='company'?<Form label="Record refund decision" submit={v=>{if(Number(v.amount)>Number(b.paid||0))throw Error('Refund cannot exceed the recorded payment.');act('settleRefund',{refundAmount:Number(v.amount),refundReason:v.reason});}}><Input label="Refund amount (EGP)" name="amount" type="number" min="0" max={b.paid||0} defaultValue={b.paid||0} required/><Textarea label="Decision notes" name="reason" required/></Form>:<p>Awaiting review.</p>}</Card>}
@@ -145,15 +144,10 @@ function DocumentsForm({ title, data, onSave }) {
 }
 function HelperPages({ page }) {
  const {app,w,patch,go}=useFlow(); const h=w.helper;
- const save=values=>patch({helper:{...h,...values}});
- const requests=app.bookings.filter(b=>b.helper===h.name);
  if(w.role!=='helper')return <Shell title="House Helper account"><Action to="/roles">Switch to House Helper</Action></Shell>;
- if(page==='/helper/experience')return <Shell title="Tell us about your work" subtitle="01 / 03 · Experience & qualifications"><Form submit={v=>{save({name:v.name,experience:Number(v.experience),qualifications:v.qualifications,services:[v.service]});go('/helper/documents');}}><Input label="Helper name" name="name" defaultValue={h.name||app.person} required/><Select label="Primary service" name="service" defaultValue={h.services[0]}>{services.map(s=><option key={s}>{s}</option>)}</Select><Input label="Years of experience" name="experience" type="number" min="0" max="60" defaultValue={h.experience} required/><Textarea label="Qualifications & experience" name="qualifications" defaultValue={h.qualifications||''} required/></Form></Shell>;
- if(page==='/helper/documents')return <Shell title="Your documents" subtitle="02 / 03 · Supporting documents"><DocumentsForm title="Experience & identity documents" data={h} onSave={documents=>{save({documents,verification:'Pending review'});go('/helper/verification');}}/></Shell>;
- if(page==='/helper/verification')return <Shell title="Verification & rates" subtitle="03 / 03 · Complete your helper profile"><Card tone="mint"><h2>{displayLabel(h.verification)}</h2><p>Manage your documents and daily rate.</p></Card><Form label="Open helper home" submit={v=>{const helper={...h,rate:Number(v.rate),ready:true};const profile={id:'registered-helper',name:helper.name,services:helper.services,price:helper.rate,rating:0,image:app.helperImage,days:[0,1,2,3,4],experience:helper.experience,active:true};app.setWorkflow(old=>({...old,helper,team:[...old.team.filter(t=>t.id!=='registered-helper'),profile]}));go('/helper/home');}}><Input label="Daily rate (EGP)" name="rate" type="number" min="100" max="10000" defaultValue={h.rate} required/></Form></Shell>;
- if(page==='/helper/home'||page==='/helper/profile')return <Shell title={`Hello, ${h.name||'Helper'}`} subtitle="House Helper account"><Hero title="Your next opportunity starts here." text={`${requests.filter(b=>b.status==='Requested').length} new booking requests.`} image="/assets/b713a.png"/><Select label="Helper profile" value={h.name} onChange={e=>save({name:e.target.value})}>{[...new Set([h.name,...helperDirectory.map(x=>x.name),...w.team.map(x=>x.name)].filter(Boolean))].map(n=><option key={n}>{n}</option>)}</Select><div className="flow-menu"><Action to="/helper/requests">Booking requests →</Action><Action to="/helper/jobs">Find jobs →</Action><Action to="/schedule">Schedule & active services →</Action><Action to="/helper/payments">Payment status →</Action><Action secondary to="/helper/experience">Edit experience & profile</Action><Action secondary to="/helper/documents">Documents · {displayLabel(h.verification)}</Action></div></Shell>;
- if(page==='/helper/requests')return <Shell title="Booking requests" subtitle={`For ${h.name}`}>{requests.slice().reverse().map(b=><BookingCard key={b.id} b={b}/>)}{!requests.length&&<Empty text="No booking requests yet." to="/helper/jobs" action="Browse jobs"/>}</Shell>;
- if(page==='/helper/payments')return <Shell title="Payment status"><Hero title={money(requests.filter(b=>['Completed','Reviewed'].includes(b.status)).reduce((s,b)=>s+Number(b.price),0))} text="Completed service earnings"/>{requests.filter(b=>b.paid).map(b=><Card key={b.id}><h2>{b.service}</h2><p>{b.status} · {money(b.price)}</p><p>{['Completed','Reviewed'].includes(b.status)?'Completion recorded':'Awaiting completion'}</p><Action secondary to={'/flow/bookings/'+b.id}>View payment details</Action></Card>)}</Shell>;
+ if(isProfessionalRoute(page))return <HelperProfessional path={page}/>;
+ if(page==='/helper/profile')return <Navigate to="/account" replace/>;
+ if(page==='/helper/requests')return <Navigate to="/schedule?tab=Requests" replace/>;
  if(page==='/helper/jobs')return <Jobs/>;
  if(page.startsWith('/helper/jobs/'))return <JobDetail id={page.split('/')[3]}/>;
  if(page==='/helper/applications')return <Shell title="Your applications">{w.applications.filter(a=>a.helper===h.name).map(a=><Card key={a.id}><span className="flow-badge">{a.status}</span><h2>{a.title}</h2><p>{a.message}</p>{a.bookingId?<Action to={'/flow/bookings/'+a.bookingId}>Open service agreement</Action>:<Action secondary to={'/helper/jobs/'+a.jobId}>View job</Action>}{a.status==='Declined'&&<Action to="/helper/jobs">Browse other jobs</Action>}</Card>)}{!w.applications.some(a=>a.helper===h.name)&&<Empty text="No applications yet." to="/helper/jobs" action="Find jobs"/>}</Shell>;
@@ -177,9 +171,9 @@ function CompanyPages({ page }) {
  if(page==='/company/verification')return <Shell title="Company verification"><DocumentsForm title="Business registration documents" data={c} onSave={documents=>{save({documents,verification:'Pending review',ready:true});go('/company/dashboard');}}/></Shell>;
  if(page==='/company/dashboard')return <Shell title={c.name||'Company dashboard'} subtitle="Your people. Your services."><Hero title="Keep every home in good hands." text={`${app.bookings.filter(b=>b.status==='Requested').length} booking requests · ${app.bookings.filter(b=>b.status==='Issue reported').length} issues to review.`}/><span className="flow-badge">Company verification: {displayLabel(c.verification)}</span><div className="flow-menu"><Action to="/company/helpers">Manage helpers →</Action><Action to="/company/requests">Booking requests & assignment →</Action><Action to="/company/active">Active services & support →</Action><Action to="/company/completion">Completed services →</Action><Action secondary to="/company/jobs">Jobs & applications</Action><Action secondary to="/company/profile">Edit company profile</Action><Action secondary to="/company/verification">Verification documents</Action></div></Shell>;
  if(page==='/company/helpers')return <ManageHelpers/>;
- if(page==='/company/requests')return <Shell title="Booking requests">{app.bookings.filter(b=>['Requested','Changes proposed','Accepted','Agreement signed'].includes(b.status)).map(b=><Card key={b.id}><h2>{b.service}</h2><p>{b.owner} · {b.status}</p><Select label={`Assign helper for ${b.service}`} value={b.helper} disabled={b.status==='Agreement signed'} onChange={e=>{const helper=[...helperDirectory,...w.team].find(h=>h.name===e.target.value);app.setBookings(all=>all.map(x=>x.id===b.id?{...x,helper:e.target.value,status:'Requested',proposal:null,helperImage:helper?.image,assignedBy:c.name,history:[...(x.history||[]),{status:'Helper assigned: '+e.target.value,role:'company',at:new Date().toISOString()}]}:x));}}>{[...new Set([b.helper,...helperDirectory.filter(h=>h.services.includes(b.service)).map(h=>h.name),...w.team.filter(h=>h.active!==false&&h.services.includes(b.service)).map(h=>h.name)])].map(name=><option key={name}>{name}</option>)}</Select><Action to={'/flow/bookings/'+b.id}>Review request / confirm assignment</Action></Card>)}{!app.bookings.some(b=>['Requested','Changes proposed','Accepted','Agreement signed'].includes(b.status))&&<Empty text="No pending booking requests."/>}</Shell>;
+ if(page==='/company/requests')return <Shell title="Booking requests">{app.bookings.filter(b=>['Requested','Changes proposed','Accepted','Agreement signed'].includes(b.status)).map(b=><Card key={b.id}><h2>{b.service}</h2><p>{b.owner} · {b.status}</p><Select label={`Assign helper for ${b.service}`} value={b.helper} disabled={b.status==='Agreement signed'} onChange={e=>{const helper=[...helperDirectory,...w.team].find(h=>h.name===e.target.value);app.setBookings(all=>all.map(x=>x.id===b.id?{...x,helper:e.target.value,status:'Requested',proposal:null,proposalBy:null,agreementAccepted:{},helperId:helper?.id,helperImage:helper?.image,assignedBy:c.name,history:[...(x.history||[]),{status:'Helper assigned: '+e.target.value,role:'company',at:new Date().toISOString()}]}:x));}}>{[...new Set([b.helper,...helperDirectory.filter(h=>h.services.includes(b.service)).map(h=>h.name),...w.team.filter(h=>h.active!==false&&h.services.includes(b.service)).map(h=>h.name)])].map(name=><option key={name}>{name}</option>)}</Select><Action to={'/flow/bookings/'+b.id}>Review request / confirm assignment</Action></Card>)}{!app.bookings.some(b=>['Requested','Changes proposed','Accepted','Agreement signed'].includes(b.status))&&<Empty text="No pending booking requests."/>}</Shell>;
  if(page==='/company/active'||page==='/company/completion'){
-   const statuses=page.endsWith('active')?['Summary ready','Confirmed','Trial','Active','Issue reported','Replacement requested','Ended','Refund review']:['Completed','Reviewed','Refunded','Declined','Cancelled','Request closed'];
+   const statuses=page.endsWith('active')?['Summary ready','Confirmed','Trial','Active','Completion pending','Issue reported','Replacement requested','Ended','Refund review']:['Completed','Reviewed','Refunded','Declined','Cancelled','Request closed'];
    const bookings=app.bookings.filter(b=>statuses.includes(b.status));
    return <Shell title={page.endsWith('active')?'Active services & support':'Completion history'}>{bookings.map(b=><BookingCard key={b.id} b={b}/>)}{!bookings.length&&<Empty text="No services in this view yet."/>}{page.endsWith('active')&&w.reports.map(r=><Card key={r.id}><span className="flow-badge">{r.status}</span><h2>General support request</h2><p>{r.text}</p>{r.status!=='Resolved'&&<Action onClick={()=>patch({reports:w.reports.map(x=>x.id===r.id?{...x,status:'Resolved'}:x)})}>Mark resolved</Action>}</Card>)}<Action secondary to="/company/dashboard">Back to dashboard</Action></Shell>;
  }
@@ -188,7 +182,7 @@ function CompanyPages({ page }) {
 }
 function ManageHelpers() {
  const {app,w,patch}=useFlow();
- return <Shell title="Manage helpers"><Card tone="mint"><h2>Helper document review</h2><p>{w.helper.name||'No registered helper'}</p><p>{w.helper.documents.join(', ')||'No documents submitted'}</p><span className="flow-badge">{displayLabel(w.helper.verification)}</span>{w.helper.documents.length>0&&<><Action onClick={()=>patch({helper:{...w.helper,verification:'Reviewed in preview'}})}>Mark reviewed</Action><Action secondary onClick={()=>patch({helper:{...w.helper,verification:'More documents required'}})}>Request more documents</Action></>}</Card>{w.team.map(h=><Card key={h.id}><h2>{h.name}</h2><p>{h.services.join(', ')} · {money(h.price)}</p><Check checked={h.active!==false} onChange={e=>patch({team:w.team.map(x=>x.id===h.id?{...x,active:e.target.checked}:x)})}>Available for assignment</Check></Card>)}<Card><h2>Add a team member</h2><Form label="Add helper" submit={v=>patch({team:[...w.team,{id:uid(),name:v.name,services:[v.service],price:Number(v.price),rating:0,days:[0,1,2,3,4],image:'/assets/b2a63.png',active:true}]})}><Input label="Full name" name="name" required/><Select label="Service" name="service">{services.map(s=><option key={s}>{s}</option>)}</Select><Input label="Daily rate (EGP)" name="price" type="number" min="100" defaultValue="400" required/></Form></Card></Shell>;
+ return <Shell title="Manage helpers"><Card tone="mint"><h2>Helper document review</h2><p>{w.helper.name||'No registered helper'}</p><p>{w.helper.documents.join(', ')||'No documents submitted'}</p><span className="flow-badge">{displayLabel(w.helper.verification)}</span>{w.helper.documents.length>0&&<><Action onClick={()=>patch({helper:{...w.helper,verification:'Verified',verificationUpdatedAt:new Date().toISOString(),verificationNote:''}})}>Mark verified</Action><Action secondary onClick={()=>patch({helper:{...w.helper,verification:'Additional information required',verificationUpdatedAt:new Date().toISOString(),verificationNote:'Replace any unreadable documents and submit again.'}})}>Request more documents</Action><Action secondary onClick={()=>patch({helper:{...w.helper,verification:'Verification unsuccessful',verificationUpdatedAt:new Date().toISOString(),verificationNote:'Review the submitted files before sending them again.'}})}>Record unsuccessful review</Action></>}</Card>{w.team.map(h=><Card key={h.id}><h2>{h.name}</h2><p>{h.services.join(', ')} · {money(h.price)}</p><Check checked={h.active!==false} onChange={e=>patch({team:w.team.map(x=>x.id===h.id?{...x,active:e.target.checked}:x)})}>Available for assignment</Check></Card>)}<Card><h2>Add a team member</h2><Form label="Add helper" submit={v=>patch({team:[...w.team,{id:uid(),name:v.name,services:[v.service],price:Number(v.price),rating:0,days:[0,1,2,3,4],image:'/assets/b2a63.png',active:true}]})}><Input label="Full name" name="name" required/><Select label="Service" name="service">{services.map(s=><option key={s}>{s}</option>)}</Select><Input label="Daily rate (EGP)" name="price" type="number" min="100" defaultValue="400" required/></Form></Card></Shell>;
 }
 function CompanyJobs() {
  const {app,w,patch}=useFlow();
@@ -196,7 +190,7 @@ function CompanyJobs() {
    let bookingId=null;
    if(status==='Accepted'){
      const j=w.jobs.find(j=>j.id===a.jobId); bookingId=uid();
-     app.setBookings(old=>[...old,{id:bookingId,helper:a.helper,owner:app.profile.name,service:j.service,price:j.price,date:j.date,time:j.time,address:j.address,notes:j.description,status:'Accepted',history:[{status:'Application accepted',role:'company',at:new Date().toISOString()}]}]);
+     app.setBookings(old=>[...old,{id:bookingId,agreementVersion:2,helperId:a.helper===w.helper.name?'registered-helper':undefined,helper:a.helper,owner:app.profile.name,service:j.service,price:j.price,date:j.date,time:j.time,address:j.address,notes:j.description,status:'Accepted',history:[{status:'Application accepted',role:'company',at:new Date().toISOString()}]}]);
    }
    patch({applications:w.applications.map(x=>x.id===a.id?{...x,status,bookingId}:x),jobs:status==='Accepted'?w.jobs.map(j=>j.id===a.jobId?{...j,open:false}:j):w.jobs});
  };

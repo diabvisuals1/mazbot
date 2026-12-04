@@ -9,10 +9,10 @@ const knownPortraits = {
   'Souad Ibrahim': '/assets/e91be.png', 'Fatma El-Sayed': '/assets/8526c.png',
   'Amal Mostafa': '/assets/b2a63.png', 'Shaimaa Ali': '/assets/867ad.png',
 };
-const activeStatuses = ['Active', 'Trial', 'Confirmed', 'Issue reported'];
+const activeStatuses = ['Active', 'Trial', 'Confirmed', 'Issue reported', 'Completion pending'];
 const stages = {
   Requested: 0, 'Changes proposed': 0, Accepted: 1, 'Agreement signed': 1,
-  'Summary ready': 1, Confirmed: 2, Trial: 3, Active: 3, 'Issue reported': 3,
+  'Summary ready': 1, Confirmed: 2, Trial: 3, Active: 3, 'Issue reported': 3, 'Completion pending': 3,
   Completed: 4, Reviewed: 4,
 };
 function formatTime(value) {
@@ -44,6 +44,7 @@ export function getMonitoringVisit(app = {}) {
   const activity = status === 'Active' ? 'Service in progress'
     : status === 'Trial' ? 'Trial visit in progress'
     : status === 'Confirmed' ? 'Visit confirmed · awaiting service update'
+    : status === 'Completion pending' ? 'Awaiting your completion confirmation'
     : ['Completed', 'Reviewed'].includes(status) ? 'Service completed'
     : status === 'Issue reported' ? 'Issue reported · awaiting review'
     : `Booking ${status.toLowerCase()}`;

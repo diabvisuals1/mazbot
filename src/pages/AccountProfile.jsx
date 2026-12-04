@@ -1,24 +1,53 @@
 import ProfileEditor from '../components/ProfileEditor.jsx';
 ﻿import React,{useState} from 'react';
-import {useNavigate} from 'react-router-dom';
+import {useLocation,useNavigate} from 'react-router-dom';
 import {useApp} from '../context/ScreenContext.jsx';
 import {BrandVisual} from '../components/BrandVisual.jsx';
 import {roleNames,services} from '../data/workflow.js';
 import {displayLabel} from '../data/display-labels.js';
+import {getHelperBookings, helperBookingGroup, verificationState} from '../data/helperDashboard.js';
 import '../styles/account-profile.css';
 export default function AccountProfile(){const app=useApp();return <Profile key={app.workflow.role}/>}
+export function HelperAvailability({ workflow, setWorkflow }) {
+ const available = workflow.team.find(member => member.id === 'registered-helper')?.active ?? workflow.helper.available ?? true;
+ return <button
+  type="button"
+  className="helper-availability"
+  role="switch"
+  aria-label="Available for work"
+  aria-checked={available}
+  onClick={() => setWorkflow(current => ({
+   ...current,
+   helper: { ...current.helper, available: !available },
+   team: current.team.map(member => member.id === 'registered-helper' ? { ...member, active: !available } : member),
+  }))}
+ >
+  {available ? 'Available for work' : 'Unavailable for work'}
+  <span className="helper-availability-knob" aria-hidden="true" />
+ </button>;
+}
+
 function Profile(){
  const app=useApp(),go=useNavigate(),role=app.workflow.role,owner=role==='owner',company=role==='company',data=owner?app.profile:app.workflow[role];
- const [tab,setTab]=useState('Overview'),[editing,setEditing]=useState(false);
+ const location=useLocation();
+ const [tab,setTab]=useState('Overview'),[editing,setEditing]=useState(location.state?.editProfile === true);
  const name=data.name||(company?'Your company':owner?'Your profile':'Your helper profile');
- const bookings=owner?app.bookings:company?app.bookings:app.bookings.filter(b=>b.helper===data.name);
+ const bookings=owner||company?app.bookings:getHelperBookings(app.bookings,data);
  const completed=bookings.filter(b=>['Completed','Reviewed'].includes(b.status)).length;
- const stats=owner?[[bookings.length,'Bookings','/schedule'],[app.saved.length,'Saved',null],[app.workflow.orders.length,'Orders','/orders']]:company?[[app.workflow.team.length,'Helpers','/company/helpers'],[bookings.length,'Bookings','/company/requests'],[completed,'Completed','/company/completion']]:[[bookings.length,'Requests','/helper/requests'],[completed,'Completed','/schedule'],[data.experience||0,'Years','/helper/experience']];
- const actions=owner?[['Find your helper','A little help at home','helper','/services'],['Your schedule','Keep life organised','booking','/schedule'],['Your orders','Little things for home','order','/orders'],['Home assistant','Here to help','assistant','/flow/assistant']]:company?[['Your team','People behind the care','helper','/company/helpers'],['Requests','Find the right assignment','booking','/company/requests'],['Active services','Every home, looked after','monitoring','/company/active'],['Jobs','Grow your team','document','/company/jobs']]:[['Requests','Your next opportunity','booking','/helper/requests'],['Find jobs','Put your skills to work','helper','/helper/jobs'],['Payments','Your work, rewarded','payment','/helper/payments'],['Documents','Build confidence','document','/helper/documents']];
+ const stats=owner?[[bookings.length,'Bookings','/schedule'],[app.saved.length,'Saved',null],[app.workflow.orders.length,'Orders','/orders']]:company?[[app.workflow.team.length,'Helpers','/company/helpers'],[bookings.length,'Bookings','/company/requests'],[completed,'Completed','/company/completion']]:[[bookings.filter(b=>helperBookingGroup(b)==='Requests').length,'Requests','/helper/requests'],[completed,'Completed','/schedule?tab=Completed'],[data.experience||0,'Years','/helper/experience']];
+ const actions=owner?[['Find your helper','A little help at home','helper','/services'],['Your schedule','Keep life organised','booking','/schedule'],['Your orders','Little things for home','order','/orders'],['Home assistant','Here to help','assistant','/flow/assistant']]:company?[['Your team','People behind the care','helper','/company/helpers'],['Requests','Find the right assignment','booking','/company/requests'],['Active services','Every home, looked after','monitoring','/company/active'],['Jobs','Grow your team','document','/company/jobs']]:[
+  ['Experience & qualifications', 'Skills and work history', 'profile', '/helper/experience'],
+  ['Verification', verificationState(data.verification), 'document', '/helper/verification'],
+  ['Service rates & availability', 'Pricing and working hours', 'booking', '/helper/rates'],
+  ['Ratings & reviews', 'Feedback from house owners', 'helper', '/helper/reviews'],
+  ['Earnings', 'Your booking payments', 'payment', '/helper/earnings'],
+  ['Documents', 'Manage your uploaded files', 'document', '/helper/documents'],
+ ];
  const offered=company?[...new Set(app.workflow.team.flatMap(h=>h.services||[]))]:(data.services||[]);
  return <main className={'account-profile account-profile--'+role}>
 
  <section className="account-identity"><div className="account-avatar"><img src={data.avatar||'/assets/home-avatar.svg'} alt={name}/></div><span className="account-persona">{roleNames[role]}</span><h1>{name}</h1><p>{data.area||'Add your location'} <span>·</span> {owner?'A home, well cared for':company?'Good people. Great care.':'Here to make a difference'}</p><div className="account-stats">{stats.map(([count,label,path])=><button key={label} onClick={()=>path?go(path):app.setModal('favorites')}><strong>{count}</strong><span>{label}</span></button>)}</div><button className="account-edit" onClick={()=>setEditing(true)} aria-expanded={editing}>Edit profile <span>↗</span></button></section>
+ {role==='helper'&&<div className="account-availability"><HelperAvailability workflow={app.workflow} setWorkflow={app.setWorkflow}/></div>}
  {editing&&<ProfileEditor data={data} role={role} onClose={()=>setEditing(false)}/>}
  <div className="account-tabs" role="tablist" aria-label="Profile sections">{['Overview','About',owner?'Activity':'Services'].map(t=><button role="tab" key={t} id={'account-tab-'+t} aria-selected={tab===t} aria-controls="account-panel" tabIndex={tab===t?0:-1} onKeyDown={e=>{const tabs=['Overview','About',owner?'Activity':'Services'];let next=tabs.indexOf(t);if(e.key==='ArrowRight')next=(next+1)%3;else if(e.key==='ArrowLeft')next=(next+2)%3;else if(e.key==='Home')next=0;else if(e.key==='End')next=2;else return;e.preventDefault();setTab(tabs[next]);document.getElementById('account-tab-'+tabs[next])?.focus()}} onClick={()=>setTab(t)}>{t}</button>)}</div>
  <section className="account-panel" role="tabpanel" id="account-panel" aria-labelledby={'account-tab-'+tab}>

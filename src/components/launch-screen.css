@@ -1,0 +1,88 @@
+.device.is-launching > :not(.launch-screen) {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.launch-screen {
+  position: absolute;
+  z-index: 250;
+  inset: 0;
+  background: var(--cream, #f3ebde);
+  overflow: hidden;
+}
+
+.launch-ornament,
+.launch-art,
+.launch-track,
+.launch-label,
+.launch-percent {
+  position: absolute;
+}
+
+.launch-ornament img {
+  display: block;
+  max-width: none;
+}
+
+.launch-ornament--mint { top: 20.57%; left: 82.4%; }
+.launch-ornament--right { top: 32.02%; left: 87.73%; }
+.launch-ornament--left { top: 12.81%; left: -9.33%; }
+.launch-ornament--bottom { top: 78.33%; left: -9.33%; }
+.launch-ornament--peach { top: 52.59%; left: 4%; }
+.launch-ornament--lilac { top: 7.76%; left: 9.07%; }
+
+.launch-art img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  object-fit: cover;
+}
+
+.launch-art--watering-plant { left: -51px; top: 238px; width: 444px; height: 249px; }
+.launch-art--cleaning-logo { left: 24px; top: 293px; width: 351px; height: 197px; }
+.launch-art--steering-wheel { left: 48px; top: 170px; width: 278px; height: 436px; border-radius: 10px; overflow: hidden; }
+.launch-art--steering-wheel img { left: 50%; width: 564px; height: 317px; transform: translateX(-50%); }
+.launch-art--frying-pan { left: 60px; top: 79px; width: 266px; height: 408px; overflow: hidden; }
+.launch-art--frying-pan img { left: -99.33%; width: 307.68%; height: 112.75%; object-fit: fill; }
+
+.launch-track {
+  top: 487px;
+  left: 48px;
+  width: 278px;
+  height: 30px;
+  padding: 10px 15px;
+  border-radius: 200px;
+  background: #d9d9d9;
+}
+
+.launch-track span {
+  display: block;
+  height: 10px;
+  border-radius: inherit;
+  background: linear-gradient(to right, var(--dark-petrol), var(--mint));
+}
+
+.device .launch-label,
+.device .launch-percent {
+  font-family: Arial, sans-serif !important;
+  opacity: .4;
+  line-height: normal;
+}
+
+.launch-label {
+  top: 525px;
+  left: 48px;
+  font-size: 20px;
+  color: var(--dark-petrol);
+}
+
+.launch-percent {
+  top: 521px;
+  right: 47px;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--petrol);
+  text-align: right;
+}

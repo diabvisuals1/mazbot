@@ -1,10 +1,10 @@
 export const transitions = {
   accept: { from:['Requested'], roles:['helper','company'], to:'Accepted' },
   decline: { from:['Requested'], roles:['helper','company'], to:'Declined' },
-  propose: { from:['Requested'], roles:['helper','company'], to:'Changes proposed' },
-  acceptChanges: { from:['Changes proposed'], roles:['owner'], to:'Accepted' },
-  rejectChanges: { from:['Changes proposed'], roles:['owner'], to:'Request closed' },
-  sign: { from:['Accepted'], roles:['owner'], to:'Agreement signed' },
+  propose: { from:['Requested','Changes proposed','Accepted'], roles:['owner','helper','company'], to:'Changes proposed' },
+  acceptChanges: { from:['Changes proposed'], roles:['owner','helper','company'], to:'Accepted' },
+  rejectChanges: { from:['Changes proposed'], roles:['owner','helper','company'], to:'Request closed' },
+  sign: { from:['Accepted'], roles:['owner','helper','company'], to:'Agreement signed' },
   equipment: { from:['Agreement signed'], roles:['owner'], to:'Summary ready' },
   pay: { from:['Summary ready'], roles:['owner'], to:'Confirmed' },
   start: { from:['Confirmed'], roles:['helper','company'], to:b=>b.trialRequired?'Trial':'Active' },
@@ -15,14 +15,80 @@ export const transitions = {
   end: { from:['Trial','Active','Issue reported'], roles:['owner','company'], to:'Ended' },
   refund: { from:['Ended'], roles:['owner','company'], to:'Refund review' },
   settleRefund: { from:['Refund review'], roles:['company'], to:'Refunded' },
-  complete: { from:['Active'], roles:['helper','company'], to:'Completed' },
+  complete: { from:['Active'], roles:['helper','company'], to:b=>b.agreementVersion===2?'Completion pending':'Completed' },
+  confirmCompletion: { from:['Completion pending'], roles:['owner'], to:'Completed' },
   review: { from:['Completed'], roles:['owner'], to:'Reviewed' },
   cancel: { from:['Requested','Changes proposed','Accepted'], roles:['owner'], to:'Cancelled' },
 };
+const party = role => role === 'owner' ? 'owner' : 'helper';
+
+export function isBookingExpired(booking, now = new Date()) {
+  return booking.status === 'Requested' && Boolean(booking.date) &&
+    new Date(booking.date + 'T' + (booking.time || '23:59')).getTime() < now.getTime();
+}
+
 export function transitionBooking(booking, event, role, data={}) {
   const t=transitions[event];
   if(!t || !t.from.includes(booking.status) || !t.roles.includes(role)) throw new Error('This action is not available for the current booking state.');
-  const status=typeof t.to==='function'?t.to(booking):t.to;
-  const changes=event==='acceptChanges'?{...booking.proposal}:{};
-  return { ...booking, ...changes, ...data, status, history:[...(booking.history||[]),{event,status,role,at:new Date().toISOString()}] };
+  const modern = booking.agreementVersion === 2;
+  const actor = party(role);
+  const proposer = booking.proposalBy || 'helper';
+  const now = new Date().toISOString();
+  if (modern && ['accept','propose','decline'].includes(event) && isBookingExpired(booking)) {
+    throw new Error('This request has expired.');
+  }
+  if (event === 'propose' && ((booking.status === 'Requested' && actor === 'owner') ||
+    (booking.status === 'Changes proposed' && actor === proposer))) {
+    throw new Error('Wait for the other party to respond to the current terms.');
+  }
+  if (['acceptChanges','rejectChanges'].includes(event) && actor === proposer) {
+    throw new Error('Only the recipient can respond to these changes.');
+  }
+  let status = typeof t.to === 'function' ? t.to(booking) : t.to;
+  const changes = {};
+  if (event === 'propose') {
+    const { date, time, price, hours } = data.proposal || {};
+    const proposedAt = new Date(date + 'T' + time).getTime();
+    if (modern && (!Number.isFinite(proposedAt) || proposedAt <= Date.now() || !Number.isFinite(price) || price <= 0 ||
+      (hours != null && (!Number.isFinite(hours) || hours <= 0 || hours > 24)))) {
+      throw new Error('Enter a valid date, time, price and duration.');
+    }
+    Object.assign(changes, { proposalBy: actor, agreementAccepted: {} });
+  }
+  if (event === 'acceptChanges') {
+    const { date, time, price, hours, terms, changeNote } = booking.proposal;
+    Object.assign(changes, {
+      date: date ?? booking.date, time: time ?? booking.time, price: price ?? booking.price, changeNote, proposal: null, proposalBy: null, agreementAccepted: {},
+      ...(terms != null && { notes: terms }),
+      ...(hours != null && { hours }),
+      ...(booking.requirements && { requirements: {
+        ...booking.requirements,
+        date: date ?? booking.date,
+        time: time ?? booking.time,
+        hours: hours ?? booking.requirements.hours,
+        notes: terms ?? booking.requirements.notes,
+      } }),
+    });
+  }
+  if (event === 'sign') {
+    if (!modern && actor !== 'owner') throw new Error('This agreement is waiting for the homeowner.');
+    if (modern) {
+      if (role === 'company') throw new Error('The house owner and helper must accept the agreement.');
+      if (booking.agreementAccepted?.[actor]) throw new Error('You have already accepted this agreement.');
+      const agreementAccepted = { ...booking.agreementAccepted, [actor]: now };
+      changes.agreementAccepted = agreementAccepted;
+      if (agreementAccepted.owner && agreementAccepted.helper) changes.agreedAt = now;
+      else status = 'Accepted';
+    }
+  }
+  if (event === 'issue') changes.statusBeforeIssue = booking.status;
+  if (modern && event === 'resolve') {
+    status = booking.statusBeforeIssue || 'Active';
+    changes.statusBeforeIssue = null;
+  }
+  const entry = {
+    event, status, role, at: now,
+    ...(event === 'propose' && { proposal: data.proposal }),
+  };
+  return { ...booking, ...data, ...changes, status, history: [...(booking.history || []), entry] };
 }

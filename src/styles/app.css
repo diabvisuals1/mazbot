@@ -187,7 +187,8 @@ a:focus-visible {
   justify-content: center;
   gap: 3px;
 }
-.bottom-nav img {
+.bottom-nav img,
+.bottom-nav button > span > svg {
   width: 20px;
   height: 20px;
   position: relative;
