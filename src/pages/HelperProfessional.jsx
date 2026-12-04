@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '../context/ScreenContext.jsx';
 import { BrandVisual } from '../components/BrandVisual.jsx';
 import { Action, Card, Check, Form, Hero, Input, Select, Shell, Textarea } from './FlowControls.jsx';
@@ -175,7 +175,8 @@ function Verification() {
 }
 
 function Rates() {
-  const { profile, save, navigate } = useProfessionalProfile();
+  const { app, profile, save, navigate } = useProfessionalProfile();
+  const { state } = useLocation();
   const [days, setDays] = useState(profile.days || [0, 1, 2, 3, 4]);
   const [excluded, setExcluded] = useState(profile.unavailableDates || []);
   const [exceptionDate, setExceptionDate] = useState('');
@@ -196,7 +197,8 @@ function Rates() {
     save({ serviceRates, rate, days, availabilityType:scheduleType, availableDates:dates, leavePeriods:leave,
       unavailableUntil:fields.unavailableUntil||'', travelBufferMinutes:Number(fields.travelBufferMinutes),
       workWindow: { start: fields.start, end: fields.end }, unavailableDates: excluded, available: Boolean(fields.available), ready: true });
-    navigate('/helper/home');
+    if (state?.fromHelperProfile) app.goBack('/account');
+    else navigate('/helper/home');
   }
   return <Shell title="Rates & availability">
     {!offered.length && <Action secondary to="/helper/experience">Add your services</Action>}
