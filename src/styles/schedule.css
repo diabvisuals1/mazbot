@@ -52,61 +52,6 @@
   touch-action: pan-y;
 }
 
-.schedule-week .home-week {
-  display: grid;
-  position: static;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 6px;
-  width: auto;
-  height: auto;
-  padding: 0;
-  background: transparent;
-}
-
-.schedule-week .home-week button {
-  position: relative;
-  isolation: isolate;
-  min-width: 0;
-  min-height: 58px;
-  padding: 6px 1px 8px;
-  border: 1px solid var(--dark-petrol);
-  border-radius: 16px;
-  background: white;
-  color: var(--dark-petrol);
-  line-height: 1.1;
-}
-
-.schedule-week .home-week button > span:not(.week-selected) {
-  font-size: 10px;
-  font-weight: 700;
-}
-
-.schedule-week .home-week button strong {
-  margin-top: 2px;
-  font-size: 18px;
-  font-weight: 800;
-}
-
-.schedule-week .home-week button[aria-pressed=true] {
-  color: var(--cream);
-}
-
-.schedule-week .week-selected {
-  inset: -1px;
-  border-radius: 16px;
-  background: var(--dark-petrol);
-}
-
-.week-booking-dot {
-  position: absolute;
-  bottom: 5px;
-  left: calc(50% - 2px);
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: var(--peach);
-}
-
 .schedule-segments {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

@@ -1,0 +1,44 @@
+.home-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.home-week button {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+  min-height: 58px;
+  padding: 6px 1px 8px;
+  overflow: hidden;
+  border: 1px solid var(--dark-petrol);
+  border-radius: 16px;
+  background: #fff;
+  color: var(--dark-petrol);
+  font-family: Arial, sans-serif;
+  line-height: 1.1;
+}
+
+.home-week button > span:not(.week-selected) { display: block; font-size: 10px; font-weight: 700; }
+.home-week button strong { display: block; margin-top: 2px; font-size: 18px; font-weight: 800; }
+.home-week button[aria-pressed='true'] { color: var(--cream); }
+.home-week button:focus-visible { outline: 2px solid var(--petrol); outline-offset: 2px; }
+
+.week-selected {
+  position: absolute;
+  z-index: -1;
+  inset: -1px;
+  border-radius: 16px;
+  background: var(--dark-petrol);
+  pointer-events: none;
+}
+
+.week-booking-dot {
+  position: absolute;
+  bottom: 5px;
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--peach);
+}

@@ -3,7 +3,7 @@ import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useApp } from '../context/ScreenContext.jsx';
 import { BrandVisual } from '../components/BrandVisual.jsx';
 import { BookingHelperPortrait } from '../components/HelperPortrait.jsx';
-import { assignCompanyHelper, companyActiveStates, companyHistoryStates, companyId, companyRequestGroup, companyTeam, getAssignableHelpers } from '../data/companyWorkspace.js';
+import { assignCompanyHelper, companyActiveStates, companyHistoryStates, companyId, companyTeam, getAssignableHelpers } from '../data/companyWorkspace.js';
 import { canStartService, transitionBooking } from '../data/bookingState.js';
 import { bookingStage, dayCapacity } from '../data/operations.js';
 import { companyChannel, companyMessagePath } from '../data/bookingMessages.js';
@@ -59,20 +59,6 @@ export function CompanyBookingCard({ booking, request=false, now=new Date() }) {
       {booking.price!=null&&<b>{money(booking.price)}</b>}
     </div><span className="company-round-arrow"><CompanyIcon name="arrow"/></span>
   </Link>;
-}
-
-export function CompanyRequests() {
-  const app=useApp(), [params,setParams]=useSearchParams();
-  const statuses=['All','New requests','Awaiting assignment','Awaiting helper','Negotiation','Agreement','Awaiting payment','Confirmed','Active','Completed','Issues','Closed','Expired'];
-  const legacyFilters={ 'in review':'Negotiation', assigned:'Awaiting helper' };
-  const filter=statuses.find(status=>status.toLowerCase()===params.get('status'))||legacyFilters[params.get('status')]||'All';
-  const all=[...app.bookings].sort(latestFirst);
-  const list=all.filter(b=>filter==='All'||(filter==='New requests'?companyRequestGroup(b)===filter:bookingStage(b)[0]===filter));
-  return <CompanyPage>
-    <CompanyChips options={statuses} label="Request status" value={filter} onSelect={status=>setParams(status==='All'?{}:{status:status.toLowerCase()},{replace:true})}/>
-    {list.length?<div className="company-stack">{list.map(booking=><CompanyBookingCard key={booking.id} booking={booking} request/>)}</div>:
-      <CompanyEmpty title={filter==='All'?'No booking requests':`No ${filter.toLowerCase()} requests`} detail="Requests for your team will appear here." art="/assets/a362e.png"/>}
-  </CompanyPage>;
 }
 
 export function CompanySchedule() {
@@ -148,8 +134,9 @@ export function CompanyBookingDetail({ id, request = false }) {
   const decision=dialog&&dialog!=='assign'?decisionLabels[dialog]:'Assign a Helper';
   const payment=booking.paid!=null?money(booking.paid)+' recorded':booking.status==='Summary ready'?'Awaiting payment':'Not recorded';
   const returnPath=state?.scheduleReturn;
+  const requestReturn=typeof state?.requestsReturn==='string' && /^\/company\/requests(?:\?|$)/.test(state.requestsReturn) ? state.requestsReturn : '/company/requests';
   const fromHome=returnPath?.split('?')[0]==='/company/dashboard';
-  const backTo=fromHome||returnPath?.split('?')[0]==='/company/bookings'?returnPath:request?'/company/requests':'/company/bookings';
+  const backTo=fromHome||returnPath?.split('?')[0]==='/company/bookings'?returnPath:request?requestReturn:'/company/bookings';
 
   function confirm(event) {
     event.preventDefault();

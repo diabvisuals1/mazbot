@@ -66,45 +66,12 @@
 .company-section-heading > :not(h2) { flex-shrink: 0; }
 .company-section-heading .company-text-link { border-radius: 99px; padding-inline: 10px; background: var(--cream); }
 
-.company-home-hero {
-  display: flex;
-  align-items: center;
-  min-height: 150px;
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  padding: 16px 15px;
-  border-radius: var(--radius-card);
-  background: var(--low-peach);
-}
-.company-home-hero > div { width: 62%; position: relative; z-index: 1; }
-.company-home-hero > img { position: absolute; width: 44%; height: 100%; right: 1%; bottom: -3px; object-fit: contain; object-position: right bottom; }
-.company-home-hero h2 { font-size: clamp(23px, 6.8vw, 29px); margin-bottom: 12px; }
-.company-home-hero .company-action { width: fit-content; min-height: 40px; font-size: 12px; }
-.company-overview-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 11px; }
-.company-stat { display: flex; align-items: center; gap: 7px; min-height: 65px; padding: 9px; border-radius: 19px; }
-.company-stat.mint { background: var(--low-mint); }
-.company-stat.peach { background: var(--low-peach); }
-.company-stat.cream { background: var(--cream); }
-.company-stat .company-icon-box { width: 33px; height: 33px; background: #ffffff85; }
-.company-stat strong, .company-stat small { display: block; }
-.company-stat strong { font-size: 23px; line-height: 1; font-weight: 800; }
-.company-stat small { margin-top: 4px; font-size: 10px; font-weight: 700; line-height: 1.25; }
-.company-quick-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
-.company-quick-grid a { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 65px; padding: 8px 4px; background: var(--cream); border-radius: 18px; text-align: center; font-size: 11px; font-weight: 800; }
 .company-reminder { display: flex; align-items: center; gap: 9px; min-height: 48px; border: 1px solid var(--cream); border-radius: 18px; padding: 7px 12px; }
 .company-reminder.peach { background: var(--low-peach); }
 .company-reminder > span { flex: 1; }
 .company-reminder strong, .company-reminder small { display: block; }
 .company-reminder strong { font-size: 12px; }
 .company-reminder small { font-size: 11px; }
-.company-home section .company-booking-card + .company-booking-card { margin-top: 8px; }
-
-.company-home-schedule .home-week { position: static; width: auto; margin: 12px 0; gap: clamp(4px, 1.9vw, 8px); }
-.company-home-schedule .home-week button { min-width: 0; border-color: var(--dark-petrol); border-radius: 19px; }
-.company-home-schedule .home-week button[aria-pressed="true"] { color: var(--cream); }
-.company-home-schedule .week-selected { background: var(--dark-petrol); }
-
 .company-appointment {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;

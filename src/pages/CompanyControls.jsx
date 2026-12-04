@@ -24,7 +24,7 @@ export function CompanyAction({ children, to, secondary = false, ...props }) {
 }
 
 export function CompanyIcon({ name }) {
-  return ['team', 'requests', 'jobs'].includes(name) ? <HelperDashboardIcon name={name} /> : <BrandIcon name={name} />;
+  return ['team', 'requests', 'jobs', 'chat'].includes(name) ? <HelperDashboardIcon name={name} /> : <BrandIcon name={name} />;
 }
 
 export function CompanyPill({ children, tone = 'cream' }) {
@@ -44,8 +44,8 @@ export function CompanyEmpty({ title, detail, to, action, art = profileArt }) {
     {detail && <p>{detail}</p>}{to && <CompanyAction to={to}>{action}</CompanyAction>}</section>;
 }
 
-export function CompanyDialog({ title, onClose, children, sheet = false }) {
-  return createPortal(<div className="company-dialog"><Dialog title={title} onClose={onClose} sheet={sheet}>{children}</Dialog></div>, document.querySelector('.device') || document.body);
+export function CompanyDialog({ title, onClose, children, sheet = false, className = '', closing, onExited }) {
+  return createPortal(<div className={`company-dialog ${className}`}><Dialog title={title} onClose={onClose} sheet={sheet} closing={closing} onExited={onExited}>{children}</Dialog></div>, document.querySelector('.device') || document.body);
 }
 
 export function CompanyDocument({ label, file, onChange, required = false, readOnly = false }) {

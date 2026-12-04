@@ -223,24 +223,7 @@
 }
 
 .helper-home .home-week {
-  position: static;
-  width: auto;
-  height: 58px;
   margin: 16px 1px 24px;
-}
-
-.helper-home .home-week button {
-  border-color: var(--dark-petrol);
-  border-radius: 73px;
-  line-height: 15px;
-}
-
-.helper-home .home-week button[aria-pressed="true"] {
-  color: var(--cream);
-}
-
-.helper-home .week-selected {
-  background: var(--dark-petrol);
 }
 
 .helper-work-title {
