@@ -1,12 +1,12 @@
 import React from "react";
 import { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
 import { AnimatedNumber, LivingArt } from "../components/Experience.jsx";
 import { useApp } from "../context/ScreenContext.jsx";
 import { BrandVisual, BrandIcon } from "../components/BrandVisual.jsx";
 import { Header, Button, Field } from "../components/Primitives.jsx";
-import { helperThreadKey, isAssignedHelper } from "../data/helperDashboard.js";
+import { getHelperConversation, helperThreadKey } from "../data/helperDashboard.js";
 export function Booking() {
   const app = useApp(),
     navigate = useNavigate();
@@ -31,12 +31,14 @@ export function Booking() {
     if (!form.time) errs.time = "Choose a start time.";
     setErrors(errs);
     if (Object.keys(errs).length) return;
-    app.setBookings([
-      ...app.bookings,
+    app.setBookings(current => [
+      ...current,
       {
         ...form,
         id: Date.now(),
         helper: app.person,
+        ownerId: app.profile.id,
+        owner: app.profile.name,
         service: app.service,
         price: app.helperPrice,
         status: "Requested",
@@ -158,7 +160,7 @@ export function Schedule() {
               <Button
                 secondary
                 onClick={() =>
-                  app.setBookings(app.bookings.filter((x) => x.id !== b.id))
+                  app.setBookings(current => current.filter(x => x.id !== b.id))
                 }
               >
                 Cancel request
@@ -221,11 +223,14 @@ export function Account() {
 }
 export function Conversation() {
   const app = useApp();
+  const { search } = useLocation();
   const reduced=useReducedMotion(),list=useRef(null),composer=useRef(null),stickToBottom=useRef(true);
   const navigate = useNavigate();
   const [text, setText] = useState("");
   const isHelper = app.workflow.role === 'helper';
-  const booking = app.bookings.find(b=>b.id===app.workflow.selectedBooking && (isHelper ? isAssignedHelper(b, app.workflow.helper) : b.helper===app.person));
+  const booking = isHelper
+    ? getHelperConversation(app.bookings, app.workflow.helper, search)
+    : app.bookings.find(b => b.id === app.workflow.selectedBooking && b.helper === app.person);
   const thread = booking ? helperThreadKey(booking) : isHelper ? null : app.person;
   const messages = app.messages[thread] || [];
   const latestMessageId = messages.at(-1)?.id;

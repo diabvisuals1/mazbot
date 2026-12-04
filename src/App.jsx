@@ -11,6 +11,7 @@ import {
 import {
   Routes,
   Route,
+  Navigate,
   useLocation,
   useNavigate,
 } from "react-router-dom";
@@ -39,13 +40,14 @@ import config from "./data/controls.json";
 import catalog from "./data/catalog.json";
 const AccountProfile = lazy(() => import('./pages/AccountProfile.jsx'));
 const AuthPages = lazy(() => import("./pages/AuthPages.jsx"));
-const authPaths = ["/start","/onboarding","/onboarding/2","/onboarding/3","/auth","/signup","/forgot-password","/verify"];
 const FlowPages = lazy(() => import("./pages/FlowPages.jsx"));
 const HelperHome = lazy(() => import("./pages/HelperHome.jsx"));
 const HelperInbox = lazy(() => import("./pages/HelperInbox.jsx"));
-import { initialWorkflow, helperDirectory, roleHomes, matchesHelper, uid } from "./data/workflow.js";
+import { initialWorkflow, helperDirectory, matchesHelper, uid } from "./data/workflow.js";
 import { getCameraPreview } from './data/camera-route.js';
+import { getOwnerBookings, updateOwnerProfile } from './data/ownerBookings.js';
 import { helperHomePath } from './data/helperDashboard.js';
+import { authPaths, canShowModal, roleHomes, roleRouteRedirect } from './data/roleAccess.js';
 const Home = lazy(() => import("./pages/Screen2051_1878.jsx"));
 const Services = lazy(() => import("./pages/Screen2051_2267.jsx"));
 const Helpers = lazy(() => import("./pages/HelpersList.jsx"));
@@ -95,11 +97,38 @@ const defaultProduct = {
   image: "/assets/c4d8a.png",
 };
 export default function App({ launchVariant }) {
-  const navigate = useNavigate(),
-    location = useLocation();
-  const reduced = useReducedMotion();
+  const location = useLocation();
   const [launching, setLaunching] = useState(launchVariant != null);
   const finishLaunch = useCallback(() => setLaunching(false), []);
+  const [workflow, setWorkflow] = usePersistent("workflow", initialWorkflow);
+  const [bookings, setBookings] = usePersistent("bookings", []);
+  const [savedProfile, setSavedProfile] = usePersistent("profile", { name: "Diab" });
+  const [ownerId] = useState(uid);
+  const profile = savedProfile.id == null ? { ...savedProfile, id: ownerId } : savedProfile;
+  useEffect(() => {
+    if (savedProfile.id == null) setSavedProfile(current => updateOwnerProfile(current, current, ownerId));
+  }, [savedProfile.id, ownerId, setSavedProfile]);
+  const setProfile = useCallback(update => {
+    setSavedProfile(current => updateOwnerProfile(current, update, ownerId));
+  }, [ownerId, setSavedProfile]);
+  const visibleBookings = workflow.role === "owner" ? getOwnerBookings(bookings, profile) : bookings;
+  const bookingId = location.pathname.match(/^\/flow\/bookings\/([^/]+)\/?$/)?.[1];
+  const redirect = roleRouteRedirect(location, workflow, visibleBookings) ||
+    (workflow.role === "owner" && bookingId && !visibleBookings.some(booking => String(booking.id) === bookingId) ? "/schedule" : null);
+
+  if (redirect) return <Navigate to={redirect} replace />;
+  return <Workspace key={workflow.role} workflow={workflow} setWorkflow={setWorkflow}
+    bookings={visibleBookings} setBookings={setBookings} profile={profile} setProfile={setProfile}
+    launchVariant={launchVariant} launching={launching} finishLaunch={finishLaunch} />;
+}
+
+const sharedActions = new Set(["navigate", "back", "issue"]);
+
+function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setProfile, launchVariant, launching, finishLaunch }) {
+  const navigate = useNavigate(), location = useLocation(), reduced = useReducedMotion();
+  const isOwner = workflow.role === "owner";
+  const isHelper = workflow.role === "helper";
+  const roleHome = roleHomes[workflow.role];
   const scroll = useRef(null);
   const deviceRef = useRef(null);
   const visitedScreens = useRef([location.pathname + location.search]);
@@ -108,13 +137,20 @@ export default function App({ launchVariant }) {
     const stack = visitedScreens.current;
     if (stack.at(-1) !== path) stack.push(path);
   }, [location.pathname, location.search]);
-  function goBack(fallback = '/') {
+  function goBack(fallback = roleHome) {
     if (modal) { setModal(null); return; }
     if (chatListExpanded) { setChatListExpanded(false); return; }
     const stack = visitedScreens.current;
-    if (stack.length > 1) stack.pop();
-    else stack[0] = fallback;
-    navigate(stack.at(-1), {replace:true});
+    stack.pop();
+    while (stack.length > 0) {
+      const target = new URL(stack.at(-1), 'https://mazbot.local');
+      if (!roleRouteRedirect(target, workflow, bookings)) break;
+      stack.pop();
+    }
+    const scheduleReturn = location.state?.scheduleReturn;
+    const target = typeof scheduleReturn === 'string' && /^\/schedule(?:\?|$)/.test(scheduleReturn) ? scheduleReturn : fallback;
+    const fallbackLocation = new URL(target, 'https://mazbot.local');
+    navigate(stack.at(-1) || roleRouteRedirect(fallbackLocation, workflow, bookings) || target, {replace:true});
   }
   function logout() {
     setWorkflow(current => ({ ...current, authenticated: false, verified: false, onboarded: false, authIntent: null }));
@@ -154,7 +190,8 @@ export default function App({ launchVariant }) {
     return () => {observer.disconnect();cancelAnimationFrame(frame);host.removeEventListener('load', measure, true);};
   }, [location.pathname]);
   const [query, setQuery] = useState("");
-  const [modal, setModal] = useState(null);
+  const [requestedModal, setModal] = useState(null);
+  const modal = canShowModal(workflow.role, requestedModal) ? requestedModal : null;
   const [chatTransition, setChatTransition] = useState(false);
   const [chatMeta, setChatMeta] = usePersistent("chat-meta", {
     unread: { "Souad Ibrahim": 2, "Fatma El-Sayed": 1 },
@@ -191,12 +228,9 @@ export default function App({ launchVariant }) {
   }, []);
   const [toast, setToast] = useState("");
   const [saved, setSaved] = usePersistent("favorites", []);
-  const [workflow, setWorkflow] = usePersistent("workflow", initialWorkflow);
-  const cameraPreview = getCameraPreview(location, workflow.devices);
+  const cameraPreview = isOwner ? getCameraPreview(location, workflow.devices) : null;
   const [cart, setCart] = usePersistent("cart", []);
-  const [bookings, setBookings] = usePersistent("bookings", []);
   const [bookingDraft, setBookingDraft] = usePersistent("booking-draft", null);
-  const [profile, setProfile] = usePersistent("profile", { name: "Diab" });
   const [messages, setMessages] = usePersistent("messages", {});
   const [day, setDay] = usePersistent("day", 25);
   const [service, setService] = usePersistent("service", "Cleaning");
@@ -222,17 +256,14 @@ export default function App({ launchVariant }) {
   const [savedOnly, setSavedOnly] = useState(false);
   const [onlineOnly, setOnlineOnly] = useState(false);
   useEffect(() => {
-    if (location.pathname === "/" && !workflow.onboarded) navigate("/start", { replace: true });
-    else if (location.pathname === "/" && workflow.role !== "owner") navigate(roleHomes[workflow.role], { replace: true });
-  }, [location.pathname, workflow.onboarded, workflow.role, navigate]);
-  useEffect(() => {
-    setQuery(location.state?.search || "");
-    setModal(location.state?.openFilters ? "store-filters" : null);
+    setQuery(isOwner ? location.state?.search || "" : "");
+    const openStoreFilters = isOwner && location.pathname.startsWith("/store") && location.state?.openFilters;
+    setModal(openStoreFilters ? "store-filters" : null);
     scroll.current?.scrollTo({ top: 0 });
     document.title =
       "MAZBOT · " +
       (location.pathname.startsWith("/chats")
-        ? "Chats"
+        ? isHelper ? "Messages" : "Chats"
         : location.pathname === '/flow/assistant' ? 'Mazbot AI'
         : location.pathname === '/monitoring' ? 'Monitoring'
         : location.pathname === '/monitoring/tracking' ? 'Service tracking'
@@ -242,7 +273,7 @@ export default function App({ launchVariant }) {
             .split("/")
             .filter(Boolean)
             .at(-1) || "Your home, organized");
-  }, [location.pathname]);
+  }, [location.pathname, isOwner, isHelper]);
   useEffect(() => {
     if (!location.state?.chatTransition) {
       setChatTransition(false);
@@ -278,9 +309,11 @@ export default function App({ launchVariant }) {
     );
   }
   function act(c, id) {
+    const companyChat = workflow.role === 'company' && c.action === 'chat' && c.label !== 'Ask AI';
+    if (!isOwner && !companyChat && !sharedActions.has(c.action)) return;
     switch (c.action) {
       case "navigate":
-        navigate(c.path);
+        if (c.path && !roleRouteRedirect(new URL(c.path, 'https://mazbot.local'), workflow, bookings)) navigate(c.path);
         break;
       case "back":
         goBack();
@@ -418,9 +451,9 @@ export default function App({ launchVariant }) {
     setChatMeta,
     chatListExpanded,
     setChatListExpanded,
-    saved,
+    saved: isOwner ? saved : [],
     setSaved,
-    cart,
+    cart: isOwner ? cart : [],
     setCart,
     updateCart,
     bookings,
@@ -456,7 +489,7 @@ export default function App({ launchVariant }) {
     setOnlineOnly,
   };
   const active = screens.find((s) => s[0] === location.pathname);
-  const isHelperInbox = workflow.role === "helper" && ["/chats", "/chats/all"].includes(location.pathname);
+  const isHelperInbox = isHelper && ["/chats", "/chats/all"].includes(location.pathname);
   const isFilters = location.pathname === "/helpers/filters";
   const isHelperJourney = ["/services", "/helpers", "/helpers/filters", "/helpers/profile"].includes(location.pathname);
   const isMonitoringJourney = location.pathname.startsWith('/monitoring') || location.pathname === '/flow/assistant' || location.pathname === '/flow/devices' || location.pathname.startsWith('/flow/device/');
@@ -499,7 +532,7 @@ export default function App({ launchVariant }) {
                       key={path}
                       path={path}
                       element={
-                        workflow.role === "helper" && ["/chats", "/chats/all"].includes(path) ? <HelperInbox /> : <div
+                        isHelper && ["/chats", "/chats/all"].includes(path) ? <HelperInbox /> : <div
                           className="screen-canvas"
                           data-screen={id}
                           style={{ height }}
@@ -569,7 +602,7 @@ export default function App({ launchVariant }) {
                   <Route path="/flow/assistant" element={<AssistantChat />} />
                   <Route
                     path="/chats/conversation"
-                    element={<Conversation />}
+                    element={<Conversation key={isHelper ? location.search : "conversation"} />}
                   />
                   <Route path="/store/categories" element={<StoreCategories/>}/><Route path="/cart" element={<Cart />} />
                   <Route
@@ -585,7 +618,7 @@ export default function App({ launchVariant }) {
                     element={
                       <div className="new-content">
                         <h1>Let’s get you home.</h1>
-                        <Button onClick={() => navigate("/")}>
+                        <Button onClick={() => navigate(roleHome)}>
                           Open MAZBOT
                         </Button>
                       </div>
@@ -661,7 +694,6 @@ function ModalContent({ modal, app, close }) {
   const [sound, setSound] = useState(app.workflow.cameraAlerts);
   const [zoom, setZoom] = useState(1);
   const [reset, setReset] = useState(0);
-  if(modal === "notifications") return <>{!app.bookings.length&&!app.workflow.orders.length?<p>No booking or order updates yet.</p>:<>{app.bookings.slice(-3).reverse().map(b=><Button secondary key={b.id} onClick={()=>{close();navigate('/flow/bookings/'+b.id)}}>{b.service}: {b.status}</Button>)}{app.workflow.orders.slice(-2).reverse().map(o=><Button secondary key={o.id} onClick={()=>{close();navigate('/orders/'+o.id)}}>Order: {o.status}</Button>)}</>}<Button onClick={close}>Done</Button></>;
   if(modal === "alerts") return <>{app.workflow.devices.filter(d=>!d.online).map(d=><Button secondary key={d.id} onClick={()=>{close();navigate('/flow/device/'+d.id)}}>{d.name}: offline</Button>)}{app.workflow.devices.every(d=>d.online)&&<p>No offline devices.</p>}<Button onClick={close}>Done</Button></>;
   if (modal === "product-preview") return <ImageExplorer src={app.product.image} alt={app.product.name}/>;
   if (modal === "store-filters" || modal === "chat-filters")

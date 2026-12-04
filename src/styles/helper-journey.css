@@ -1,15 +1,3 @@
-.phone-frame .bottom-nav--helper {
-  left: 50%;
-  width: 337px;
-  gap: 7px;
-}
-
-.phone-frame .bottom-nav--helper button,
-.phone-frame .bottom-nav--helper button > span {
-  width: 46px;
-  height: 48px;
-}
-
 .device--helper .flow-page {
   background: #fffefc;
 }
@@ -54,33 +42,6 @@
 
 .helper-booking-notes {
   white-space: pre-line;
-}
-
-.helper-home-professional {
-  display: grid;
-  gap: 8px;
-  margin-top: 14px;
-}
-
-.helper-home-professional a,
-.helper-home-professional > button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 50px;
-  gap: 10px;
-  background: #fffefc;
-  border: 1px solid var(--low-mint);
-  border-radius: 20px;
-  padding: 10px 14px;
-  color: var(--dark-petrol);
-  text-decoration: none;
-  font-size: 13px;
-}
-
-.helper-home-professional a span {
-  text-align: right;
-  font-size: 12px;
 }
 
 .helper-form-pair {

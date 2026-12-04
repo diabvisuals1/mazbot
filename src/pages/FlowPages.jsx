@@ -9,9 +9,10 @@ import { useApp } from '../context/ScreenContext.jsx';
 import { services, helperDirectory, roleHomes, roleNames, localDate, uid, matchesHelper, transitionBooking } from '../data/workflow.js';
 import '../styles/flow.css';
 import {BrandVisual, BrandIcon} from '../components/BrandVisual.jsx';
-import { appointmentFits } from '../data/helperDashboard.js';
+import { appointmentFits, getHelperSupportReports } from '../data/helperDashboard.js';
 import { HelperProfessional, isProfessionalRoute } from './HelperProfessional.jsx';
-import { EditBookingTerms, HelperBookingDetail, HelperBookings } from './HelperBookings.jsx';
+import { EditBookingTerms, HelperBookingDetail } from './HelperBookings.jsx';
+import SchedulePage from './SchedulePage.jsx';
 
 import { Action, Input, Select, Textarea, Card, Empty, Form, Check, Shell, Hero, money } from './FlowControls.jsx';
 export { Action } from './FlowControls.jsx';
@@ -74,12 +75,12 @@ function RegisterBooking() {
  const {app,w,patch,go}=useFlow(); const r=w.requirements;
  return <Shell title="Booking registration" subtitle="Review your request details"><Card tone="peach"><div className="flow-provider"><img src={app.helperImage} alt=""/><div><h2>{app.person}</h2><p>{app.service}</p><strong>{money(app.helperPrice)} / day</strong></div></div></Card><Action secondary to="/chats/conversation">Chat before booking</Action><Form label="Request booking" submit={v=>{
    if(v.date<localDate())throw Error('Choose today or a future date.');
-   const b={id:uid(),replacementFor:w.replacementFor||null,helper:app.person,helperImage:app.helperImage,owner:app.profile.name,service:app.service,price:app.helperPrice,...v,trialRequired:v.trial==='on',status:'Requested',history:[{status:'Requested',role:'owner',at:new Date().toISOString()}],createdAt:new Date().toISOString()};
+   const b={id:uid(),replacementFor:w.replacementFor||null,helper:app.person,helperImage:app.helperImage,ownerId:app.profile.id,owner:app.profile.name,service:app.service,price:app.helperPrice,...v,trialRequired:v.trial==='on',status:'Requested',history:[{status:'Requested',role:'owner',at:new Date().toISOString()}],createdAt:new Date().toISOString()};
    app.setBookings(old=>[...old,b]);app.setBookingDraft(null);patch({selectedBooking:b.id,replacementFor:null});go('/flow/bookings/'+b.id);
  }}><Input label="Date" name="date" type="date" min={localDate()} defaultValue={r.date||app.filters.date} required/><Input label="Start time" name="time" type="time" defaultValue={r.time||'10:00'} required/><Input label="Home address" name="address" minLength={8} defaultValue={r.address} required/><Textarea label="Service requirements" name="notes" defaultValue={r.notes} required/><Check name="trial" defaultChecked={r.trial}>Trial service required</Check><p className="flow-note">You can review your request from Schedule.</p></Form></Shell>;
 }
 function RoleBookings() {
- return useApp().workflow.role==='helper' ? <HelperBookings/> : <BookingList/>;
+ return useApp().workflow.role==='company' ? <BookingList/> : <SchedulePage/>;
 }
 function RoleBookingDetail({ id }) {
  return useApp().workflow.role==='helper' ? <HelperBookingDetail id={id}/> : <BookingDetail id={id}/>;
@@ -87,7 +88,7 @@ function RoleBookingDetail({ id }) {
 function BookingList() {
  const {app,w}=useFlow();
  const list=app.bookings;
- return <Shell title={w.role==='owner'?'Your schedule':'Bookings & schedule'} subtitle="Follow every request from start to finish"><Hero title="Everything in one place." text={`${list.length} requests in your schedule.`}/>{list.slice().reverse().map(b=><BookingCard key={b.id} b={b}/>)}{!list.length&&<Empty text="Your next service starts here." to={w.role==='owner'?'/services':'/helper/jobs'} action={w.role==='owner'?'Find a helper':'Find jobs'}/>}<Action secondary to={roleHomes[w.role]}>Back to home</Action></Shell>;
+ return <Shell title={w.role==='owner'?'Your schedule':'Bookings & schedule'} subtitle="Follow every request from start to finish"><Hero title="Everything in one place." text={`${list.length} requests in your schedule.`}/>{list.slice().reverse().map(b=><BookingCard key={b.id} b={b}/>)}{!list.length&&<Empty text="Your next service starts here." to={w.role==='owner'?'/services':'/company/requests'} action={w.role==='owner'?'Find a helper':'View requests'}/>}<Action secondary to={roleHomes[w.role]}>Back to home</Action></Shell>;
 }
 function CurrentTracking() {
   const {app,w}=useFlow();
@@ -143,24 +144,9 @@ function DocumentsForm({ title, data, onSave }) {
  return <><h2>{title}</h2><Input label="Select documents" type="file" multiple accept=".pdf,.jpg,.jpeg,.png" onChange={e=>setFiles(Array.from(e.target.files).map(f=>f.name))}/><ul>{files.map(f=><li key={f}>{f}</li>)}</ul><Action disabled={!files.length} onClick={()=>onSave(files)}>Submit for review</Action></>;
 }
 function HelperPages({ page }) {
- const {app,w,patch,go}=useFlow(); const h=w.helper;
- if(w.role!=='helper')return <Shell title="House Helper account"><Action to="/roles">Switch to House Helper</Action></Shell>;
- if(isProfessionalRoute(page))return <HelperProfessional path={page}/>;
- if(page==='/helper/profile')return <Navigate to="/account" replace/>;
- if(page==='/helper/requests')return <Navigate to="/schedule?tab=Requests" replace/>;
- if(page==='/helper/jobs')return <Jobs/>;
- if(page.startsWith('/helper/jobs/'))return <JobDetail id={page.split('/')[3]}/>;
- if(page==='/helper/applications')return <Shell title="Your applications">{w.applications.filter(a=>a.helper===h.name).map(a=><Card key={a.id}><span className="flow-badge">{a.status}</span><h2>{a.title}</h2><p>{a.message}</p>{a.bookingId?<Action to={'/flow/bookings/'+a.bookingId}>Open service agreement</Action>:<Action secondary to={'/helper/jobs/'+a.jobId}>View job</Action>}{a.status==='Declined'&&<Action to="/helper/jobs">Browse other jobs</Action>}</Card>)}{!w.applications.some(a=>a.helper===h.name)&&<Empty text="No applications yet." to="/helper/jobs" action="Find jobs"/>}</Shell>;
- return <Shell title="Helper account"><Action to="/helper/home">Back to helper home</Action></Shell>;
-}
-function Jobs() {
- const {w}=useFlow(); const [search,setSearch]=useState('');const [service,setService]=useState('All');
- const jobs=w.jobs.filter(j=>j.open!==false&&(service==='All'||j.service===service)&&`${j.title} ${j.address}`.toLowerCase().includes(search.toLowerCase()));
- return <Shell title="Find your next job"><Input label="Search jobs" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Service or location"/><Select label="Service filter" value={service} onChange={e=>setService(e.target.value)}><option>All</option>{services.map(s=><option key={s}>{s}</option>)}</Select><Action secondary to="/helper/applications">Track applications</Action>{jobs.map(j=><Card key={j.id}><span className="flow-badge">{j.service}</span><h2>{j.title}</h2><p>{j.address} · {j.date}</p><strong>{money(j.price)}</strong><Action to={'/helper/jobs/'+j.id}>View job details</Action></Card>)}{!jobs.length&&<Empty text="No open jobs match your search."/>}<p className="flow-note">Companies can publish jobs from their dashboard.</p></Shell>;
-}
-function JobDetail({ id }) {
- const {w,patch,go}=useFlow(); const job=w.jobs.find(j=>j.id===id);const application=w.applications.find(a=>a.jobId===id&&a.helper===w.helper.name);
- return <Shell title="Job details">{!job?<Empty text="Job not found." to="/helper/jobs"/>:<><Card tone="peach"><h2>{job.title}</h2><p>{job.description}</p><p>{job.address} · {job.date} at {job.time}</p><strong>{money(job.price)}</strong></Card>{application?<><span className="flow-badge">{application.status}</span><Action to="/helper/applications">Track application</Action>{application.status==='Declined'&&<Action secondary to="/helper/jobs">Browse other jobs</Action>}</>:job.open===false?<Empty text="This job is closed." to="/helper/jobs"/>:<Form label="Apply for job" submit={v=>{patch({applications:[...w.applications,{id:uid(),jobId:id,title:job.title,helper:w.helper.name,message:v.message,status:'Applied'}]});go('/helper/applications');}}><Textarea label="Why are you a good fit?" name="message" required minLength={5}/></Form>}</>}</Shell>;
+ if (isProfessionalRoute(page)) return <HelperProfessional path={page}/>;
+ if (page === '/helper/requests') return <Navigate to="/schedule?tab=Requests" replace/>;
+ return <Navigate to="/account" replace/>;
 }
 
 function CompanyPages({ page }) {
@@ -175,7 +161,7 @@ function CompanyPages({ page }) {
  if(page==='/company/active'||page==='/company/completion'){
    const statuses=page.endsWith('active')?['Summary ready','Confirmed','Trial','Active','Completion pending','Issue reported','Replacement requested','Ended','Refund review']:['Completed','Reviewed','Refunded','Declined','Cancelled','Request closed'];
    const bookings=app.bookings.filter(b=>statuses.includes(b.status));
-   return <Shell title={page.endsWith('active')?'Active services & support':'Completion history'}>{bookings.map(b=><BookingCard key={b.id} b={b}/>)}{!bookings.length&&<Empty text="No services in this view yet."/>}{page.endsWith('active')&&w.reports.map(r=><Card key={r.id}><span className="flow-badge">{r.status}</span><h2>General support request</h2><p>{r.text}</p>{r.status!=='Resolved'&&<Action onClick={()=>patch({reports:w.reports.map(x=>x.id===r.id?{...x,status:'Resolved'}:x)})}>Mark resolved</Action>}</Card>)}<Action secondary to="/company/dashboard">Back to dashboard</Action></Shell>;
+   return <Shell title={page.endsWith('active')?'Active services & support':'Completion history'}>{bookings.map(b=><BookingCard key={b.id} b={b}/>)}{!bookings.length&&<Empty text="No services in this view yet."/>}{page.endsWith('active')&&w.reports.map(r=><Card key={r.id}><span className="flow-badge">{r.status}</span><h2>General support request</h2><p>{r.text}</p>{r.status!=='Resolved'&&<Action onClick={()=>patch({reports:w.reports.map(x=>x.id===r.id?{...x,status:'Resolved',updatedAt:new Date().toISOString()}:x)})}>Mark resolved</Action>}</Card>)}<Action secondary to="/company/dashboard">Back to dashboard</Action></Shell>;
  }
  if(page==='/company/jobs')return <CompanyJobs/>;
  return <Shell title="Company dashboard"><Action to="/company/dashboard">Open dashboard</Action></Shell>;
@@ -190,7 +176,7 @@ function CompanyJobs() {
    let bookingId=null;
    if(status==='Accepted'){
      const j=w.jobs.find(j=>j.id===a.jobId); bookingId=uid();
-     app.setBookings(old=>[...old,{id:bookingId,agreementVersion:2,helperId:a.helper===w.helper.name?'registered-helper':undefined,helper:a.helper,owner:app.profile.name,service:j.service,price:j.price,date:j.date,time:j.time,address:j.address,notes:j.description,status:'Accepted',history:[{status:'Application accepted',role:'company',at:new Date().toISOString()}]}]);
+     app.setBookings(old=>[...old,{id:bookingId,agreementVersion:2,helperId:a.helper===w.helper.name?'registered-helper':undefined,helper:a.helper,ownerId:app.profile.id,owner:app.profile.name,service:j.service,price:j.price,date:j.date,time:j.time,address:j.address,notes:j.description,status:'Accepted',history:[{status:'Application accepted',role:'company',at:new Date().toISOString()}]}]);
    }
    patch({applications:w.applications.map(x=>x.id===a.id?{...x,status,bookingId}:x),jobs:status==='Accepted'?w.jobs.map(j=>j.id===a.jobId?{...j,open:false}:j):w.jobs});
  };
@@ -219,6 +205,15 @@ function Assistant() {
  return <Shell title="Home assistant"><Hero title="What can we help you find?" text="Quick guidance for your MAZBOT journey." image="/assets/b713a.png"/><Form label="Ask" submit={()=>setAnswer(/camera|monitor/i.test(question)?'Open Connected devices to inspect a camera preview. Offline cameras need their power and connection checked.':/book|helper|clean/i.test(question)?'Choose a service, enter your requirements and schedule, then compare helpers. Your request appears in Schedule while the helper responds.':/pay|refund/i.test(question)?'Payment and refund status appear in your booking details. Company support reviews ended agreements.':'You can browse services, track bookings in Schedule, or contact company support using the links below.')}><Input label="Your question" value={question} onChange={e=>setQuestion(e.target.value)} required/></Form>{answer&&<Card><p role="status">{answer}</p></Card>}<Action secondary to="/services">Find a helper</Action><Action secondary to="/flow/devices">Connected devices</Action><Action secondary to="/flow/support">Contact support</Action></Shell>;
 }
 function Support() {
- const {w,patch,app}=useFlow();
- return <Shell title="Support"><Form label="Save support request" submit={v=>{patch({reports:[...w.reports,{id:uid(),text:v.text,status:'Open'}]});app.setToast('Support request saved.');}}><Textarea label="How can we help?" name="text" required minLength={5}/></Form>{w.reports.map(r=><Card key={r.id}><span className="flow-badge">{r.status}</span><p>{r.text}</p></Card>)}</Shell>;
+ const {w,app}=useFlow();
+ const reports=w.reports||[];
+ const visible=w.role==='helper' ? getHelperSupportReports(reports,app.bookings,w.helper)
+  : w.role==='owner' ? reports.filter(report=>report.submittedBy==='owner'||(report.submittedBy==null&&report.bookingId==null))
+  : reports;
+ const submit=({text})=>{
+  const report={id:uid(),text,status:'Open',submittedBy:w.role,createdAt:new Date().toISOString()};
+  app.setWorkflow(old=>({...old,reports:[...(old.reports||[]),report]}));
+  app.setToast('Support request saved.');
+ };
+ return <Shell title="Support"><Form label="Save support request" submit={submit}><Textarea label="How can we help?" name="text" required minLength={5}/></Form>{visible.map(r=><Card key={r.id}><span className="flow-badge">{r.status}</span><p>{r.text}</p></Card>)}</Shell>;
 }

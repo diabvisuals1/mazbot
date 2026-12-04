@@ -1,15 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useApp } from '../context/ScreenContext.jsx';
 import Dialog from '../components/Dialog.jsx';
 import { BrandVisual } from '../components/BrandVisual.jsx';
-import { appointmentFits, getHelperBookings, getServiceEarnings, helperBookingGroup, helperBookingStatus, helperHomePath, isAssignedHelper } from '../data/helperDashboard.js';
+import { appointmentFits, getHelperBooking, getServiceEarnings, helperBookingGroup, helperBookingStatus, helperConversationPath, helperHomePath } from '../data/helperDashboard.js';
 import { localDate, roleNames, transitionBooking } from '../data/workflow.js';
 import { Action, Card, Empty, Form, Input, Shell, Textarea, money } from './FlowControls.jsx';
 import '../styles/helper-journey.css';
 
-const groups = ['Requests', 'Upcoming', 'Active', 'Completed', 'Cancelled'];
 const dateFormat = new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 const timeFormat = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', hour12: true });
 const duration = booking => booking.requirements?.hours ?? 2;
@@ -20,28 +19,6 @@ function appointmentLabel(booking) {
   const time = new Date(booking.date + 'T' + booking.time);
   if (!Number.isFinite(date.getTime())) return 'Schedule to be confirmed';
   return dateFormat.format(date) + (Number.isFinite(time.getTime()) ? ' · ' + timeFormat.format(time) : '');
-}
-
-export function HelperBookings() {
-  const app = useApp();
-  const [query, setQuery] = useSearchParams();
-  const tab = groups.includes(query.get('tab')) ? query.get('tab') : 'Requests';
-  const date = query.get('date');
-  const bookings = getHelperBookings(app.bookings, app.workflow.helper)
-    .filter(b => date ? b.date === date : helperBookingGroup(b) === tab).reverse();
-  return <Shell title="Bookings" subtitle={date ? appointmentLabel({ date }) : 'Your requests and services'}>
-    <div className="helper-booking-tabs" aria-label="Booking category">
-      {groups.map(group => <button key={group} aria-pressed={!date && tab === group} onClick={() => setQuery({ tab: group }, { replace: true })}>{group}</button>)}
-    </div>
-    {bookings.map(b => <Card key={b.id}>
-      <div className="helper-journey-summary"><BrandVisual context={b.service}/><div><h2>{b.service}</h2><p>{b.owner || 'House owner'} · {helperBookingStatus(b)}</p></div></div>
-      <p>{appointmentLabel(b)} · {duration(b)} hours</p>
-      {b.address && <p>{b.address}</p>}
-      <strong>{money(b.price)}</strong>
-      <Action secondary to={'/flow/bookings/' + b.id}>View booking</Action>
-    </Card>)}
-    {!bookings.length && <Empty text={date ? 'No bookings for this day.' : 'No ' + tab.toLowerCase() + ' bookings.'} to={tab === 'Requests' && !date ? '/helper/jobs' : '/schedule?tab=Requests'} action={tab === 'Requests' && !date ? 'Find jobs' : 'View requests'}/>}
-  </Shell>;
 }
 
 export function BookingSheet({ title, close, children }) {
@@ -88,7 +65,7 @@ export function EditBookingTerms({ booking, submit, close }) {
 export function HelperBookingDetail({ id }) {
   const app = useApp(), go = useNavigate();
   const [sheet, setSheet] = useState(null), [error, setError] = useState('');
-  const booking = app.bookings.find(b => String(b.id) === id && isAssignedHelper(b, app.workflow.helper));
+  const booking = getHelperBooking(app.bookings, app.workflow.helper, id);
   if (!booking) return <Shell title="Booking not available"><Empty text="Choose a booking from your schedule." to="/schedule" action="View bookings"/></Shell>;
   const status = helperBookingStatus(booking);
   const modern = booking.agreementVersion === 2;
@@ -108,10 +85,6 @@ export function HelperBookingDetail({ id }) {
   };
   const act = (event, data) => {
     try { submit(event, data); } catch (err) { setError(err.message); }
-  };
-  const chat = () => {
-    app.setWorkflow(old => ({ ...old, selectedBooking: booking.id }));
-    go('/chats/conversation');
   };
   const summary = <Card tone="mint">
     <div className="helper-journey-summary"><BrandVisual context={booking.service}/><div><span className="flow-badge">{status}</span><h2>{booking.service}</h2><p>{booking.owner || 'House owner'}</p></div></div>
@@ -167,15 +140,20 @@ export function HelperBookingDetail({ id }) {
     {status === 'Completion pending' && <Card><h2>Awaiting completion confirmation</h2><p>The house owner will confirm the service. Payment details are in Earnings.</p><Action secondary to="/helper/earnings">View Earnings</Action></Card>}
     {status === 'Issue reported' && <Card><h2>Support request saved</h2><p>{booking.issue}</p></Card>}
     {finished && <Card tone="peach"><h2>Service completed</h2><p>{money(getServiceEarnings(booking))} recorded service earnings</p><p>{bookedPayment(booking)}</p><Action secondary to={booking.review ? '/helper/reviews' : '/helper/earnings'}>{booking.review ? 'See Review' : 'View Earnings'}</Action><Action to={helperHomePath}>Done</Action></Card>}
-    {isClosed && <Card><h2>{status === 'Expired' ? 'This request has expired' : status}</h2><Action secondary to="/schedule?tab=Requests">View other requests</Action></Card>}
+    {isClosed && <Card><h2>{status === 'Expired' ? 'This request has expired' : status}</h2>
+      {status === 'Refund review' && <p>Support is reviewing this booking’s payment.</p>}
+      {status === 'Refunded' && <p>Support has recorded a decision about this booking’s payment.</p>}
+      <Action secondary to="/schedule?tab=Requests">View booking requests</Action>
+    </Card>}
     {error && <p className="flow-error" role="alert">{error}</p>}
-    {!isClosed && !finished && <Action secondary onClick={chat}>Chat with House Owner</Action>}
+    {!isClosed && !finished && <Action secondary onClick={() => go(helperConversationPath(booking))}>Message House Owner</Action>}
     {['Confirmed','Trial','Active','Completion pending'].includes(status) && <Action secondary onClick={() => setSheet('support')}>Report a Problem</Action>}
     {!!booking.history?.length && <details className="flow-card"><summary>Booking history</summary><ol className="flow-history">{booking.history.map((entry, index) => <li key={index}><strong>{entry.status}</strong><small>{roleNames[entry.role]} · {new Date(entry.at).toLocaleString('en-GB')}</small>{entry.proposal && <p>{appointmentLabel(entry.proposal)} · {money(entry.proposal.price)}{entry.proposal.changeNote && ' · ' + entry.proposal.changeNote}</p>}</li>)}</ol></details>}
     {sheet === 'terms' && <EditBookingTerms booking={booking} close={close} submit={proposal => submit('propose', { proposal })}/>}
     {sheet === 'support' && <BookingSheet title="Report a problem" close={close}><Form label="Send to Support" submit={data => {
       if (status === 'Completion pending') {
-        app.setWorkflow(old => ({ ...old, reports: [...old.reports, { id: crypto.randomUUID(), bookingId: booking.id, status: 'Open', text: data.issue }] }));
+        const report = { id: crypto.randomUUID(), bookingId: booking.id, submittedBy: 'helper', status: 'Open', text: data.issue, createdAt: new Date().toISOString() };
+        app.setWorkflow(old => ({ ...old, reports: [...old.reports, report] }));
         app.setToast('Support request saved');
         close();
       } else submit('issue', { issue: data.issue });

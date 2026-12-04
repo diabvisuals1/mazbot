@@ -2,7 +2,7 @@ import catalog from './catalog.json';
 
 export const services = ['Cleaning', 'Housekeeping', 'Gardening', 'Dog walking', 'House management', 'Driving', 'Cooking', 'Nursing', 'Caretaking', 'Nanny'];
 export const roleNames = { owner: 'House Owner', helper: 'House Helper', company: 'Company' };
-export const roleHomes = { owner: '/', helper: '/helper/home', company: '/company/dashboard' };
+export { roleHomes } from './roleAccess.js';
 export const initialWorkflow = {
   role: 'owner', onboarded: false, authenticated: false, phone: '', verified: false,
   helper: { name: '', services: ['Cleaning'], experience: 0, rate: 400, documents: [], verification: 'Not submitted' },

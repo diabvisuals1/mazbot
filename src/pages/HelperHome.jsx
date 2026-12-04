@@ -60,7 +60,7 @@ export default function HelperHome() {
     <main className="helper-home" data-node-id="2732:3918">
       <Link className="helper-requests" to="/helper/requests">
         <span className="helper-requests-icon"><img src={assetRoot + 'requests.svg'} alt="" /></span>
-        <span><strong>Job Requests</strong><small>{requests ? `${requests} new ${requests === 1 ? 'offer' : 'offers'} to review` : 'No new requests'}</small></span>
+        <span><strong>Booking Requests</strong><small>{requests ? `${requests} new ${requests === 1 ? 'request' : 'requests'} to review` : 'No new requests'}</small></span>
         <img src={assetRoot + 'requests-arrow.svg'} alt="" />
       </Link>
       {current && <Link className="helper-requests" to={'/flow/bookings/' + current.id}>
@@ -69,21 +69,15 @@ export default function HelperHome() {
         <img src={assetRoot + 'requests-arrow.svg'} alt="" />
       </Link>}
 
-      <DashboardCard className="helper-card--hero" art="jobs-briefcase.png" to="/helper/jobs">
-        <h2>Find Your<br />next job</h2>
-        <p>Work that fits your skills<br />and Schedule.</p>
-        <span className="helper-hero-cta">Find jobs <img src={assetRoot + 'jobs-arrow.svg'} alt="" /></span>
-      </DashboardCard>
-
       <HomeWeek selected={selectedDate} onSelect={setSelectedDate} bookings={bookings} startDate={weekStart} />
 
       <section aria-labelledby="helper-work-title">
         <h2 id="helper-work-title" className="helper-work-title">Your Work, organized</h2>
-        <DashboardCard className="helper-card--schedule" art="schedule.png" to={`/schedule?date=${selectedDate}`}>
+        <DashboardCard className="helper-card--schedule" art="schedule.png" to={`/schedule?date=${appointment ? selectedDate : upcoming?.date || selectedDate}`}>
           <h3>Schedule</h3>
           <div aria-live="polite" className="helper-schedule-summary">
-            <strong>{appointment?.service || 'No jobs scheduled'}</strong>
-            <p>{!appointment && upcoming ? 'Next · ' + dayFormatter.format(new Date(upcoming.date + 'T12:00:00')) : dayLabel}{timeLabel ? ` · ${timeLabel}` : ''}</p>
+            <strong>{appointment?.service || (upcoming ? 'Next · ' + upcoming.service : 'No bookings scheduled')}</strong>
+            <p>{!appointment && upcoming ? dayFormatter.format(new Date(upcoming.date + 'T12:00:00')) : dayLabel}{timeLabel ? ` · ${timeLabel}` : ''}</p>
             {appointment && <div className="helper-schedule-meta">
               {appointment.address && <span className="helper-schedule-address"><img src={assetRoot + 'location.svg'} alt="" /><span>{appointment.address}</span></span>}
               <span className="helper-schedule-status"><img src={assetRoot + 'status-dot.svg'} alt="" />{appointment.status}</span>
@@ -99,7 +93,7 @@ export default function HelperHome() {
             <CardAction icon="edit-arrow.svg">Edit</CardAction>
           </DashboardCard>
           <DashboardCard className="helper-card--chat" art="chats.png" to="/chats">
-            <h3>Chats</h3>
+            <h3>Messages</h3>
             <p>{unread ? `${unread} unread` : 'No unread'}</p>
           </DashboardCard>
         </div>

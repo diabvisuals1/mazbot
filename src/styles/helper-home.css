@@ -106,6 +106,33 @@
   color: var(--dark-petrol);
 }
 
+.helper-home-professional {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.helper-home-professional a,
+.helper-home-professional > button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 50px;
+  gap: 10px;
+  background: #fffefc;
+  border: 1px solid var(--low-mint);
+  border-radius: 20px;
+  padding: 10px 14px;
+  color: var(--dark-petrol);
+  text-decoration: none;
+  font-size: 13px;
+}
+
+.helper-home-professional a span {
+  text-align: right;
+  font-size: 12px;
+}
+
 .helper-card {
   position: relative;
   display: flex;
@@ -163,52 +190,6 @@
 
 .helper-card-action img {
   flex: none;
-}
-
-.helper-card--hero {
-  min-height: 191px;
-  padding: 15px 16px 24px;
-  background: var(--low-peach);
-}
-
-.helper-card--hero h2 {
-  font-size: 32px;
-  line-height: 36px;
-  font-weight: 800;
-  letter-spacing: .15px;
-}
-
-.helper-card--hero p {
-  max-width: 170px;
-  margin: 6px 0 0 2px;
-  line-height: 13px;
-}
-
-.helper-card--hero .helper-card-art {
-  width: 188px;
-  height: 172px;
-  right: 0;
-  top: 7px;
-}
-
-.helper-hero-cta {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 124px;
-  min-height: 36px;
-  margin-top: 12px;
-  border-radius: 95px;
-  color: white;
-  background: var(--dark-petrol);
-  filter: drop-shadow(0 1px 1px #0000000d);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.device .helper-card--hero .helper-hero-cta {
-  font-family: "Inter", "Plus Jakarta Sans", sans-serif !important;
 }
 
 .helper-home .home-week {
@@ -411,6 +392,10 @@
 .helper-card--chat .helper-card-copy {
   align-items: center;
   text-align: center;
+}
+
+.helper-card--chat h3 {
+  font-size: 20px;
 }
 
 .helper-card--chat .helper-card-art {

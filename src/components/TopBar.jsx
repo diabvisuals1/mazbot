@@ -4,18 +4,20 @@ import {useReducedMotion} from 'motion/react';
 import {useLocation,useNavigate} from 'react-router-dom';
 import {useApp} from '../context/ScreenContext.jsx';
 import NotificationScreen from './NotificationScreen.jsx';
-import { helperHomePath, isAssignedHelper } from '../data/helperDashboard.js';
+import { getHelperConversation, helperHomePath } from '../data/helperDashboard.js';
 
 const helperTitles = {
  '/schedule':'Bookings', '/flow/bookings':'Bookings', '/account':'Helper Profile', '/chats':'Messages',
- '/helper/jobs':'Find your next job', '/helper/applications':'Your applications', '/helper/experience':'Experience & Qualifications',
+ '/flow/support':'Support', '/helper/experience':'Experience & Qualifications',
  '/helper/documents':'Upload Documents', '/helper/verification':'Verification Status', '/helper/rates':'Rates & Availability',
  '/helper/earnings':'Earnings', '/helper/payments':'Earnings', '/helper/reviews':'Ratings & Reviews',
 };
 const bookingTitles = {Accepted:'Service Agreement','Agreement signed':'Booking Status','Summary ready':'Booking Status',Confirmed:'Active Service',Trial:'Active Service',Active:'Active Service','Completion pending':'Active Service',Completed:'Service Completed',Reviewed:'Service Completed'};
 
 export default function TopBar(){
- const app=useApp(),go=useNavigate(),{pathname}=useLocation(),reduced=useReducedMotion(),isStore=pathname.startsWith('/store'),cartOpen=isStore&&app.modal==='cart-sheet',open=cartOpen||(pathname!=='/roles'&&app.modal==='notifications');
+ const app=useApp(),go=useNavigate(),{pathname,search}=useLocation(),reduced=useReducedMotion();
+ const isStore=app.workflow.role==='owner'&&pathname.startsWith('/store');
+ const cartOpen=isStore&&app.modal==='cart-sheet',open=cartOpen||(pathname!=='/roles'&&app.modal==='notifications');
  const lastPanel=useRef('notifications');
  if(open) lastPanel.current=cartOpen?'cart':'notifications';
  const account=app.workflow.role==='owner'?app.profile:app.workflow[app.workflow.role];
@@ -23,10 +25,10 @@ export default function TopBar(){
  const isHelperHome = isHelper && pathname === helperHomePath;
  const showHelperGreeting = isHelperHome && !open;
  const greetingName = isHelperHome ? account.name?.trim().split(/\s+/)[0] || 'Seif' : app.profile.name;
- const activeConversationBooking=app.bookings.find(item=>item.id===app.workflow.selectedBooking && (!isHelper||isAssignedHelper(item,account)));
- const conversationPerson=app.workflow.role==='helper'?activeConversationBooking?.owner||'Home owner':app.person;
+ const activeConversationBooking=isHelper&&pathname==='/chats/conversation' ? getHelperConversation(app.bookings,account,search) : null;
+ const conversationPerson=isHelper?activeConversationBooking?.owner||'House owner':app.person;
  const cartCount=app.cart.reduce((sum,p)=>sum+p.quantity,0);
- const titles={'/flow/requirements':'Find your match','/booking':'Booking request','/helpers':'Find A Helper','/helpers/filters':'Find A Helper','/services':'Find A Helper','/store':'Store','/schedule':'Schedule','/account':'Profile','/helpers/profile':'Helper Profile','/chats':'Chats','/monitoring':'Monitoring','/monitoring/tracking':'Monitoring','/monitoring/cameras':'Your cameras','/flow/devices':'Your cameras','/flow/assistant':'Mazbot AI'};
+ const titles={'/flow/requirements':'Find your match','/booking':'Booking request','/helpers':'Find A Helper','/helpers/filters':'Find A Helper','/services':'Find A Helper','/store':'Store','/schedule':'Schedule','/flow/bookings':'Schedule','/account':'Profile','/helpers/profile':'Helper Profile','/chats':'Chats','/monitoring':'Monitoring','/monitoring/tracking':'Monitoring','/monitoring/cameras':'Your cameras','/flow/devices':'Your cameras','/flow/assistant':'Mazbot AI'};
  const home=['/','/helper/home','/company/dashboard'].includes(pathname);
  const isBooking=pathname.startsWith('/flow/bookings/');
  const booking=isBooking&&app.bookings.find(item=>String(item.id)===pathname.split('/').at(-1));
@@ -48,8 +50,8 @@ export default function TopBar(){
     <h1>{title}</h1>
     <p>{showHelperGreeting ? 'Today ' + subtitle : subtitle}</p>
    </div>
-   {pathname==='/roles'?<span className="topbar-spacer" aria-hidden="true"/>:isStore?<button className="topbar-cart-toggle" aria-label={'Cart, '+cartCount+' items'} aria-expanded={cartOpen} onClick={()=>cartOpen?dismiss():app.setModal('cart-sheet')}><CartIcon/>{cartCount>0&&<span className="topbar-cart-badge">{cartCount}</span>}</button>:pathname==='/account'?<button aria-label="Open chats" onClick={()=>{dismiss();go('/chats')}}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-8 8H5l-3 2v-10a9 9 0 0 1 18 0Z"/><path d="M7 9h8M7 13h5"/></svg></button>:<button aria-label="Notifications" aria-expanded={open} onClick={()=>open?dismiss():app.setModal('notifications')}><img className={isHelperHome?'helper-home-bell':'top-bell'} src={isHelperHome?'/assets/helper-home/final/notifications.svg':'/assets/top-notifications.svg'} alt=""/></button>}
+   {pathname==='/roles'?<span className="topbar-spacer" aria-hidden="true"/>:isStore?<button className="topbar-cart-toggle" aria-label={'Cart, '+cartCount+' items'} aria-expanded={cartOpen} onClick={()=>cartOpen?dismiss():app.setModal('cart-sheet')}><CartIcon/>{cartCount>0&&<span className="topbar-cart-badge">{cartCount}</span>}</button>:pathname==='/account'?<button aria-label={isHelper?'Open messages':'Open chats'} onClick={()=>{dismiss();go('/chats')}}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-8 8H5l-3 2v-10a9 9 0 0 1 18 0Z"/><path d="M7 9h8M7 13h5"/></svg></button>:<button aria-label="Notifications" aria-expanded={open} onClick={()=>open?dismiss():app.setModal('notifications')}><img className={isHelperHome?'helper-home-bell':'top-bell'} src={isHelperHome?'/assets/helper-home/final/notifications.svg':'/assets/top-notifications.svg'} alt=""/></button>}
   </div>
-  <div inert={!open} aria-hidden={!open}>{lastPanel.current==='cart'?<TopbarCart app={app} onClose={dismiss}/>:<NotificationScreen app={app} onClose={dismiss}/>}</div>
+  <div inert={!open} aria-hidden={!open}>{isStore&&lastPanel.current==='cart'?<TopbarCart app={app} onClose={dismiss}/>:<NotificationScreen app={app} onClose={dismiss}/>}</div>
  </header>;
 }

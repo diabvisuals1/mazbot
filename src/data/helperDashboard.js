@@ -14,6 +14,27 @@ export function getHelperBookings(bookings, helper) {
   return bookings.filter(booking => isAssignedHelper(booking, helper));
 }
 
+export function getHelperBooking(bookings, helper, id) {
+  if (id == null) return undefined;
+  return bookings.find(booking => String(booking.id) === String(id) && isAssignedHelper(booking, helper));
+}
+
+export function helperConversationPath(booking) {
+  return '/chats/conversation?' + new URLSearchParams({ booking: booking.id });
+}
+
+export function getHelperConversation(bookings, helper, search) {
+  return getHelperBooking(bookings, helper, new URLSearchParams(search).get('booking'));
+}
+
+export function getHelperSupportReports(reports, bookings, helper) {
+  return reports.filter(report => {
+    if (report.bookingId == null) return report.submittedBy === 'helper';
+    return (report.submittedBy == null || report.submittedBy === 'helper') &&
+      Boolean(getHelperBooking(bookings, helper, report.bookingId));
+  });
+}
+
 export function helperThreadKey(booking) {
   return 'booking:' + booking.id;
 }

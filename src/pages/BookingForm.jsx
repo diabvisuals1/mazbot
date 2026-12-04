@@ -1,4 +1,4 @@
-﻿import React,{useState,useEffect,lazy,Suspense} from 'react';
+import React,{useState,useEffect,lazy,Suspense} from 'react';
 import {useNavigate,useLocation} from 'react-router-dom';
 import {useApp} from '../context/ScreenContext.jsx';
 import {BrandVisual} from '../components/BrandVisual.jsx';
@@ -24,7 +24,7 @@ export default function BookingForm(){
  const rate=serviceRate(helper?.name===app.person?helper:null,service);
  const price=rate.amount == null ? app.helperPrice : Number(rate.amount)*(rate.unit==='hour'?Number(r.hours):1);
  if(sending)return;setSending(true);
- const b={...r,id:uid(),agreementVersion:2,replacementFor:app.workflow.replacementFor||null,helper:app.person,helperId:helper?.name===app.person?helper.id:undefined,helperImage:app.helperImage,owner:app.profile.name,service,price,trialRequired:!!r.trial,notes:[r.notes,(r.tasks||[]).join(', '),(r.mustHaves||[]).join(', ')].filter(Boolean).join('\n'),requirements:{...r,service},status:'Requested',createdAt:new Date().toISOString(),history:[{status:'Requested',role:'owner',at:new Date().toISOString()}]};
+ const b={...r,id:uid(),agreementVersion:2,replacementFor:app.workflow.replacementFor||null,helper:app.person,helperId:helper?.name===app.person?helper.id:undefined,helperImage:app.helperImage,ownerId:app.profile.id,owner:app.profile.name,service,price,trialRequired:!!r.trial,notes:[r.notes,(r.tasks||[]).join(', '),(r.mustHaves||[]).join(', ')].filter(Boolean).join('\n'),requirements:{...r,service},status:'Requested',createdAt:new Date().toISOString(),history:[{status:'Requested',role:'owner',at:new Date().toISOString()}]};
  app.setBookings(old=>[...old,b]);app.setWorkflow(w=>({...w,selectedBooking:b.id,replacementFor:null}));app.setBookingDraft(null);go('/flow/bookings/'+b.id);
  }
  return <main className={"booking-form booking-step-"+step}><section className="booking-hero"><div><span className="booking-eyebrow">{direct?'MADE FOR YOUR HOME':'MAZBOT \u00b7 PERSONAL MATCH'}</span><h1>{step===2?'Your place.\nYour pace.':direct?'Your perfect\nhelping hand.':'Let’s find your\nperson.'}</h1><p>{direct?'Your request for '+app.person:step===1?'You choose. I’ll help.':'A place. A time. All set.'}</p></div><div className="booking-hero-art"><span className="booking-art-orbit"/><BrandVisual src={step===1?'/assets/05d09.png':'/assets/a362e.png'}/><span className="booking-art-spark">&#10022;</span></div></section><div className="booking-assurance"><span>&#10022; Tailored to you</span><span>Two simple steps</span></div><div className="booking-steps"><span className="active">01 · Your needs</span><span className={step===2?'active':''}>02 · Where & when</span></div><form onSubmit={submit}>
