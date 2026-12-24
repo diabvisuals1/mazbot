@@ -1,14 +1,16 @@
 import React from "react";
 import { useEffect, useRef } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion, useDragControls, useIsPresent, useReducedMotion } from "motion/react";
 import { t } from "../data/messages.js";
 export default function Dialog({ title, onClose, children, wide = false, sheet = false, closing = false, onExited, active = true, className = '', lang, dir, closeLabel = t('Close dialog'), titleIcon }) {
   const ref = useRef(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
   const reduced = useReducedMotion();
-  const Backdrop = sheet ? "div" : motion.div;
-  const Panel = sheet ? "section" : motion.section;
+  const drag = useDragControls();
+  const leaving = !useIsPresent() || closing;
+  const offstage = reduced ? { opacity: 0 } : sheet ? { y: "105%" } : { y: 40, opacity: 0, scale: .97 };
+  const onstage = reduced ? { opacity: 1 } : sheet ? { y: 0 } : { y: 0, opacity: 1, scale: 1 };
   useEffect(() => {
     if (!active) return;
     const prior = document.activeElement;
@@ -44,12 +46,13 @@ export default function Dialog({ title, onClose, children, wide = false, sheet =
     };
   }, [active]);
   return (
-    <Backdrop
+    <div
       className={"dialog-backdrop" + (sheet ? " store-sheet-backdrop" + (closing ? " is-closing" : "") : "")}
-      {...(!sheet ? {initial:{opacity:0},animate:{opacity:1},exit:{opacity:0},transition:{duration:reduced?0:.16}} : {})}
+      style={leaving ? { pointerEvents: "none" } : undefined}
       onClick={onClose}
     >
-      <Panel
+      <motion.i className="dialog-scrim" aria-hidden="true" initial={{ opacity: 0 }} animate={{ opacity: closing ? 0 : 1 }} exit={{ opacity: 0 }} transition={{ duration: reduced ? 0 : .24 }} />
+      <motion.section
         ref={ref}
         tabIndex={-1}
         role="dialog"
@@ -58,17 +61,30 @@ export default function Dialog({ title, onClose, children, wide = false, sheet =
         className={["dialog", wide && "viewer-dialog", sheet && "store-filter-sheet", className].filter(Boolean).join(" ")}
         lang={lang}
         dir={dir}
-        {...(!sheet ? {initial:reduced?false:{y:24,opacity:0},animate:{y:0,opacity:1},exit:{y:reduced?0:16,opacity:0},transition:{duration:reduced?0:.24,ease:[.22,1,.36,1]}} : {})}
-        onAnimationEnd={e => { if (sheet && closing && e.target === e.currentTarget) onExited?.(); }}
+        variants={{
+          offstage, onstage: { ...onstage, transition: reduced ? { duration: 0 } : { type: "spring", visualDuration: .38, bounce: .1 } },
+          leaving: { ...offstage, transition: { duration: reduced ? 0 : .26, ease: [.4, 0, .8, .4] } },
+        }}
+        initial="offstage"
+        animate={closing ? "leaving" : "onstage"}
+        exit="leaving"
+        onAnimationComplete={name => { if (name === "leaving" && closing) onExited?.(); }}
+        drag="y"
+        dragControls={drag}
+        dragListener={false}
+        dragSnapToOrigin
+        dragConstraints={{ top: 0, bottom: 0 }}
+        dragElastic={{ top: .04, bottom: .9 }}
+        onDragEnd={(_, info) => { if (info.offset.y > 110 || info.velocity.y > 650) closeRef.current(); }}
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="dialog-title">
+        <div className="dialog-title" onPointerDown={event => { if (!reduced && !event.target.closest("button")) drag.start(event); }}>
           {titleIcon}
           <h2>{title}</h2>
           <button type="button" className="dialog-close" aria-label={closeLabel} onClick={onClose}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
         </div>
         {children}
-      </Panel>
-    </Backdrop>
+      </motion.section>
+    </div>
   );
 }

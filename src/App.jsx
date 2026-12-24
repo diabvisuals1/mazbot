@@ -7,7 +7,6 @@ import {
   useCallback,
   useRef,
   useSyncExternalStore,
-  lazy,
   Suspense,
 } from "react";
 import {
@@ -16,8 +15,14 @@ import {
   Navigate,
   useLocation,
   useNavigate,
+  useNavigationType,
 } from "react-router-dom";
 import { motion, AnimatePresence, useReducedMotion } from "motion/react";
+import { lazyPage, preloadPages } from "./motion/lazyPage.jsx";
+import RouteStage from "./motion/RouteStage.jsx";
+import { refreshPointScale } from "./motion/frame.js";
+import { snapshotSource, tossInto } from "./motion/morph.js";
+import Toast from "./components/Toast.jsx";
 import { ScreenContext } from "./context/ScreenContext.jsx";
 import {ImageExplorer} from "./components/ImageExplorer.jsx";
 import Experience, { AnimatedNumber } from "./components/Experience.jsx";
@@ -42,12 +47,12 @@ import {
 import config from "./data/controls.json";
 import catalog from "./data/catalog.json";
 import { cameraOfferId, storeProducts, storeProductsById } from './data/storeCatalog.js';
-const AccountProfile = lazy(() => import('./pages/AccountProfile.jsx'));
-const AuthPages = lazy(() => import("./pages/AuthPages.jsx"));
-const FlowPages = lazy(() => import("./pages/FlowPages.jsx"));
-const HelperHome = lazy(() => import("./pages/HelperHome.jsx"));
-const HelperInbox = lazy(() => import("./pages/HelperInbox.jsx"));
-const HelperEarnings = lazy(() => import('./pages/HelperEarnings.jsx'));
+const AccountProfile = lazyPage(() => import('./pages/AccountProfile.jsx'));
+const AuthPages = lazyPage(() => import("./pages/AuthPages.jsx"));
+const FlowPages = lazyPage(() => import("./pages/FlowPages.jsx"));
+const HelperHome = lazyPage(() => import("./pages/HelperHome.jsx"));
+const HelperInbox = lazyPage(() => import("./pages/HelperInbox.jsx"));
+const HelperEarnings = lazyPage(() => import('./pages/HelperEarnings.jsx'));
 import { initialWorkflow, helperDirectory, matchesHelper, uid } from "./data/workflow.js";
 import { bookingHelperPortrait, isSameHelperName, profilePortrait } from "./data/helperPortrait.js";
 import { getCameraPreview } from './data/camera-route.js';
@@ -58,22 +63,22 @@ import { teamMessagePattern } from './data/bookingMessages.js';
 import { earningsPath, isWithdrawalPath, withdrawalPath } from './data/helperEarnings.js';
 import { isFocusedCompanyPath } from './data/roleAccess.js';
 import { appointmentFits, getHelperBookings, helperHomePath } from './data/helperDashboard.js';
-import { authPaths, canShowModal, roleHomes, roleRouteRedirect } from './data/roleAccess.js';
+import { authPaths, canShowModal, roleHomes, roleRouteRedirect, tabPaths } from './data/roleAccess.js';
 import { getLanguage, subscribeLanguage } from './data/language.js';
 import './styles/owner-home-arabic.css';
-const Home = lazy(() => import("./pages/Screen2051_1878.jsx"));
-const Services = lazy(() => import("./pages/Screen2051_2267.jsx"));
-const Helpers = lazy(() => import("./pages/HelpersList.jsx"));
-const Profile = lazy(() => import("./pages/HelperProfile.jsx"));
-const Chats = lazy(() => import("./pages/Screen2051_2475.jsx"));
-const AllChats = lazy(() => import("./pages/Screen2051_2607.jsx"));
-const StoreCategories = lazy(() => import('./pages/StoreCategories.jsx'));
-const Store = lazy(() => import("./pages/StorePage.jsx"));
-const Product = lazy(() => import("./pages/ProductPage.jsx"));
-const Monitoring = lazy(() => import("./pages/MonitoringPage.jsx"));
-const AssistantChat = lazy(() => import("./pages/AssistantChat.jsx"));
-const Tracking = lazy(() => import('./pages/TrackingPage.jsx'));
-const Cameras = lazy(() => import("./pages/CamerasPage.jsx"));
+const Home = lazyPage(() => import("./pages/Screen2051_1878.jsx"));
+const Services = lazyPage(() => import("./pages/Screen2051_2267.jsx"));
+const Helpers = lazyPage(() => import("./pages/HelpersList.jsx"));
+const Profile = lazyPage(() => import("./pages/HelperProfile.jsx"));
+const Chats = lazyPage(() => import("./pages/Screen2051_2475.jsx"));
+const AllChats = lazyPage(() => import("./pages/Screen2051_2607.jsx"));
+const StoreCategories = lazyPage(() => import('./pages/StoreCategories.jsx'));
+const Store = lazyPage(() => import("./pages/StorePage.jsx"));
+const Product = lazyPage(() => import("./pages/ProductPage.jsx"));
+const Monitoring = lazyPage(() => import("./pages/MonitoringPage.jsx"));
+const AssistantChat = lazyPage(() => import("./pages/AssistantChat.jsx"));
+const Tracking = lazyPage(() => import('./pages/TrackingPage.jsx'));
+const Cameras = lazyPage(() => import("./pages/CamerasPage.jsx"));
 function usePersistent(key, initial) {
   const [value, setValue] = useState(() => {
     try {
@@ -89,6 +94,11 @@ function usePersistent(key, initial) {
   }, [key, value]);
   return [value, setValue];
 }
+const rolePages = {
+  owner: () => [Home, Services, Store, Product, Helpers, Profile, Monitoring, FlowPages, AccountProfile, Cameras, Tracking, Chats, StoreCategories, AssistantChat, AllChats],
+  helper: () => [HelperHome, FlowPages, HelperInbox, HelperEarnings, AccountProfile, AssistantChat],
+  company: () => [FlowPages, AccountProfile, AssistantChat],
+};
 const screens = [
   ["/", "2051:1878", 994, Home],
   ["/services", "2051:2267", 1110, Services],
@@ -145,16 +155,20 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
   const isHelper = workflow.role === "helper";
   const roleHome = roleHomes[workflow.role];
   const scroll = useRef(null);
+  const backIntent = useRef(false);
+  const navigationType = useNavigationType();
   const deviceRef = useRef(null);
   const visitedScreens = useRef([location.pathname + location.search]);
   useLayoutEffect(() => {
     const path = location.pathname + location.search;
     const stack = visitedScreens.current;
-    if (stack.at(-1) !== path) {
+    if (navigationType === 'POP' && stack.at(-2) === path) stack.pop();
+    else if (stack.at(-1) !== path) {
       if (location.state?.switchBookingThread && stack.at(-1)?.startsWith('/chats/conversation?')) stack.pop();
       stack.push(path);
     }
-  }, [location.pathname, location.search, location.state]);
+  }, [location.pathname, location.search, location.state, navigationType]);
+  useEffect(() => preloadPages(rolePages[workflow.role]()), [workflow.role]);
   function goBack(fallback = roleHome) {
     if (modal) { setModal(null); return; }
     if (chatListExpanded) { setChatListExpanded(false); return; }
@@ -168,6 +182,7 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
     const scheduleReturn = location.state?.scheduleReturn;
     const target = typeof scheduleReturn === 'string' && /^\/schedule(?:\?|$)/.test(scheduleReturn) ? scheduleReturn : fallback;
     const fallbackLocation = new URL(target, 'https://mazbot.local');
+    backIntent.current = true;
     navigate(stack.at(-1) || roleRouteRedirect(fallbackLocation, workflow, bookings) || target, {replace:true});
   }
   function logout() {
@@ -175,7 +190,6 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
     visitedScreens.current = ['/start'];
     setModal(null);
     setChatListExpanded(false);
-    setChatTransition(false);
     setQuery('');
     setToast('');
     navigate('/start', { replace: true });
@@ -210,7 +224,6 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
   const [query, setQuery] = useState("");
   const [requestedModal, setModal] = useState(null);
   const modal = canShowModal(workflow.role, requestedModal, location.pathname) ? requestedModal : null;
-  const [chatTransition, setChatTransition] = useState(false);
   const [chatMeta, setChatMeta] = usePersistent("chat-meta", {
     unread: { "Souad Ibrahim": 2, "Fatma El-Sayed": 1 },
     favorites: ["Souad Ibrahim", "Amal Mostafa"],
@@ -241,6 +254,7 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
         const scale = Math.min(1, (window.innerWidth - 16) / 435, (window.innerHeight - 16) / 872);
         frame.style.setProperty('--phone-scale', String(Math.max(.1, scale)));
       }
+      refreshPointScale();
     };
     updateScale();
     const observer = new ResizeObserver(updateScale);
@@ -290,7 +304,6 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
     setQuery(isOwner ? location.state?.search || "" : "");
     const openStoreFilters = isOwner && location.pathname.startsWith("/store") && location.state?.openFilters;
     setModal(openStoreFilters ? "store-filters" : null);
-    scroll.current?.scrollTo({ top: 0 });
   }, [location.pathname, isOwner, isHelper]);
   useEffect(() => {
     document.title =
@@ -310,16 +323,8 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
             .at(-1) || "Your home, organized");
   }, [location.pathname, isHelper, language.code]);
   useEffect(() => {
-    if (!location.state?.chatTransition) {
-      setChatTransition(false);
-      return;
-    }
-    const timer = setTimeout(() => setChatTransition(false), 760);
-    return () => clearTimeout(timer);
-  }, [location.key]);
-  useEffect(() => {
     if (!toast) return;
-    const timer = setTimeout(() => setToast(""), 2800);
+    const timer = setTimeout(() => setToast(""), toast.action ? 4200 : 2800);
     return () => clearTimeout(timer);
   }, [toast]);
   const closeModal = useCallback(() => setModal(null), []);
@@ -332,9 +337,22 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
           )
         : [...old, { ...item, quantity: q }];
     });
-    setToast(t(item.name) + ' · ' + t('Added to cart'));
+    tossInto(snapshotSource('product:' + item.key), document.querySelector('.topbar-cart-toggle') || document.querySelector('[data-nav="Store"]'));
+    if (!cart.some(p => p.key === item.key)) setToast({
+      text: t('Added') + ' · ' + t(item.name), action: t('View cart'), run: () => navigate('/cart'),
+    });
+  }
+  function removeCart(key) {
+    const index = cart.findIndex(p => p.key === key), item = cart[index];
+    if (!item) return;
+    setCart(old => old.filter(p => p.key !== key));
+    setToast({
+      text: t('Removed') + ' · ' + t(item.name), action: t('Undo'),
+      run: () => setCart(old => old.some(p => p.key === key) ? old : [...old.slice(0, index), item, ...old.slice(index)]),
+    });
   }
   function updateCart(key, delta) {
+    if (cart.find(p => p.key === key)?.quantity + delta <= 0) { removeCart(key); return; }
     setCart((old) =>
       old
         .map((p) =>
@@ -445,11 +463,8 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
           setWorkflow((current) => ({ ...current, selectedBooking: relatedBooking?.id || null }));
           setChatMeta((current) => ({ ...current, unread: { ...(current.unread || {}), [personName]: 0 } }));
         }
-        if (["/chats", "/chats/all"].includes(location.pathname)) {
-          setChatTransition(true);
-          setChatListExpanded(false);
-          navigate("/chats/conversation", { state: { chatTransition: "up" } });
-        } else navigate("/chats/conversation");
+        setChatListExpanded(false);
+        navigate("/chats/conversation");
         break;
       case "offline":
         setToast("Bedroom camera is offline. Check its power and connection.");
@@ -489,6 +504,7 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
     cart: isOwner ? cart : [],
     setCart,
     updateCart,
+    removeCart,
     bookings,
     setBookings,
     bookingDraft,
@@ -527,13 +543,13 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
   const focusedMessages = teamMessagePattern.test(location.pathname) || (isHelper &&
     (location.pathname === '/chats/conversation' || location.pathname.startsWith('/flow/message/')));
   const isFilters = location.pathname === "/helpers/filters";
-  const isHelperJourney = ["/services", "/helpers", "/helpers/filters", "/helpers/profile"].includes(location.pathname);
-  const isMonitoringJourney = location.pathname.startsWith('/monitoring') || location.pathname === '/flow/assistant' || location.pathname === '/flow/devices' || location.pathname.startsWith('/flow/device/');
   const routeLocation = isFilters ? { ...location, pathname: "/helpers" } : location;
   const routeViewKey = location.pathname === "/helpers/filters"
     ? "/helpers"
     : location.pathname.startsWith("/onboarding")
       ? "onboarding"
+      : location.pathname === "/store/product"
+      ? location.pathname + location.search
       : location.pathname;
   const canSearch =
     (location.pathname.startsWith("/store") && location.pathname !== "/store" && location.pathname !== "/store/product") ||
@@ -545,20 +561,7 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
       <div ref={deviceRef} className={"device "+(!authPaths.includes(location.pathname)?"with-topbar":"")+(workflow.role==="helper"?' device--helper':'')+(cameraPreview?' is-room-preview':'')+(launching?' is-launching':'')} >
         {!authPaths.includes(location.pathname) && <TopBar arabic={arabic} />}
         <div className="app-scroll" ref={scroll} inert={isFilters || !!modal || chatListExpanded}>
-          <AnimatePresence key={isMonitoringJourney ? routeViewKey : 'app-routes'} mode={chatTransition ? "sync" : "wait"} custom={chatTransition ? "chat-up" : null}>
-            <motion.div
-              key={routeViewKey}
-              className="route-view"
-              custom={location.state?.chatTransition ? "chat-enter" : null}
-              variants={{
-                initial: direction => reduced ? { opacity: 1, y: 0 } : direction === "chat-enter" ? { opacity: 1, y: "100%" } : { opacity: 0, y: 10 },
-                animate: { opacity: 1, y: 0, transition: { duration: reduced ? 0 : isHelperJourney ? 0.27 : 0.34, ease: [0.22, 1, 0.36, 1] } },
-                exit: direction => reduced ? { opacity: 1, y: 0 } : direction === "chat-up" ? { opacity: 1, y: "-24%", transition: { duration: 0.3, ease: [0.4, 0, 1, 1] } } : { opacity: 0, y: 0, transition: { duration: isHelperJourney ? 0.15 : 0.09, ease: [0.4, 0, 1, 1] } },
-              }}
-              initial="initial"
-              animate="animate"
-              exit="exit"
-            >
+          <RouteStage scroller={scroll} viewKey={routeViewKey} path={location.pathname + location.search} locationKey={location.key} tabs={tabPaths[workflow.role]} backIntent={backIntent}>
               <Suspense
                 fallback={<PageSkeleton path={location.pathname} />}
               >
@@ -663,25 +666,14 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
                   />
                 </Routes></div>
               </Suspense>
-            </motion.div>
-          </AnimatePresence>
+          </RouteStage>
         </div>
-        {location.pathname === "/chats" && !isHelperInbox && <ChatExpandedSheet app={app} expanded={chatListExpanded} onExpandedChange={setChatListExpanded} />}
-        {!cameraPreview && !isFilters && !focusedMessages && !isWithdrawalPath(location.pathname) && !(workflow.role==='company' && isFocusedCompanyPath(location.pathname)) && ![...authPaths,"/complete-profile","/roles"].includes(location.pathname) && <Navigation arabic={arabic} />}
+        <AnimatePresence>{location.pathname === "/chats" && !isHelperInbox && <ChatExpandedSheet key="chat-list" app={app} expanded={chatListExpanded} onExpandedChange={setChatListExpanded} />}</AnimatePresence>
+        <AnimatePresence initial={false}>{!cameraPreview && !isFilters && !focusedMessages && !isWithdrawalPath(location.pathname) && !(workflow.role==='company' && isFocusedCompanyPath(location.pathname)) && ![...authPaths,"/complete-profile","/roles"].includes(location.pathname) && <Navigation key="navigation" arabic={arabic} onScrollTop={() => scroll.current?.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })} />}</AnimatePresence>
         <FloatingAssistant />
         <AnimatePresence>{isFilters && <FilterSheet key="helper-filters" />}</AnimatePresence>
         <AnimatePresence>
-          {toast && (
-            <motion.div
-              className="toast"
-              role="status"
-              initial={{ y: 10, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ opacity: 0 }}
-            >
-              {t(toast)}
-            </motion.div>
-          )}
+          {toast && <Toast key={toast.text || toast} toast={toast} onDismiss={() => setToast("")} />}
         </AnimatePresence>
         <AnimatePresence>
           {modal === "language" && <LanguageSheet language={language} onClose={closeModal} />}
@@ -733,7 +725,7 @@ function ModalContent({ modal, app, close }) {
   const [sound, setSound] = useState(app.workflow.cameraAlerts);
   const [zoom, setZoom] = useState(1);
   const [reset, setReset] = useState(0);
-  if(modal === "alerts") return <>{app.workflow.devices.filter(d=>!d.online).map(d=><Button secondary key={d.id} onClick={()=>{close();navigate('/flow/device/'+d.id)}}>{t(d.name)}: offline</Button>)}{app.workflow.devices.every(d=>d.online)&&<p>{t("No offline devices.")}</p>}<Button onClick={close}>{t("Done")}</Button></>;
+  if(modal === "alerts") return <>{app.workflow.devices.filter(d=>!d.online).map(d=><Button secondary key={d.id} onClick={()=>{close();navigate('/flow/device/'+d.id)}}>{t(d.name)}: {t("Offline")}</Button>)}{app.workflow.devices.every(d=>d.online)&&<p>{t("No offline devices.")}</p>}<Button onClick={close}>{t("Done")}</Button></>;
   if (modal === "product-preview") return <ImageExplorer src={app.product.image} alt={t(app.product.name)}/>;
   if (modal === "store-filters" || modal === "chat-filters")
     return (

@@ -1842,6 +1842,12 @@ Smart Door Lock|قفل باب ذكي
 Part of the MAZBOT monitoring equipment collection.|من مجموعة معدات المراقبة في مظبوط.
 Check the full product specifications before purchasing.|راجع مواصفات المنتج بالكامل قبل الشراء.
 Added to cart|اتضاف للسلة
+View cart|افتح السلة
+Undo|تراجع
+Explore product|استكشف المنتج
+Are you available this week?|فاضي الأسبوع ده؟
+What services do you offer?|بتقدّم خدمات إيه؟
+Can we discuss the booking?|ممكن نتكلم عن الحجز؟
 Wheelchairs & transport|الكراسي المتحركة والتنقّل
 Walking aids|وسائل المساعدة على المشي
 Accessibility equipment|تجهيزات سهولة الوصول

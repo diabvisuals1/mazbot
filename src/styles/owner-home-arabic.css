@@ -83,7 +83,7 @@
   font-weight: 750;
 }
 
-.owner-home-arabic .home-week button > span:not(.week-selected) {
+.owner-home-arabic .home-week button > span {
   font-size: 9px;
   line-height: 1.3;
 }

@@ -11,7 +11,7 @@ export default function HelperPortrait({ photo, name, className = '', alt = '', 
   const classes = ('helper-portrait ' + className).trim();
   const initials = name?.trim().split(/\s+/).slice(0, 2).map(word => word[0]).join('').toUpperCase();
   return source && source !== failed
-    ? <img {...props} className={classes} src={source} alt={alt} loading={loading} onError={() => setFailed(source)}/>
+    ? <img data-morph={name ? 'helper:' + name.trim().toLowerCase() : undefined} {...props} className={classes} src={source} alt={alt} loading={loading} onError={() => setFailed(source)}/>
     : <span {...props} className={classes+' helper-portrait-placeholder'} role={alt?'img':undefined}
       aria-label={t(alt||undefined)} aria-hidden={alt?undefined:true}>{t(initials || '–')}</span>;
 }

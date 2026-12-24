@@ -51,6 +51,19 @@ export const companyNavigation = [
   ['Profile', '/account', 'c94ae.svg'],
 ];
 
+export const tabPaths = {
+  owner: ['/', '/store', '/monitoring', '/schedule', '/account'],
+  helper: helperNavigation.map(([, path]) => path),
+  company: companyNavigation.map(([, path]) => path),
+};
+
+export function ownerNavSelection(path) {
+  if (['/store', '/orders', '/cart', '/checkout'].some(root => inFamily(path, root))) return 'Store';
+  if (['/monitoring', '/flow/device'].some(root => inFamily(path, root)) || ['/flow/assistant', '/flow/devices'].includes(path)) return 'Monitoring';
+  if (path === '/schedule' || inFamily(path, '/flow/bookings')) return 'Schedule';
+  return path === '/account' ? 'Profile' : 'Home';
+}
+
 export function companyNavSelection(path) {
   if (inFamily(path, '/company/helpers')) return 'Helpers';
   if (inFamily(path, '/company/requests') || ['/company/issues','/company/messages'].includes(path) || operationalChatPattern.test(path) || teamMessagePattern.test(path)) return 'Requests';

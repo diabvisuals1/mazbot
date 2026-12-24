@@ -125,7 +125,6 @@
 .store-product[data-group="elderly-care"] .store-product-image { background: #e2d3e8; }
 .store-product[data-group="home-safety"] .store-product-image { background: var(--mint); }
 
-.store-product[data-group] .store-product-image img { mix-blend-mode: normal; }
 .store-product[data-group] .store-product-copy small { color: #435f60; }
 
 .store-page button:focus-visible,

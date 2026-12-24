@@ -3,6 +3,7 @@ import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { MotionConfig } from "motion/react";
 import App from "./App.jsx";
+import { toFramePoint } from "./motion/frame.js";
 import { claimLaunchVariant } from "./components/LaunchScreen.jsx";
 import catalog from "./data/catalog.json";
 import { initializePrototypeData } from "./data/prototypeData.js";
@@ -19,6 +20,7 @@ import "./styles/chat-motion.css";
 import "./styles/helper-home.css";
 import "./styles/handset.css";
 import "./styles/locale.css";
+import "./styles/motion.css";
 initializePrototypeData(window.localStorage, { initialWorkflow, products: Object.values(catalog.products) });
 initializeLanguage();
 const launchVariant = claimLaunchVariant();
@@ -26,7 +28,7 @@ const launchVariant = claimLaunchVariant();
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <BrowserRouter>
-      <MotionConfig reducedMotion="user">
+      <MotionConfig reducedMotion="user" transformPagePoint={toFramePoint}>
         <App launchVariant={launchVariant} />
       </MotionConfig>
     </BrowserRouter>

@@ -265,7 +265,7 @@ function SkillPassport() {
   const verified=verificationState(profile.verification);
   return <Shell title={t("Skill Passport")}>
     <Hero title={t(profile.name||'Your professional profile')} text={t(profile.bio||'Show your experience and qualifications.')} image="/assets/helper-home/final/profile-badge.webp"/>
-    <Card tone="mint"><h2>{t("Profile completion")}</h2><p>{complete}{t(" of ")}{t(checks.length)}{t(" sections complete")}</p><progress value={complete} max={checks.length} aria-label={t("Profile sections complete")}/>
+    <Card tone="mint"><h2>{t("Profile completion")}</h2><p>{complete}{t(" of ")}{t(checks.length)}{t(" sections complete")}</p><progress className="work-metric-bar" value={complete} max={checks.length} aria-label={t("Profile sections complete")}/>
       {checks.filter(([,value])=>!value).map(([label,,path])=><Action key={label} secondary to={path}>{t("Update ")}{t(label.toLowerCase())}</Action>)}</Card>
     <Card><h2>{t("Experience and qualifications")}</h2><p>{t((profile.services||[]).join(' · ')||'Add services')}</p>
       <p>{t(profile.experience??0)}{t(" years of experience · ")}{t(history.filter(booking=>['Completed','Reviewed'].includes(booking.status)).length)}{t(" completed services")}</p>

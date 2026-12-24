@@ -13,7 +13,7 @@ export default function StoreCategories() {
     <div className="store-category-grid">
       {storeCategories.map(({ id, label, image, description }) => (
         <Link key={id} to={storeSections.get(id)?.path ?? '/store?category=' + id} className={'store-category-card category-' + id.toLowerCase()}>
-          <span className="store-category-art"><img src={'/assets/' + image} alt="" /></span>
+          <span className="store-category-art" data-morph={'category:' + id}><img src={'/assets/' + image} alt="" /></span>
           <h2>{t(label)}</h2>
           <p>{t(description)}</p>
           <span className="store-category-link">{t('Explore ')}

@@ -120,6 +120,7 @@ export default function HomePageHomeOwner({arabic=false}) {
             <LivingArt style={{position:"absolute",inset:0}}><img
               alt=""
               className="d629627208"
+              data-morph="art:camera"
               src={imgImage151}
               style={{
                 position: "absolute",
@@ -202,6 +203,7 @@ export default function HomePageHomeOwner({arabic=false}) {
             <LivingArt style={{position:"absolute",inset:0}}><img
               alt=""
               className="d629627208"
+              data-morph="art:camera"
               src={imgImage151}
               style={{
                 position: "absolute",

@@ -1,6 +1,7 @@
 import { matchesLocalized, t } from "../data/messages.js";
 import { displayLocale } from "../data/language.js";
 import React, { useLayoutEffect, useRef, useState } from 'react';
+import { motion, useIsPresent } from 'motion/react';
 import { BrandIcon } from './BrandVisual.jsx';
 import { helperThreadKey } from '../data/helperDashboard.js';
 import { helperDirectory } from '../data/workflow.js';
@@ -51,6 +52,7 @@ function readTranslateY(element) {
 
 export default function ChatExpandedSheet({ app, expanded, onExpandedChange }) {
   const [query, setQuery] = useState('');
+  const present = useIsPresent();
   const sheetRef = useRef(null);
   const gesture = useRef(null);
   const expandedRef = useRef(expanded);
@@ -175,7 +177,7 @@ export default function ChatExpandedSheet({ app, expanded, onExpandedChange }) {
   };
 
   return (
-    <section ref={sheetRef} className="chat-expanded-sheet" role="region" aria-label={t("Chats")}>
+    <motion.section ref={sheetRef} className="chat-expanded-sheet" inert={!present} data-exiting={present ? undefined : ''} initial={false} animate={{ opacity: 1 }} exit={{ opacity: 0, transition: { duration: .13 } }} role="region" aria-label={t("Chats")}>
       <button
         type="button"
         className="chat-sheet-handle"
@@ -226,6 +228,6 @@ export default function ChatExpandedSheet({ app, expanded, onExpandedChange }) {
         ))}
         {!visible.length && <p className="chat-sheet-empty">{t("No chats match that name.")}</p>}
       </div>
-    </section>
+    </motion.section>
   );
 }

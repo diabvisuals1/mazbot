@@ -45,11 +45,11 @@ export default function MonitoringPage() {
 
     <motion.button whileTap={reduced ? undefined : { scale: .98 }} className="monitor-cameras-card" onClick={() => go('/monitoring/cameras')}>
       <div>
-        <h2>{inlineDirection() === -1 ? <>الكاميرات المتصلة · {t(online)}</> : <>{online} {online === 1 ? 'camera' : 'cameras'}<br />online</>}</h2>
+        <h2>{inlineDirection() === -1 ? <>{t(online)} كاميرات<br />متصلة</> : <>{online} {online === 1 ? 'camera' : 'cameras'}<br />online</>}</h2>
         <p>{offline > 0 && <span aria-hidden="true">△ </span>}{offline ? <>{t(offline)} {t('needs attention')}</> : t(devices.length ? 'All cameras connected' : 'No cameras added')}</p>
         <span className="monitor-camera-cta">{t("View cameras")}<Icon name="arrow"/></span>
       </div>
-      <img src="/assets/9d2af.png" alt=""/>
+      <img data-morph="art:camera" src="/assets/9d2af.png" alt=""/>
     </motion.button>
 
     <section className="monitor-activity-card"><button className="monitor-activity-toggle" aria-expanded={activityOpen} aria-controls="monitor-activity-log" onClick={() => setActivityOpen(v => !v)}><span className="monitor-activity-icon"><Icon name="clock"/></span><span><strong>{t("Home activity")}</strong><small>{t("Your visit, at a glance")}</small></span><span className={'monitor-activity-chevron ' + (activityOpen ? 'is-open' : '')}><Icon name="arrow"/></span></button><AnimatePresence initial={false}>{activityOpen && <motion.div id="monitor-activity-log" initial={{height:0,opacity:0}} animate={{height:'auto',opacity:1}} exit={{height:0,opacity:0}} transition={{duration:reduced?0:.22}} style={{overflow:'hidden'}}>{visit.isDemo ? <ol className="monitor-timeline"><li><time>11:30</time><span><strong>{t("Souad arrived")}</strong><small>{t("Ready for today’s visit")}</small></span></li><li><time>11:37</time><span><strong>{t("Kitchen complete")}</strong><small>{t("Surfaces and counters tidied")}</small></span></li><li><time>11:55</time><span><strong>{t("Living room in progress")}</strong><small>{t("Tidying and dusting")}</small></span></li></ol> : <div className="monitor-saved-activity"><strong>{t(visit.service)} &middot; {t(visit.status)}</strong><p>{t(visit.activity)}</p><button onClick={() => go("/monitoring/tracking")}>{t("View visit progress ")}<Icon name="arrow"/></button></div>}<button className="monitor-chat-action" onClick={chat}><Icon name="chat"/>{t("Message ")}{t(visit.helperName)}<Icon name="arrow"/></button></motion.div>}</AnimatePresence></section>

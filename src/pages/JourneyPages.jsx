@@ -7,6 +7,7 @@ import { AnimatedNumber, LivingArt } from "../components/Experience.jsx";
 import { useApp } from "../context/ScreenContext.jsx";
 import { BrandVisual, BrandIcon } from "../components/BrandVisual.jsx";
 import HelperPortrait, { BookingHelperPortrait } from "../components/HelperPortrait.jsx";
+import DockAction from "../motion/dock.jsx";
 import { Header, Button, Field } from "../components/Primitives.jsx";
 import { getHelperConversation, helperConversationPath, helperThreadKey } from "../data/helperDashboard.js";
 import { companyChannel, teamChannelForPath } from '../data/bookingMessages.js';
@@ -277,7 +278,7 @@ export function Conversation({ channelType }) {
         <div className="chat-intro">
           {scopedChat ? <HelperPortrait name={recipient} photo={channel?.photo || current?.photo || (!channelType && booking?.ownerAvatar)} /> :
             <BookingHelperPortrait booking={conversationHelper}/>}
-          <h3>{recipient}</h3>
+          <h3>{t(recipient)}</h3>
           <p>{t(booking ? booking.service + ' · ' + booking.status : channelType === 'team' ? 'Company team' : 'Ask about services and availability.')}</p>
         </div>
         {related.length > (current ? 1 : 0) && <label className="helper-conversation-booking">
@@ -307,7 +308,7 @@ export function Conversation({ channelType }) {
           {messages.length>0&&<p className="message-saved">{t("Saved")}</p>}
         </div>
         {showLatest&&<motion.button className="chat-jump-latest" initial={{opacity:0,scale:.8}} animate={{opacity:1,scale:1}} aria-label={t("Jump to latest message")} onClick={()=>{stickToBottom.current=true;setShowLatest(false);list.current?.scrollTo({top:list.current.scrollHeight,behavior:reduced?'auto':'smooth'})}}>↓</motion.button>}
-        {!scopedChat && !messages.length&&<div className="chat-suggestions">{["Are you available this week?","What services do you offer?","Can we discuss the booking?"].map(t=><button key={t} onClick={()=>{setText(t);composer.current?.focus()}}>{t}</button>)}</div>}
+        {!scopedChat && !messages.length&&<div className="chat-suggestions">{["Are you available this week?","What services do you offer?","Can we discuss the booking?"].map(text=><button key={text} onClick={()=>{setText(t(text));composer.current?.focus()}}>{t(text)}</button>)}</div>}
         {thread && <form className="composer" onSubmit={send}>
           <input
             ref={composer}
@@ -346,13 +347,13 @@ export function Cart() {
             {app.cart.length ? (
               <AnimatePresence initial={false}>{app.cart.map((p) => (
                 <motion.article layout="position" initial={reduced?false:{opacity:0,y:8}} animate={{opacity:1,y:0}} exit={reduced?{}:{opacity:0,height:0,marginBottom:0,padding:0}} className="cart-card" key={p.key}>
-                  <img src={p.image} alt={t(p.name)} />
+                  <img data-morph={'product:' + p.key} src={p.image} alt={t(p.name)} />
                   <div>
                     <h3>{t(p.name)}</h3>
                     {p.addons?.length > 0 && (
                       <small>{t(p.addons.join(", "))}</small>
                     )}
-                    <p>{t("EGP ")}{t(p.price.toLocaleString())}</p>
+                    <p>{t('EGP ' + p.price.toLocaleString('en-EG'))}</p>
                     <div className="stepper">
                       <button
                         aria-label={t("Decrease " + p.name + " quantity")}
@@ -370,9 +371,7 @@ export function Cart() {
                     </div>
                     <button
                       className="text-button"
-                      onClick={() =>
-                        app.setCart(app.cart.filter((x) => x.key !== p.key))
-                      }
+                      onClick={() => app.removeCart(p.key)}
                     >{t("Remove")}</button>
                   </div>
                 </motion.article>
@@ -390,9 +389,7 @@ export function Cart() {
                   <strong>{t("Total")}</strong>
                   <strong><AnimatedNumber prefix="EGP " value={total}/></strong>
                 </div>
-                <Button
-                  onClick={() => navigate('/checkout')}
-                >{t("Continue to checkout")}</Button>
+                <DockAction label={t("Continue to checkout")} caption={t("Total")} value={t('EGP ' + total.toLocaleString('en-EG'))} onPress={() => navigate('/checkout')} />
               </>
             )}
           </>

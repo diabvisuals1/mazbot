@@ -1,6 +1,6 @@
 import TopbarCart,{CartIcon} from './TopbarCart.jsx';
 import React,{useRef} from 'react';
-import {useReducedMotion} from 'motion/react';
+import {AnimatePresence,motion,useReducedMotion} from 'motion/react';
 import {useLocation,useNavigate} from 'react-router-dom';
 import {useApp} from '../context/ScreenContext.jsx';
 import NotificationScreen from './NotificationScreen.jsx';
@@ -20,6 +20,12 @@ const helperTitles = {
  '/helper/earnings':'Earnings', '/helper/payments':'Earnings', '/helper/reviews':'Ratings & Reviews', '/helper/passport':'Skill Passport',
 };
 const bookingTitles = {Accepted:'Service Agreement','Agreement signed':'Booking Status','Summary ready':'Booking Status',Confirmed:'Active Service',Trial:'Active Service',Active:'Active Service','Completion pending':'Active Service',Completed:'Service Completed',Reviewed:'Service Completed'};
+
+// Swaps an icon or avatar in place, so the button itself never jumps.
+function IconSwap({id,children}){
+ const reduced=useReducedMotion(),away=reduced?{opacity:0}:{opacity:0,scale:.6};
+ return <AnimatePresence initial={false}><motion.span key={id} className="topbar-swap" initial={away} animate={{opacity:1,scale:1}} exit={away} transition={reduced?{duration:0}:{type:'spring',visualDuration:.28,bounce:.2}}>{children}</motion.span></AnimatePresence>;
+}
 
 export default function TopBar({arabic}){
  const app=useApp(),go=useNavigate(),{pathname,search}=useLocation(),reduced=useReducedMotion();
@@ -69,14 +75,14 @@ export default function TopBar({arabic}){
  return <header className={'shared-topbar'+(open?' notifications-open':'')+(isHelperHome?' shared-topbar--helper-home':'')} style={{height:open?'100%':'var(--phone-topbar-height, 129px)',borderBottomLeftRadius:open?0:35,borderBottomRightRadius:open?0:35,transition:reduced?'none':'height 420ms cubic-bezier(.4,0,.2,1), border-radius 420ms cubic-bezier(.4,0,.2,1)'}}>
   <div className={'shared-topbar-row'+(showHelperGreeting?' helper-home-greeting':'')+(arabic?' owner-home-arabic-header':'')}>
    <button aria-label={t(open?(cartOpen?'Close cart':'Close notifications'):app.chatListExpanded?'Collapse chat list':home?'Open profile':'Go back')} onClick={()=>open?dismiss():app.chatListExpanded?app.setChatListExpanded(false):home?go('/account'):receipt?go(earningsPath,{replace:true}):app.goBack(withdrawal?earningsPath:messagesBack)}>
-    {showHelperGreeting
-      ? <HelperPortrait photo={profilePortrait(account)} name={account.name} className="top-account-avatar" />
-      : <img className={!open&&home?'top-account-avatar'+(isCompanyHome?' company-home-avatar':'')+(defaultCompanyAvatar?' company-avatar-fallback':''):undefined} src={open||!home?'/assets/top-back.svg':account.avatar||(isCompany?'/assets/roles-company.svg':'/assets/home-avatar.svg')} alt=""/>}
+    <IconSwap id={open?'close':home?'avatar':'back'}>{showHelperGreeting
+      ? <HelperPortrait data-morph="me" photo={profilePortrait(account)} name={account.name} className="top-account-avatar" />
+      : <img data-morph={!open&&home?'me':undefined} className={!open&&home?'top-account-avatar'+(isCompanyHome?' company-home-avatar':'')+(defaultCompanyAvatar?' company-avatar-fallback':''):undefined} src={open||!home?'/assets/top-back.svg':account.avatar||(isCompany?'/assets/roles-company.svg':'/assets/home-avatar.svg')} alt=""/>}</IconSwap>
    </button>
-   <div>
+   <div className="topbar-title"><AnimatePresence initial={false}><motion.div key={title} initial={{opacity:0,y:reduced?0:10}} animate={{opacity:1,y:0}} exit={{opacity:0,y:reduced?0:-10}} transition={{duration:reduced?0:.24,ease:[.22,1,.36,1]}}>
     <h1>{arabic && home && !open ? <>أهلاً، <bdi>{t(greetingName)}</bdi></> : t(title)}</h1>
     {subtitle&&<p>{showHelperGreeting ? t('Today') + ' ' + subtitle : t(subtitle)}</p>}
-   </div>
+   </motion.div></AnimatePresence></div>
    {actionButton || <span className="topbar-spacer" aria-hidden="true"/>}
   </div>
   {showHelperGreeting && <div className="helper-home-availability"><HelperAvailability workflow={app.workflow} setWorkflow={app.setWorkflow} /></div>}

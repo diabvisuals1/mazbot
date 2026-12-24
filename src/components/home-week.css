@@ -1,4 +1,7 @@
+/* Layers: white cell, then the sliding selection, then the date. */
 .home-week {
+  position: relative;
+  isolation: isolate;
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 6px;
@@ -6,35 +9,35 @@
 
 .home-week button {
   position: relative;
-  isolation: isolate;
   min-width: 0;
   min-height: 58px;
   padding: 6px 1px 8px;
-  overflow: hidden;
-  border: 1px solid var(--dark-petrol);
   border-radius: 16px;
-  background: #fff;
+  background: none;
   color: var(--dark-petrol);
   font-family: Arial, sans-serif;
   line-height: 1.1;
 }
 
-.home-week button > span:not(.week-selected) { display: block; font-size: 10px; font-weight: 700; }
+.home-week button::before { content: ''; position: absolute; z-index: 0; inset: 0; border: 1px solid var(--dark-petrol); border-radius: 16px; background: #fff; }
+.home-week button > :is(span, strong) { position: relative; z-index: 2; transition: color .2s, scale .2s; }
+.home-week button:active > :is(span, strong) { scale: .9; }
+.home-week button > span { display: block; font-size: 10px; font-weight: 700; }
 .home-week button strong { display: block; margin-top: 2px; font-size: 18px; font-weight: 800; }
 .home-week button[aria-pressed='true'] { color: var(--cream); }
 .home-week button:focus-visible { outline: 2px solid var(--petrol); outline-offset: 2px; }
 
 .week-selected {
   position: absolute;
-  z-index: -1;
-  inset: -1px;
+  z-index: 1;
+  inset-block: 0;
   border-radius: 16px;
-  background: var(--dark-petrol);
   pointer-events: none;
 }
 
 .week-booking-dot {
   position: absolute;
+  z-index: 2;
   bottom: 5px;
   left: calc(50% - 2px);
   width: 4px;

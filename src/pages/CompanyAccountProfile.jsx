@@ -78,7 +78,7 @@ export default function CompanyAccountProfile() {
     <section className="company-profile-identity" aria-labelledby="company-account-name">
       <div className="company-profile-identity-top">
         <div className="profile-avatar-stack">
-          <img className="company-profile-logo" src={company.avatar || '/assets/roles-company.svg'} alt="" />
+          <img data-morph="me" className="company-profile-logo" src={company.avatar || '/assets/roles-company.svg'} alt="" />
           <ProfileRoleBadge character={character} />
         </div>
         <Link to="/company/profile" aria-label={t("Edit company information")}><BrandIcon name="edit" />{t(" Edit details")}</Link>

@@ -9,7 +9,7 @@
 }
 .schedule-booking-art .helper-portrait { width: min(44px, 90%); height: auto; aspect-ratio: 1; border-radius: 50%; object-fit: cover; }
 .chat-sheet-row > .helper-portrait-placeholder { width: 76px; height: 76px; border-radius: 50%; }
-.helper-card > .helper-portrait-placeholder { width: 80px; height: 80px; border-radius: 50%; }
+.helper-result > .helper-portrait-placeholder { width: 80px; height: 80px; border-radius: 50%; }
 .flow-booking-helper { display: flex; align-items: center; gap: 9px; margin: 0 0 12px; font-size: 13px; }
 .flow-booking-helper .helper-portrait { width: 41px; height: 41px; border-radius: 50%; }
 .flow-provider > .helper-portrait { width: 74px; height: 74px; border-radius: 50%; }

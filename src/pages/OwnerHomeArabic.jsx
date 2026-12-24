@@ -59,7 +59,7 @@ export default function OwnerHomeArabic({bookings, appointment, selectedDate, on
           <h3>المراقبة</h3>
           <p>خليك مطمّن على بيتك</p>
           <span className="owner-ar-camera-status">الكاميرا متصلة</span>
-          <img src={art.monitoring} alt="" />
+          <img data-morph="art:camera" src={art.monitoring} alt="" />
           <span className="owner-ar-card-action">افتح <Arrow /></span>
         </Link>
         <Link to="/chats" className="owner-ar-card owner-ar-chats" data-interactive>

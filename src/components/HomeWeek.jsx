@@ -1,12 +1,14 @@
 import React from 'react';
-import {motion,useReducedMotion} from 'motion/react';
+import LiquidPill from '../motion/LiquidPill.jsx';
 import {localDate} from '../data/workflow.js';
 import {displayLocale} from '../data/language.js';
 import './home-week.css';
-export default function HomeWeek({selected,onSelect,bookings=[],startDate=new Date(),countForDate,selectionId='week-selected',locale=displayLocale(),dateOnly=false}){
- const reduced=useReducedMotion();
- const arabic=locale==='ar-EG';
+export default function HomeWeek({selected,onSelect,bookings=[],startDate=new Date(),countForDate,locale=displayLocale(),dateOnly=false}){
+ const arabic=locale==='ar-EG',last=new Date(startDate);
+ last.setDate(last.getDate()+6);
+ const inWeek=selected>=localDate(new Date(startDate))&&selected<=localDate(last);
  return <div className="home-week" role="group" aria-label={arabic?'مواعيد الأسبوع':'Your week'}>
+  {inWeek&&<LiquidPill className="week-selected" selector='[aria-pressed="true"]' watch={selected+localDate(new Date(startDate))} color="#002027"/>}
   {Array.from({length:7},(_,index)=>{
    const date=new Date(startDate);
    date.setDate(date.getDate()+index);
@@ -15,12 +17,11 @@ export default function HomeWeek({selected,onSelect,bookings=[],startDate=new Da
    const fullDate=date.toLocaleDateString(locale,{weekday:'long',day:'numeric',month:'long'});
    const weekday=date.toLocaleDateString(locale,{weekday:'short'});
    const label=dateOnly?fullDate:arabic?fullDate+'، عدد الحجوزات: '+count.toLocaleString(locale):fullDate+', '+count+' bookings';
-   return <motion.button type="button" key={key} whileTap={reduced?undefined:{scale:.94}} aria-pressed={selected===key} aria-label={label} onClick={()=>onSelect(key)}>
-    {selected===key&&<motion.span className="week-selected" layoutId={selectionId} transition={{type:'spring',stiffness:400,damping:32}}/>}
+   return <button type="button" key={key} aria-pressed={selected===key} aria-label={label} onClick={()=>onSelect(key)}>
     <span>{arabic ? weekday.replace(/^ال/, '') : weekday}</span>
     <strong>{date.getDate().toLocaleString(locale)}</strong>
     {countForDate&&count>0&&<i className="week-booking-dot" aria-hidden="true"/>}
-   </motion.button>;
+   </button>;
   })}
  </div>;
 }

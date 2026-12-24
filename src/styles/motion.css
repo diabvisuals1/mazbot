@@ -1,0 +1,90 @@
+/* Shared-element morphs. The travelling copy replaces both ends while it flies. */
+[data-morphing] { opacity: 0 !important; transition: none !important; }
+.morph-layer { position: absolute; inset: 0; overflow: hidden; pointer-events: none; will-change: clip-path; }
+.morph-layer > i { position: absolute; inset: 0; background-position: center; background-size: cover; }
+/* The layer is always left-to-right because its contents are placed from measured coordinates. */
+.phone-frame .morph-layer { direction: ltr; }
+.phone-frame .morph-layer > img { position: absolute; top: 0; inset-inline-start: 0; max-width: none; max-height: none; transform-origin: 0 0; will-change: transform; }
+
+/* Screens. The outgoing one steps out of the flow so the incoming one can lay out normally. */
+.device:not(.with-topbar) > .app-scroll { position: relative; }
+.route-view[data-exiting] { position: absolute; inset-inline: 0; top: 0; pointer-events: none; }
+.page-skeleton { animation: skeleton-wait .2s linear .12s backwards; }
+@keyframes skeleton-wait { from { opacity: 0; } }
+
+/* Dock. Anything scrolled into view by focus or script stops above it. */
+.phone-frame .app-scroll { scroll-padding-block-end: var(--phone-nav-clearance, 110px); }
+.liquid-pill { position: absolute; width: 0; transition: background-color .28s; }
+.bottom-nav > .liquid-pill { top: 8px; height: 50px; border-radius: 25px; background: #fff; pointer-events: none; }
+.dock-row { position: relative; display: flex; align-items: center; justify-content: center; gap: inherit; width: 100%; height: 50px; }
+.dock-row[inert] { position: absolute; inset: 8px; width: auto; }
+.phone-frame--handset .dock-row:not(.dock-row--action) { justify-content: space-evenly; }
+.dock-row--action { justify-content: space-between; gap: 12px; }
+.dock-meta { flex: 1; min-width: 0; padding-inline-start: 16px; color: #fff; text-align: start; line-height: 1.25; }
+.dock-meta small { display: block; overflow: hidden; font-size: 10px; color: #addedb; text-overflow: ellipsis; white-space: nowrap; }
+.dock-meta strong { display: block; font-size: 16px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.device .bottom-nav .dock-cta { display: grid; width: auto; min-width: 150px; max-width: 200px; height: 50px; padding: 0 18px; place-items: center; border-radius: 25px; color: var(--dark-petrol); font-size: 13px; font-weight: 800; }
+.device .bottom-nav .dock-cta > span { grid-area: 1 / 1; display: flex; width: auto; height: auto; align-items: center; justify-content: center; gap: 7px; white-space: nowrap; }
+.bottom-nav .dock-cta > span > .dock-check { width: 17px; height: 17px; stroke-width: 3; }
+.bottom-nav button:focus-visible { outline-offset: -3px; }
+.bottom-nav button:focus-visible > span:is(.nav-active) { outline: 0; }
+
+/* Top bar. Old and new content share one grid cell while they trade places. */
+.topbar-swap { grid-area: 1 / 1; display: grid; place-items: center; }
+.topbar-swap > img { max-width: 48px; max-height: 48px; }
+.topbar-swap > .top-account-avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
+.shared-topbar--helper-home .topbar-swap > .top-account-avatar { width: 53px; height: 53px; max-width: none; max-height: none; }
+.shared-topbar-row > .topbar-title { display: grid; align-items: center; }
+.topbar-title > div { grid-area: 1 / 1; min-width: 0; }
+.shared-topbar-row h1 { padding-block: 3px; margin-block: -3px; }
+
+/* Sheets */
+.dialog-scrim { position: absolute; inset: 0; background: #00202785; }
+.dialog-backdrop, .device .store-sheet-backdrop { background: none; }
+.dialog-backdrop > .dialog { position: relative; }
+.device .dialog-backdrop > .dialog { padding-top: 26px; }
+/* Fills the gap a springy or dragged sheet would leave under itself. */
+.dialog-backdrop > .dialog { box-shadow: 0 -3px 12px #00202718, 0 60px 0 60px var(--sheet-color, transparent); }
+.dialog-title { position: relative; cursor: grab; touch-action: none; }
+.dialog-title:active { cursor: grabbing; }
+.dialog-title::before { content: ""; position: absolute; top: -15px; inset-inline: 0; width: 38px; height: 4px; margin-inline: auto; border-radius: 4px; background: #00374430; }
+.floating-assistant-layer .assistant-popover .dialog-title { padding-top: 24px; }
+.floating-assistant-layer .assistant-popover .dialog-title::before { top: 9px; }
+.device .store-sheet-backdrop.is-closing { pointer-events: none; }
+
+/* Toast */
+.toast { z-index: 98; display: flex; align-items: center; justify-content: center; gap: 12px; }
+.device:not(:has(> .bottom-nav)) > .toast { bottom: calc(32px + env(safe-area-inset-bottom, 0px)); }
+.toast--action { justify-content: space-between; padding-block: 6px; padding-inline: 18px 8px; text-align: start; }
+.toast--action > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.toast > button { flex: none; min-height: 40px; padding: 0 15px; border-radius: 20px; background: #ffffff1c; color: #ffb48d; font-weight: 800; }
+
+/* Disclosure panels open and close instead of jumping. */
+@supports (interpolate-size: allow-keywords) {
+  .device { interpolate-size: allow-keywords; }
+  .device details::details-content { height: 0; overflow: clip; opacity: 0; transition: height .3s var(--ease), opacity .2s linear, content-visibility .3s allow-discrete; }
+  .device details[open]::details-content { height: auto; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-skeleton { animation: none; }
+  .device details::details-content { transition: none; }
+}
+
+/* Store cards: add button ↔ quantity stepper */
+.store-add { position: relative; display: flex; justify-content: flex-end; width: 76px; height: 40px; margin-inline-start: auto; border-radius: 20px; background: var(--petrol); color: #fff; transition: width .3s var(--ease); }
+.store-add[data-active="true"] { width: 108px; }
+.store-add-count { position: absolute; inset-block: 0; inset-inline: 0 36px; display: flex; align-items: center; }
+.store-add output { flex: 1; min-width: 0; font-size: 13px; font-weight: 800; text-align: center; font-variant-numeric: tabular-nums; }
+.store-add output > span { display: inline-block; }
+.store-page .store-product-actions .store-add button { width: 36px; min-height: 40px; padding: 0; background: none; color: #fff; font-size: 19px; }
+.store-page .store-product-actions .store-add[data-active="false"] .store-add-plus { width: 100%; font-size: 11px; }
+.store-add-plus > span { display: block; white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) { .store-add, .liquid-pill { transition: none; } }
+
+.floating-assistant[data-tucked] .assistant-orb, .floating-assistant[data-tucked] .assistant-orb img { animation-play-state: paused; }
+.helpers-live > .professional-link { padding-block: 0 16px; margin-block-start: -8px; }
+[lang="ar"] .filter-banner h3 { line-height: 1.4; }
+/* The static list under the chat sheet stays covered while both leave together. */
+.with-topbar .route-view[data-exiting] .screen-canvas[data-screen="2051:2475"] { clip-path: inset(129px 0 calc(100% - 325px)); }

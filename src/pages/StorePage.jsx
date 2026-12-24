@@ -1,8 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useApp } from '../context/ScreenContext.jsx';
+import { motion, useReducedMotion } from 'motion/react';
 import Dialog from '../components/Dialog.jsx';
+import StoreAdd from '../components/StoreAdd.jsx';
 import { BrandIcon } from '../components/BrandVisual.jsx';
 import { matchesLocalized, t } from '../data/messages.js';
 import { cameraOfferId, storeCategories, storeProductLabel, storeProducts, storeProductsById, storeSections } from '../data/storeCatalog.js';
@@ -28,13 +30,15 @@ function FilterChoices({ options, selection, onChange, includeAll = true, classN
   </div>;
 }
 
-function ProductCard({ product, saved, onSave, onView, onAdd, home }) {
+function ProductCard({ product, saved, quantity, onSave, onView, onAdd, onRemove, home, order, settled }) {
+  const reduced = useReducedMotion();
   const label = storeProductLabel(product);
-  const save = <button type="button" className="store-product-save" aria-label={t(saved ? 'Remove from saved products' : 'Save product') + ' · ' + t(product.name)} aria-pressed={saved} onClick={onSave}>
+  const save = <motion.button type="button" whileTap={reduced ? undefined : { scale: .72 }} transition={{ type: 'spring', stiffness: 500, damping: 12 }} className="store-product-save" aria-label={t(saved ? 'Remove from saved products' : 'Save product') + ' · ' + t(product.name)} aria-pressed={saved} onClick={onSave}>
     <BrandIcon name="heart" filled={saved} />
-  </button>;
-  return <article className="store-product" data-category={product.category} data-group={product.group}>
-    <button type="button" className="store-product-image" aria-label={t('View product') + ' · ' + t(product.name)} onClick={onView}>
+  </motion.button>;
+  return <motion.article layout={reduced ? false : 'position'} layoutDependency={order} initial={settled && !reduced ? { opacity: 0, scale: .94 } : false} animate={{ opacity: 1, scale: 1 }}
+    transition={{ duration: .28, ease: [.22, 1, .36, 1] }} className="store-product" data-category={product.category} data-group={product.group}>
+    <button type="button" className="store-product-image" data-morph={'product:' + product.key} aria-label={t('View product') + ' · ' + t(product.name)} onClick={onView}>
       <img src={product.image} alt="" loading="lazy" decoding="async" />
     </button>
     {home && save}
@@ -44,10 +48,10 @@ function ProductCard({ product, saved, onSave, onView, onAdd, home }) {
       <strong>{t('EGP ' + product.price.toLocaleString('en-EG'))}</strong>
       <div className="store-product-actions">
         {!home && save}
-        <button type="button" onClick={onAdd}>{t('Add +')}</button>
+        <StoreAdd name={product.name} quantity={quantity} onAdd={onAdd} onRemove={onRemove} />
       </div>
     </div>
-  </article>;
+  </motion.article>;
 }
 
 function StoreFilter({ draft, onChange, onReset, onApply, onClose, onExited, closing, section, total }) {
@@ -132,6 +136,9 @@ export default function StorePage({ sectionId }) {
   if (filters.sort === 'name') results.sort((a, b) => t(a.name).localeCompare(t(b.name)));
   const featured = section && browse ? results.filter(product => product.featured) : [];
   const remaining = showRecommendations ? recommended : featured.length ? results.filter(product => !product.featured) : results;
+  const order = [...featured, ...remaining].map(product => product.id).join();
+  const settled = useRef(false);
+  useEffect(() => { settled.current = true; }, []);
   const view = product => app.act({ action: 'product', card: product.id });
   const selectCategory = id => setFilters(current => ({ ...current, category: current.category === id ? 'All' : id }));
   const selectGroup = group => setFilters(current => ({ ...current, group }));
@@ -140,6 +147,10 @@ export default function StorePage({ sectionId }) {
     product={product}
     home={onStoreHome}
     saved={isSaved(product)}
+    order={order}
+    settled={settled.current}
+    quantity={app.cart.find(item => item.key === product.key)?.quantity ?? 0}
+    onRemove={() => app.updateCart(product.key, -1)}
     onSave={() => app.setSaved(current => current.some(id => idsFor(product).includes(id))
       ? current.filter(id => !idsFor(product).includes(id))
       : [...current, product.id])}
@@ -167,13 +178,13 @@ export default function StorePage({ sectionId }) {
           <strong>{t('EGP ' + offer.price)}</strong>
           <button type="button" onClick={() => view(offer)}>{t('View product')}</button>
         </div>
-        <img src={offer.image} alt="" />
+        <img data-morph={'product:' + offer.key} src={offer.image} alt="" />
       </section>
       <div role="group" aria-label={t('Monitoring group')}>
         <FilterChoices className="store-monitoring-groups" options={section.groups} selection={filters.group} onChange={selectGroup} />
       </div>
     </> : heroProduct ? <>
-      <section className="store-collection-hero" data-category={category}>
+      <section className="store-collection-hero" data-morph={'category:' + category} data-category={category}>
         <div>
           <h2>{t(hero.title)}</h2>
           <button type="button" onClick={() => view(heroProduct)}>{t(hero.action)}</button>
@@ -193,7 +204,7 @@ export default function StorePage({ sectionId }) {
           <h1>{t('A smarter home')}</h1>
           <Link to="/store/monitoring">{t('Shop offers')} <BrandIcon name="arrow" /></Link>
         </div>
-        <figure><img src={offer.image} alt={t('Home monitoring camera')} /></figure>
+        <figure><img data-morph={'product:' + offer.key} src={offer.image} alt={t('Home monitoring camera')} /></figure>
       </section>
       <div className="store-section-title">
         <h2>{t('Shop by category')}</h2>
@@ -201,7 +212,7 @@ export default function StorePage({ sectionId }) {
       </div>
       <div className="store-categories">
         {storeCategories.map(({ id, label, image }) => {
-          const content = <><span><img src={'/assets/' + image} alt="" /></span><b>{t(id)}</b></>;
+          const content = <><span data-morph={'category:' + id}><img src={'/assets/' + image} alt="" /></span><b>{t(id)}</b></>;
           const path = storeSections.get(id)?.path;
           return path
             ? <Link key={id} aria-label={t(label)} to={path}>{content}</Link>

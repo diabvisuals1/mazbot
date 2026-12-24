@@ -66,7 +66,7 @@ export default function OwnerAccountProfile() {
   return <main className="persona-account-profile owner-account-profile" aria-label={t("House Owner profile")}>
     <section className="owner-profile-identity" aria-labelledby="owner-profile-name">
       <div className="profile-avatar-stack">
-        <img className="owner-profile-avatar" src={profile.avatar || '/assets/home-avatar.svg'} alt="" />
+        <img data-morph="me" className="owner-profile-avatar" src={profile.avatar || '/assets/home-avatar.svg'} alt="" />
         <ProfileRoleBadge character={character} />
       </div>
       <div><span>{t("House Owner")}</span><h2 id="owner-profile-name" dir="auto">{t(name)}</h2></div>

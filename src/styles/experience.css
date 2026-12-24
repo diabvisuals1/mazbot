@@ -1,6 +1,4 @@
 .living-art{position:relative}
-.route-content{animation:content-reveal .2s cubic-bezier(.22,1,.36,1) both}
-@keyframes content-reveal{from{opacity:0}to{opacity:1}}
 .page-skeleton{padding:32px 20px 100px;min-height:810px;background:#fcf8f4}
 .sk{background:#e6e9e2;border-radius:12px;position:relative;overflow:hidden}
 .sk::after{content:'';position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,transparent,#ffffff90,transparent);animation:skeleton-sweep 1.2s ease-in-out infinite}
@@ -14,7 +12,7 @@
 .sk-illustration{height:220px;width:80%;margin:24px auto;border-radius:32px}
 .sk-field{height:50px;margin:16px 0}.sk-action{height:52px;border-radius:28px;margin-top:28px;background:#eddfcf}
 @keyframes skeleton-sweep{to{transform:translateX(100%)}}
-@media(prefers-reduced-motion:reduce){.route-content,.sk::after{animation:none}}
+@media(prefers-reduced-motion:reduce){.sk::after{animation:none}}
 .living-art img{-webkit-user-drag:none;user-select:none}
 .flow-hero>.living-art{flex:0 0 91px;perspective:700px}
 .flow-hero>.living-art img{width:91px;height:116px}
@@ -23,7 +21,6 @@
 .screen-canvas[data-screen='2051:1878'] .home-week{position:absolute;left:16px;top:360px;width:343px}
 .screen-canvas [data-node-id="2051:2010"]{width:176px;font-size:22px}.screen-canvas [data-node-id="2051:2010"] p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .onboarding-pager{position:absolute;inset:-15px 0;display:flex}.onboarding-pager button{flex:1;min-height:44px;border-radius:20px;background:transparent}
-.cart-flight{position:absolute;left:0;top:0;width:48px;height:48px;object-fit:contain;z-index:90;pointer-events:none;filter:drop-shadow(0 5px 8px #00202730)}
 /* Device chrome belongs to the phone/browser, not to the application. */
 .home-indicator,[data-name="Home Bar"],[data-name="Home Indicator"],[data-name="Home indicator"]{display:none!important}
 .screen-canvas [data-name="Navigation (House Owner)"]{display:none!important}

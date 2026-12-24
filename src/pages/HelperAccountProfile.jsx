@@ -74,7 +74,7 @@ function ProfileIdentity({ profile, bookings, onEdit, editing, onSave }) {
   return <section className="helper-profile-identity" aria-labelledby="helper-profile-name">
     <div className="helper-profile-identity-row">
       <div className="profile-avatar-stack">
-        <HelperIdentityPhoto name={name} photo={profilePortrait(profile)} className="helper-profile-photo" />
+        <HelperIdentityPhoto data-morph="me" name={name} photo={profilePortrait(profile)} className="helper-profile-photo" />
         <ProfileRoleBadge character={character} decorative />
       </div>
       <div className="helper-profile-name">

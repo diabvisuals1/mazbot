@@ -5,8 +5,8 @@ import ProfileRolePicker from './ProfileRolePicker.jsx';
 import { profilePortrait } from '../data/helperPortrait.js';
 import { t } from '../data/messages.js';
 
-export function HelperIdentityPhoto({ photo, name, className = '' }) {
-  return photo ? <HelperPortrait photo={photo} name={name} className={className} />
+export function HelperIdentityPhoto({ photo, name, className = '', ...props }) {
+  return photo ? <HelperPortrait {...props} photo={photo} name={name} className={className} />
     : <span className={`helper-portrait helper-identity-placeholder ${className}`} aria-hidden="true"><BrandIcon name="person" /></span>;
 }
 

@@ -4,6 +4,7 @@ import React from 'react';
 import {Link,useNavigate} from 'react-router-dom';
 import {useApp} from '../context/ScreenContext.jsx';
 import { publicHelperProfile } from '../data/helperDashboard.js';
+import '../styles/helper-journey.css';
 import { useMatchingHelpers } from './CompareHelpers.jsx';
 export default function HelpersList(){
  const app=useApp(),go=useNavigate();

@@ -42,5 +42,6 @@ export default function LaunchScreen({ variant, onComplete }) {
   return <div className="launch-screen" data-variant={animation} role="status" aria-label={t("Loading Mazbot")}>
     <iframe ref={frame} title={t("Loading Mazbot")} aria-hidden="true" tabIndex={-1}
       sandbox="allow-scripts" src={'/assets/intro/loaders/' + animation + '.html?lang=' + language} onError={onComplete} />
+    <button type="button" className="launch-skip" onClick={onComplete}>{t("Skip")}</button>
   </div>;
 }
