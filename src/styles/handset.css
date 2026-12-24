@@ -103,10 +103,6 @@
   width: 100%;
 }
 
-.phone-frame--handset .bottom-nav button span span:not(.nav-highlight) {
-  font-size: clamp(7.25px, 2.4vw, 9px);
-}
-
 .phone-frame.phone-frame--handset .persona-nav {
   left: calc(12px + var(--safe-left));
   right: calc(12px + var(--safe-right));

@@ -2,11 +2,6 @@ html[lang="ar"] {
   --app-font: Alexandria, sans-serif;
 }
 
-html[dir="rtl"] .device .bottom-nav button span span:not(.nav-highlight) {
-  font-size: 9px;
-  letter-spacing: 0;
-}
-
 html[dir="rtl"] .device [data-directional-icon],
 html[dir="rtl"] .shared-topbar img[src="/assets/top-back.svg"],
 html[dir="rtl"] .helper-home img[src$="-arrow.svg"],

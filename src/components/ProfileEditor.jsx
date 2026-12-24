@@ -3,6 +3,7 @@ import React,{useState,useRef,useEffect} from 'react';
 import {createPortal} from 'react-dom';
 import Dialog from './Dialog.jsx';
 import HelperPortrait from './HelperPortrait.jsx';
+import ProfileRolePicker from './ProfileRolePicker.jsx';
 import {useApp} from '../context/ScreenContext.jsx';
 import {services} from '../data/workflow.js';
 import {updateProfessionalProfile} from '../data/helperDashboard.js';
@@ -10,7 +11,7 @@ import './profile-editor.css';
 const textFields=['name','area','email','phone','bio','avatar','address','building','apartment','contactPreference','languages','experience','rate','registration','website','contactName','workingHours'];
 function prepare(data){return {...data,...Object.fromEntries(textFields.map(k=>[k,String(data[k]??'')])),services:[...(data.services||[])],days:[...(data.days||[])]};}
 const signature=d=>JSON.stringify({...d,services:[...d.services].sort(),days:[...d.days].sort()});
-export default function ProfileEditor({data,role,entryField,onClose}){
+export default function ProfileEditor({data,role,entryField,onClose,showRoleSelection=false}){
  const app=useApp(),initial=useRef(prepare(data));
  const [draft,setDraft]=useState(initial.current),[warning,setWarning]=useState(false),[closing,setClosing]=useState(false),[error,setError]=useState(''),[uploading,setUploading]=useState(false);
  const fileRef=useRef(null),formRef=useRef(null),alive=useRef(true);const dirty=signature(draft)!==signature(initial.current),company=role==='company',owner=role==='owner';
@@ -27,6 +28,7 @@ export default function ProfileEditor({data,role,entryField,onClose}){
  return createPortal(<><Dialog title={t("Edit your profile")} sheet closing={closing} onClose={dismiss} onExited={onClose} active={!warning}>
  <form className="profile-editor" ref={formRef} onSubmit={save} inert={warning||closing}>
  <div className="editor-photo">{role==='helper'?<HelperPortrait photo={draft.avatar} name={draft.name} alt={t("Profile photo")}/>:<img src={draft.avatar||'/assets/home-avatar.svg'} alt={t("Profile photo")}/>}<div><strong>{t(company?'Your company identity':'Make it feel like you')}</strong><button type="button" onClick={()=>fileRef.current.click()} disabled={uploading}>{t(uploading?'Loading photo…':company?'Change logo':'Change photo')}</button>{draft.avatar&&<button type="button" onClick={()=>update('avatar','')}>{t("Remove")}</button>}<small>{t("JPG, PNG or WebP · up to 1 MB")}</small></div><input ref={fileRef} type="file" hidden accept="image/jpeg,image/png,image/webp" onChange={upload}/></div>
+ {showRoleSelection && <ProfileRolePicker gender={draft.gender} profession={draft.characterRole} onGenderChange={gender=>update('gender',gender)} onProfessionChange={characterRole=>update('characterRole',characterRole)} characterOnly />}
  <fieldset><legend>{t(company?'Company essentials':'Personal details')}</legend>{t(field('name',company?'Company name':'Full name','text',{required:true,maxLength:60,autoComplete:'name'}))}{t(company&&field('contactName','Contact person'))}{t(field('email','Email address','email',{autoComplete:'email'}))}{t(field('phone','Phone number','tel',{autoComplete:'tel'}))}<label>{t("Preferred contact")}<select value={draft.contactPreference} onChange={e=>update('contactPreference',e.target.value)}><option value="">{t("Choose a preference")}</option>{['In-app chat','Phone','Email'].map(x=><option key={x}>{x}</option>)}</select></label></fieldset>
  <fieldset><legend>{t(owner?'Your home':company?'Business location':'Your service area')}</legend>{t(field('area','City / area','text',{autoComplete:'address-level2'}))}{(owner||company)&&<>{t(field('address','Street address','text',{autoComplete:'street-address'}))}<div className="editor-columns">{t(field('building','Building'))}{t(field('apartment',company?'Office / floor':'Apartment / floor'))}</div></>}</fieldset>
  {role==='helper'&&<fieldset><legend>{t("Skills & experience")}</legend>{t(field('experience','Years of experience','number',{min:0,max:60,step:1}))}{t(field('languages','Languages','text',{placeholder:'Arabic, English…'}))}<p className="editor-field-label">{t("Services you offer")}</p><div className="account-service-chips">{services.map(s=><button type="button" key={s} aria-pressed={draft.services.includes(s)} onClick={()=>toggle('services',s)}>{s}</button>)}</div></fieldset>}

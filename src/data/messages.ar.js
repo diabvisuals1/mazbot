@@ -2079,4 +2079,5 @@ Caregiver portrait|صورة مقدم الرعاية
 Gardener portrait|صورة البستاني
 Business portrait|صورة بملابس رسمية
 Chef portrait|صورة الشيف
+Profile character|شخصية البروفايل
 `;

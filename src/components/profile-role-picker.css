@@ -1,0 +1,48 @@
+.profile-avatar-stack { position: relative; width: fit-content; line-height: 0; }
+.profile-avatar-stack > .profile-role-badge {
+  position: absolute;
+  inset-inline-end: -3px;
+  inset-block-end: -2px;
+  width: var(--profile-role-badge-size, 28px);
+  height: var(--profile-role-badge-size, 28px);
+  border: 2px solid white;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.profile-role-picker { display: grid; gap: 14px; color: var(--dark-petrol); }
+.profile-editor > .profile-role-picker { --profile-role-segment: var(--cream); margin-block-end: 22px; }
+.profile-role-picker > .profile-role-gender { min-width: 0; margin: 0; padding: 0; border: 0; }
+.profile-role-picker .profile-role-gender legend { margin-block-end: 5px; font-size: 12px; font-weight: 800; }
+.profile-role-gender > div {
+  display: grid; grid-template-columns: 1fr 1fr; padding: 4px;
+  border-radius: 15px; background: var(--profile-role-segment, #fff6);
+}
+.profile-role-gender button { min-height: 44px; border-radius: 12px; color: inherit; font-size: 13px; font-weight: 800; }
+.profile-role-gender button[aria-pressed='true'] { background: var(--dark-petrol); color: white; }
+.profile-role-options { border-radius: 22px; background: var(--dark-petrol); color: white; }
+.profile-role-options summary {
+  display: grid; grid-template-columns: 42px minmax(0, 1fr) 16px; align-items: center; gap: 10px;
+  padding: 10px 13px; cursor: pointer; list-style: none;
+}
+.profile-role-options summary::-webkit-details-marker { display: none; }
+.profile-role-options summary > :is(img, .profile-role-empty) {
+  width: 42px; height: 42px; border: 2px solid var(--peach); border-radius: 50%; object-fit: cover;
+}
+.profile-role-empty { display: grid; place-items: center; color: var(--mint); }
+.profile-role-options summary > svg { width: 16px; height: 16px; }
+.profile-role-options[open] summary > svg { transform: rotate(180deg); }
+.profile-role-options summary strong { display: block; font-size: 14px; }
+.profile-role-options summary small, .profile-role-options > p { color: var(--mint); font-size: 11px; }
+.profile-role-options > p { margin: 2px 13px 12px; }
+.profile-role-picker .profile-role-options :focus-visible { outline: 2px solid var(--peach); outline-offset: 2px; }
+.profile-role-characters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 0 13px 14px; }
+.profile-role-characters button { position: relative; min-width: 0; padding: 0; color: white; text-align: center; }
+.profile-role-characters img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 17px; }
+.profile-role-characters button[aria-pressed='true'] img { outline: 2px solid var(--peach); outline-offset: 1px; }
+.profile-role-characters strong { display: block; margin-block-start: 6px; font-size: 12px; overflow-wrap: anywhere; }
+.profile-role-check {
+  position: absolute; inset-block-start: 4px; inset-inline-end: 4px; display: grid; place-items: center;
+  width: 24px; height: 24px; border-radius: 50%; background: var(--peach); color: var(--dark-petrol);
+}
+.profile-role-check svg { width: 15px; height: 15px; }

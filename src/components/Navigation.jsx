@@ -16,6 +16,8 @@ export default function Navigation({ arabic }) {
   const app = useApp();
   const reduced=useReducedMotion();
   const cartCount=app.cart.reduce((n,p)=>n+p.quantity,0);
+  const displayedCartCount = arabic ? cartCount.toLocaleString('ar-EG') : cartCount;
+  const cartDescription = arabic ? 'عدد المنتجات في السلة: ' + displayedCartCount : cartCount + ' items in cart';
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const isHelper = app.workflow.role === 'helper';
@@ -35,6 +37,7 @@ export default function Navigation({ arabic }) {
         <motion.button
           key={label}
           onClick={() => navigate(path)}
+          aria-label={label === "Store" && cartCount > 0 ? t(label) + ', ' + cartDescription : t(label)}
           aria-current={selected === label ? "page" : undefined}
           whileTap={reduced?undefined:{ scale: 0.94 }}
         >
@@ -46,8 +49,8 @@ export default function Navigation({ arabic }) {
                 transition={{ type: "spring", stiffness: 420, damping: 34 }}
               />
             )}
-            {icon.endsWith('.svg') ? <img src={"/assets/" + icon} alt="" /> : <HelperDashboardIcon name={icon} size={20} />}
-            <span>{t(label)}</span>{label==="Store"&&cartCount>0&&<motion.b key={cartCount} initial={reduced?false:{scale:.5}} animate={{scale:1}} className="nav-cart-count" aria-label={arabic?'عدد المنتجات في السلة: '+cartCount:cartCount+" items in cart"}>{arabic?cartCount.toLocaleString('ar-EG'):cartCount}</motion.b>}
+            {icon.endsWith('.svg') ? <img src={"/assets/" + icon} alt="" /> : <HelperDashboardIcon name={icon} />}
+            {label === "Store" && cartCount > 0 && <motion.b key={cartCount} initial={reduced ? false : { scale: .5 }} animate={{ scale: 1 }} className="nav-cart-count" aria-hidden="true">{displayedCartCount}</motion.b>}
           </span>
         </motion.button>
       ))}

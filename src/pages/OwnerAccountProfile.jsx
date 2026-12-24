@@ -5,6 +5,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { BrandIcon, BrandVisual } from '../components/BrandVisual.jsx';
 import { BookingHelperPortrait } from '../components/HelperPortrait.jsx';
 import ProfileEditor from '../components/ProfileEditor.jsx';
+import { ProfileRoleBadge, profileRoleCharacter } from '../components/ProfileRolePicker.jsx';
 import { useApp } from '../context/ScreenContext.jsx';
 import { bookingTime, parseDate, scheduleStatus } from '../data/schedule.js';
 import { ProfileAccountDetails, ProfileAccountLinks } from './ProfileAccountSections.jsx';
@@ -61,9 +62,13 @@ export default function OwnerAccountProfile() {
   const orders = app.workflow.orders || [];
   const address = [profile.address, profile.building && `Building ${profile.building}`, profile.apartment && `Apt. ${profile.apartment}`].filter(Boolean).join(', ');
   const name = profile.name || 'Your profile';
+  const character = profileRoleCharacter(profile.characterRole, profile.gender);
   return <main className="persona-account-profile owner-account-profile" aria-label={t("House Owner profile")}>
     <section className="owner-profile-identity" aria-labelledby="owner-profile-name">
-      <img src={profile.avatar || '/assets/home-avatar.svg'} alt="" />
+      <div className="profile-avatar-stack">
+        <img className="owner-profile-avatar" src={profile.avatar || '/assets/home-avatar.svg'} alt="" />
+        <ProfileRoleBadge character={character} />
+      </div>
       <div><span>{t("House Owner")}</span><h2 id="owner-profile-name" dir="auto">{t(name)}</h2></div>
       <button className="persona-profile-edit" type="button" onClick={() => setEditor('profile')} aria-label={t("Edit profile")} aria-expanded={editor === 'profile'}><BrandIcon name="edit" /></button>
     </section>
@@ -90,6 +95,6 @@ export default function OwnerAccountProfile() {
       ['Preferred contact', profile.contactPreference],
     ]} />
     <ProfileAccountLinks onLogout={app.logout} />
-    {editor && <ProfileEditor data={profile} role="owner" entryField={editor === 'home' ? 'area' : undefined} onClose={() => setEditor(null)} />}
+    {editor && <ProfileEditor data={profile} role="owner" showRoleSelection={editor === 'profile'} entryField={editor === 'home' ? 'area' : undefined} onClose={() => setEditor(null)} />}
   </main>;
 }

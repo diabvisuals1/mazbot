@@ -5,7 +5,8 @@ import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { BrandIcon, BrandVisual } from '../components/BrandVisual.jsx';
 import HelperAvailability from '../components/HelperAvailability.jsx';
-import HelperIdentityEditor, { HelperIdentityPhoto, helperRoleCharacter } from '../components/HelperIdentityEditor.jsx';
+import HelperIdentityEditor, { HelperIdentityPhoto } from '../components/HelperIdentityEditor.jsx';
+import { ProfileRoleBadge, profileRoleCharacter } from '../components/ProfileRolePicker.jsx';
 import ProfileEditor from '../components/ProfileEditor.jsx';
 import { useApp } from '../context/ScreenContext.jsx';
 import { getHelperBookings, helperBookingGroup, serviceRate, updateProfessionalProfile, verificationState } from '../data/helperDashboard.js';
@@ -67,14 +68,14 @@ function ProfileRates({ app, profile }) {
 
 function ProfileIdentity({ profile, bookings, onEdit, editing, onSave }) {
   const name = profile.name || 'Your helper profile';
-  const character = helperRoleCharacter(profile.profession, profile.gender);
+  const character = profileRoleCharacter(profile.profession, profile.gender);
   const completed = bookings.filter(booking => ['Completed', 'Reviewed'].includes(booking.status)).length;
   const requests = bookings.filter(booking => helperBookingGroup(booking) === 'Requests').length;
   return <section className="helper-profile-identity" aria-labelledby="helper-profile-name">
     <div className="helper-profile-identity-row">
-      <div className="helper-profile-avatar-stack">
+      <div className="profile-avatar-stack">
         <HelperIdentityPhoto name={name} photo={profilePortrait(profile)} className="helper-profile-photo" />
-        {character && <img className="helper-profile-character" src={character.image} alt="" />}
+        <ProfileRoleBadge character={character} decorative />
       </div>
       <div className="helper-profile-name">
         <span>{t(character?.label || 'House Helper')}</span>

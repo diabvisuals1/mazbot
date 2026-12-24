@@ -1,9 +1,10 @@
 import { t } from "../data/messages.js";
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BrandIcon } from '../components/BrandVisual.jsx';
 import HelperDashboardIcon from '../components/HelperDashboardIcon.jsx';
 import HelperPortrait from '../components/HelperPortrait.jsx';
+import ProfileRolePicker, { ProfileRoleBadge, profileRoleCharacter } from '../components/ProfileRolePicker.jsx';
 import { useApp } from '../context/ScreenContext.jsx';
 import { companyRequestGroup, companyRequestStates, companyTeam } from '../data/companyWorkspace.js';
 import { verificationState } from '../data/helperDashboard.js';
@@ -59,18 +60,44 @@ function CompanyTeamPreview({ team, requests }) {
 export default function CompanyAccountProfile() {
   const app = useApp();
   const { company } = app.workflow;
+  const [characterDraft, setCharacterDraft] = useState(null);
+  const character = profileRoleCharacter(company.characterRole, company.gender);
   const name = company.name || 'Your company';
   const team = companyTeam(app.workflow);
   const requests = app.bookings.filter(booking => companyRequestStates.includes(booking.status) && companyRequestGroup(booking) !== 'Expired').length;
   const services = [...new Set(team.flatMap(member => member.services || []))];
 
+  function saveCharacter(event) {
+    event.preventDefault();
+    app.setWorkflow(current => ({ ...current, company: { ...current.company, ...characterDraft } }));
+    setCharacterDraft(null);
+    app.setToast('Profile saved');
+  }
+
   return <main className="persona-account-profile company-account-profile" aria-label={t("Company profile")}>
     <section className="company-profile-identity" aria-labelledby="company-account-name">
-      <div className="company-profile-identity-top"><img src={company.avatar || '/assets/roles-company.svg'} alt="" />
+      <div className="company-profile-identity-top">
+        <div className="profile-avatar-stack">
+          <img className="company-profile-logo" src={company.avatar || '/assets/roles-company.svg'} alt="" />
+          <ProfileRoleBadge character={character} />
+        </div>
         <Link to="/company/profile" aria-label={t("Edit company information")}><BrandIcon name="edit" />{t(" Edit details")}</Link>
       </div>
       <h2 id="company-account-name" dir="auto">{t(name)}</h2>
       <p><BrandIcon name="pin" /><span dir="auto">{t(company.area || 'Add your service areas')}</span></p>
+      <button type="button" className="company-profile-character-toggle" aria-expanded={!!characterDraft} onClick={() => {
+        setCharacterDraft(draft => draft ? null : { gender: company.gender || '', characterRole: company.characterRole || '' });
+      }}><BrandIcon name="person" />{t('Profile character')}<BrandIcon name={characterDraft ? 'close' : 'down'} /></button>
+      {characterDraft && <form className="company-profile-character-editor" onSubmit={saveCharacter}>
+        <ProfileRolePicker gender={characterDraft.gender} profession={characterDraft.characterRole}
+          onGenderChange={gender => setCharacterDraft(current => ({ ...current, gender }))}
+          onProfessionChange={characterRole => setCharacterDraft(current => ({ ...current, characterRole }))}
+          characterOnly />
+        <div className="company-profile-character-actions">
+          <button type="button" onClick={() => setCharacterDraft(null)}>{t('Cancel')}</button>
+          <button type="submit">{t('Save changes')}</button>
+        </div>
+      </form>}
     </section>
     <CompanyVerificationCard company={company} />
     <CompanyTeamPreview team={team} requests={requests} />

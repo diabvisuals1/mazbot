@@ -1,22 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { BrandIcon } from './BrandVisual.jsx';
 import HelperPortrait from './HelperPortrait.jsx';
+import ProfileRolePicker from './ProfileRolePicker.jsx';
 import { profilePortrait } from '../data/helperPortrait.js';
 import { t } from '../data/messages.js';
-
-const professions = [
-  ['nurse', 'Nurse'], ['caregiver', 'Babysitter'], ['gardener', 'Gardener'], ['driver', 'Driver'], ['chef', 'Chef'],
-];
-const originals = { 'Male-nurse': 'nurse', 'Male-caregiver': 'caregiver', 'Male-gardener': 'gardener', 'Female-chef': 'chef' };
-
-export function helperRoleCharacter(profession, gender) {
-  const role = professions.find(([id]) => id === profession);
-  if (!role || !['Female', 'Male'].includes(gender)) return null;
-  return {
-    id: role[0], label: role[1],
-    image: '/assets/roles/portraits/' + (originals[gender + '-' + profession] || gender.toLowerCase() + '-' + profession) + '.webp',
-  };
-}
 
 export function HelperIdentityPhoto({ photo, name, className = '' }) {
   return photo ? <HelperPortrait photo={photo} name={name} className={className} />
@@ -36,9 +23,6 @@ export default function HelperIdentityEditor({ profile, onCancel, onSave }) {
     title.current?.focus({ preventScroll: true });
     return () => { if (reader.current?.readyState === FileReader.LOADING) reader.current.abort(); };
   }, []);
-
-  const role = helperRoleCharacter(profession, gender);
-  const characters = gender ? professions.map(([id]) => helperRoleCharacter(id, gender)) : [];
 
   function upload(event) {
     const file = event.target.files?.[0];
@@ -74,25 +58,7 @@ export default function HelperIdentityEditor({ profile, onCancel, onSave }) {
       <label>{t('First name')}<input autoComplete="given-name" dir="auto" value={firstName} onChange={event=>setFirst(event.target.value)} required maxLength={35} /></label>
       <label>{t('Second name')}<input autoComplete="family-name" dir="auto" value={lastName} onChange={event=>setLast(event.target.value)} maxLength={40} /></label>
     </div>
-    <fieldset className="helper-edit-gender">
-      <legend>{t('Gender')}</legend>
-      <div>{['Female','Male'].map(option=><button type="button" key={option} aria-pressed={gender===option} onClick={()=>setGender(option)}>{t(option)}</button>)}</div>
-    </fieldset>
-    <details className="helper-edit-profession">
-      <summary>
-        {role ? <img src={role.image} alt="" /> : <span className="helper-edit-role-empty"><BrandIcon name="person" /></span>}
-        <span><strong>{t('Select role')}</strong><small>{role ? <>{t(role.label)} · {t(gender)}</> : t('Choose how your role looks')}</small></span>
-        <BrandIcon name="down" />
-      </summary>
-      <p>{t(gender === 'Female' ? 'Showing female characters' : gender === 'Male' ? 'Showing male characters' : 'Choose a gender to see characters.')}</p>
-      {!!characters.length && <div className="helper-role-characters">
-        {characters.map(character=><button type="button" key={character.id} aria-pressed={profession===character.id} onClick={()=>setProfession(character.id)}>
-          <img src={character.image} alt="" loading="lazy" />
-          {profession===character.id && <span className="helper-role-check" aria-hidden="true"><BrandIcon name="check" /></span>}
-          <strong>{t(character.label)}</strong>
-        </button>)}
-      </div>}
-    </details>
+    <ProfileRolePicker gender={gender} profession={profession} onGenderChange={setGender} onProfessionChange={setProfession} />
     {error && <p role="alert">{t(error)}</p>}
     <div className="helper-edit-actions"><button type="button" onClick={onCancel}>{t('Cancel')}</button><button type="submit" disabled={reading}>{t('Save changes')}</button></div>
   </form>;

@@ -181,31 +181,23 @@ a:focus-visible {
   position: relative;
   width: 50px;
   height: 50px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
+  display: grid;
+  place-items: center;
 }
-.bottom-nav img,
+.bottom-nav button > span > :is(img, svg) {
+  width: 26px;
+  height: 26px;
+  position: relative;
+  z-index: 1;
+}
 .bottom-nav button > span > svg {
-  width: 20px;
-  height: 20px;
-  position: relative;
-  z-index: 1;
-}
-.bottom-nav button span span:not(.nav-highlight) {
-  font-size: 7px;
-  line-height: 12px;
-  position: relative;
-  z-index: 1;
-  letter-spacing: 0.15px;
+  stroke-width: 2;
 }
 .nav-inactive {
-  color: var(--low-mint);
+  color: #fff;
 }
 .nav-inactive img {
-  filter: brightness(0) invert(94%) sepia(9%) saturate(250%);
+  filter: brightness(0) invert(1);
 }
 .nav-active {
   color: var(--dark-petrol);

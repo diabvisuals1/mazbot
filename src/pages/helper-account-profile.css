@@ -15,14 +15,12 @@
 .helper-account-profile a { color: inherit; text-decoration: none; }
 .helper-account-profile :focus-visible { outline: 2px solid var(--petrol); outline-offset: 2px; }
 
-.helper-profile-identity { padding: 16px; border-radius: 27px; background: var(--profile-purple); }
+.helper-profile-identity { --profile-role-badge-size: 38px; padding: 16px; border-radius: 27px; background: var(--profile-purple); }
 .helper-profile-identity-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 11px; }
 .helper-profile-identity-row > div { min-width: 0; }
-.helper-profile-avatar-stack { position: relative; }
 .helper-profile-photo { width: 82px; height: 82px; border: 3px solid #fffdfa; border-radius: 50%; font-size: 19px; }
 .helper-identity-placeholder { display: grid; place-items: center; background: #fff4; color: #756779; }
 .helper-identity-placeholder svg { width: 45%; height: 45%; }
-.helper-profile-character { position: absolute; inset-inline-end: -3px; inset-block-end: -2px; width: 38px; height: 38px; border: 2px solid white; border-radius: 50%; object-fit: cover; }
 .helper-profile-name > span { display: block; margin-bottom: 3px; font-size: 12px; font-weight: 800; color: var(--profile-muted); }
 .helper-profile-identity-row h2 { font-size: clamp(18px, 6vw, 23px); letter-spacing: -.45px; overflow-wrap: anywhere; }
 .helper-profile-identity-row p { display: flex; align-items: center; gap: 4px; margin: 4px 0 0; color: var(--profile-muted); font-size: 11px; font-weight: 700; overflow-wrap: anywhere; }
@@ -101,37 +99,6 @@
   width: 100%; min-width: 0; min-height: 44px; padding: 7px 10px;
   border: 1px solid #00202738; border-radius: 12px; color: var(--dark-petrol); background: white; font: inherit;
 }
-.helper-edit-gender { min-width: 0; margin: 0; padding: 0; border: 0; }
-.helper-edit-gender legend { margin-block-end: 5px; font-size: 12px; font-weight: 800; }
-.helper-edit-gender > div { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border-radius: 15px; background: #fff6; }
-.helper-edit-gender button { min-height: 44px; border-radius: 12px; color: inherit; font-size: 13px; font-weight: 800; }
-.helper-edit-gender button[aria-pressed='true'] { background: var(--dark-petrol); color: white; }
-.helper-edit-profession { border-radius: 22px; background: var(--dark-petrol); color: white; }
-.helper-edit-profession summary {
-  display: grid; grid-template-columns: 42px minmax(0, 1fr) 16px; align-items: center; gap: 10px;
-  padding: 10px 13px; cursor: pointer; list-style: none;
-}
-.helper-edit-profession summary::-webkit-details-marker { display: none; }
-.helper-edit-profession summary > :is(img, .helper-edit-role-empty) {
-  width: 42px; height: 42px; border: 2px solid var(--peach); border-radius: 50%; object-fit: cover;
-}
-.helper-edit-role-empty { display: grid; place-items: center; color: var(--mint); }
-.helper-edit-profession summary > svg { width: 16px; height: 16px; }
-.helper-edit-profession[open] summary > svg { transform: rotate(180deg); }
-.helper-edit-profession summary strong { display: block; font-size: 14px; }
-.helper-edit-profession summary small, .helper-edit-profession > p { color: var(--mint); font-size: 11px; }
-.helper-edit-profession > p { margin: 2px 13px 12px; }
-.helper-edit-profession :focus-visible { outline-color: var(--peach); }
-.helper-role-characters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; padding: 0 13px 14px; }
-.helper-role-characters button { position: relative; min-width: 0; padding: 0; color: white; text-align: center; }
-.helper-role-characters img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 17px; }
-.helper-role-characters button[aria-pressed='true'] img { outline: 2px solid var(--peach); outline-offset: 1px; }
-.helper-role-characters strong { display: block; margin-block-start: 6px; font-size: 12px; overflow-wrap: anywhere; }
-.helper-role-check {
-  position: absolute; inset-block-start: 4px; inset-inline-end: 4px; display: grid; place-items: center;
-  width: 24px; height: 24px; border-radius: 50%; background: var(--peach); color: var(--dark-petrol);
-}
-.helper-role-check svg { width: 15px; height: 15px; }
 .helper-edit-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .helper-edit-actions button { min-height: 44px; padding: 5px 10px; border: 1px solid var(--dark-petrol); border-radius: 100px; font-size: 13px; font-weight: 800; }
 .helper-edit-actions button[type='submit'] { background: var(--dark-petrol); color: white; }
