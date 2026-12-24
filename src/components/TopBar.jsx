@@ -46,7 +46,7 @@ export default function TopBar({arabic}){
  const messagePartner = teamConversation || bookingConversation;
  const messagesBack = isHelper && (activeConversationBooking || messagePartner) ? '/chats' : teamConversation ? '/company/messages' : undefined;
  const cartCount=app.cart.reduce((sum,p)=>sum+p.quantity,0);
- const titles={'/flow/requirements':'Find your match','/booking':'Booking request','/helpers':'Find A Helper','/helpers/filters':'Find A Helper','/services':'Find A Helper','/store':'Store','/schedule':'Schedule','/flow/bookings':'Schedule','/account':'Profile','/helpers/profile':'Helper Profile','/chats':'Chats','/monitoring':'Monitoring','/monitoring/tracking':'Monitoring','/monitoring/cameras':'Your cameras','/flow/devices':'Your cameras','/flow/assistant':'Mazbot AI'};
+ const titles={'/flow/requirements':'Find your match','/booking':'Booking request','/helpers':'Find A Helper','/helpers/filters':'Find A Helper','/services':'Find A Helper','/store':'Store','/store/monitoring':'Monitoring Equipment','/store/mobility':'Mobility aids','/store/cleaning':'Cleaning supplies','/store/nursing':'Nursing supplies','/schedule':'Schedule','/flow/bookings':'Schedule','/account':'Profile','/helpers/profile':'Helper Profile','/chats':'Chats','/monitoring':'Monitoring','/monitoring/tracking':'Monitoring','/monitoring/cameras':'Your cameras','/flow/devices':'Your cameras','/flow/assistant':'Mazbot AI'};
  const home=['/','/helper/home','/company/dashboard'].includes(pathname);
  const isBooking=pathname.startsWith('/flow/bookings/');
  const booking=isBooking&&app.bookings.find(item=>String(item.id)===pathname.split('/').at(-1));

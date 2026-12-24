@@ -1,17 +1,16 @@
 /* The transcript owns vertical scrolling; the composer stays above the phone navigation. */
-.phone-frame .device:has(.assistant-chat)>.app-scroll{overflow:hidden}
-.phone-frame .device:has(.assistant-chat) .route-view{height:100%;min-height:0;background:#fff}
-.phone-frame .device:has(.assistant-chat) .route-content{height:100%;overflow:visible}
-.phone-frame .device:has(.assistant-chat[data-keyboard-open="true"])>.app-scroll{bottom:var(--assistant-keyboard-inset,100px)}
-.phone-frame .device:has(.assistant-chat[data-keyboard-open="true"]) .route-view{padding-bottom:0}
-.phone-frame .device:has(.assistant-chat[data-keyboard-open="true"])>.bottom-nav,.phone-frame .device:has(.assistant-chat[data-keyboard-open="true"])>.persona-nav{display:none}
+.phone-frame .device:has(> .app-scroll .assistant-chat)>.app-scroll{overflow:hidden}
+.phone-frame .device:has(> .app-scroll .assistant-chat) .route-view{height:100%;min-height:0;background:#fff}
+.phone-frame .device:has(> .app-scroll .assistant-chat) .route-content{height:100%;overflow:visible}
+.phone-frame .device:has(> .app-scroll .assistant-chat[data-keyboard-open="true"])>.app-scroll{bottom:var(--assistant-keyboard-inset,100px)}
+.phone-frame .device:has(> .app-scroll .assistant-chat[data-keyboard-open="true"]) .route-view{padding-bottom:0}
+.phone-frame .device:has(> .app-scroll .assistant-chat[data-keyboard-open="true"])>.bottom-nav,.phone-frame .device:has(.assistant-chat[data-keyboard-open="true"])>.persona-nav{display:none}
 .assistant-chat{position:relative;display:flex;flex-direction:column;height:100%;min-height:0;background:#fff;color:#002027;font-family:'Plus Jakarta Sans',sans-serif;isolation:isolate}
 .assistant-chat button,.assistant-chat textarea{-webkit-tap-highlight-color:transparent}
 .assistant-toolbar{display:flex;align-items:center;gap:8px;min-height:47px;padding:4px 17px;flex:none}
 .assistant-identity{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;border-radius:20px;background:#e9f3ef;font-size:9px;font-weight:700;white-space:nowrap}
 .assistant-identity>svg{color:#3e8c80}
-.assistant-private{margin-left:auto;font-size:9px;color:#667b7a}
-.assistant-toolbar>button{width:35px;height:35px;display:grid;place-items:center;border-radius:50%;color:#496564}
+.assistant-toolbar>button{width:44px;height:44px;margin-inline-start:auto;display:grid;place-items:center;border-radius:50%;color:#496564}
 .assistant-toolbar>button:active{background:#e9f3ef}
 .assistant-toolbar>button:disabled{opacity:.25}
 .assistant-transcript{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:0 16px 12px;scroll-behavior:smooth}

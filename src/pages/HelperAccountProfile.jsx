@@ -5,10 +5,10 @@ import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { BrandIcon, BrandVisual } from '../components/BrandVisual.jsx';
 import HelperAvailability from '../components/HelperAvailability.jsx';
-import HelperPortrait from '../components/HelperPortrait.jsx';
+import HelperIdentityEditor, { HelperIdentityPhoto, helperRoleCharacter } from '../components/HelperIdentityEditor.jsx';
 import ProfileEditor from '../components/ProfileEditor.jsx';
 import { useApp } from '../context/ScreenContext.jsx';
-import { getHelperBookings, helperBookingGroup, serviceRate, verificationState } from '../data/helperDashboard.js';
+import { getHelperBookings, helperBookingGroup, serviceRate, updateProfessionalProfile, verificationState } from '../data/helperDashboard.js';
 import { profilePortrait } from '../data/helperPortrait.js';
 import { parseDate } from '../data/schedule.js';
 import { localDate } from '../data/workflow.js';
@@ -65,25 +65,30 @@ function ProfileRates({ app, profile }) {
   </section>;
 }
 
-function ProfileIdentity({ profile, bookings, onEdit, editing }) {
+function ProfileIdentity({ profile, bookings, onEdit, editing, onSave }) {
   const name = profile.name || 'Your helper profile';
+  const character = helperRoleCharacter(profile.profession, profile.gender);
   const completed = bookings.filter(booking => ['Completed', 'Reviewed'].includes(booking.status)).length;
   const requests = bookings.filter(booking => helperBookingGroup(booking) === 'Requests').length;
   return <section className="helper-profile-identity" aria-labelledby="helper-profile-name">
     <div className="helper-profile-identity-row">
-      <HelperPortrait name={name} photo={profilePortrait(profile)} className="helper-profile-photo" />
-      <div>
-        <span>{t("House Helper")}</span>
+      <div className="helper-profile-avatar-stack">
+        <HelperIdentityPhoto name={name} photo={profilePortrait(profile)} className="helper-profile-photo" />
+        {character && <img className="helper-profile-character" src={character.image} alt="" />}
+      </div>
+      <div className="helper-profile-name">
+        <span>{t(character?.label || 'House Helper')}</span>
         <h2 id="helper-profile-name">{t(name)}</h2>
         <p><BrandIcon name="pin" /> {t(profile.area || 'Add your service area')}</p>
       </div>
-      <button type="button" className="helper-profile-edit" aria-expanded={editing} aria-label={t("Edit profile")} onClick={onEdit}><BrandIcon name="edit" /></button>
+      <button type="button" className="helper-profile-edit" aria-expanded={editing} aria-label={t(editing ? 'Cancel editing' : 'Edit profile')} onClick={onEdit}><BrandIcon name={editing ? 'close' : 'edit'} /></button>
     </div>
     <div className="helper-profile-stats">
-      <Link to="/helper/requests"><strong>{requests}</strong><span>{t("Requests")}</span></Link>
-      <Link to="/schedule?tab=Completed"><strong>{completed}</strong><span>{t("Completed")}</span></Link>
+      <Link to="/helper/requests"><strong>{t(requests)}</strong><span>{t("Requests")}</span></Link>
+      <Link to="/schedule?tab=Completed"><strong>{t(completed)}</strong><span>{t("Completed")}</span></Link>
       <Link to="/helper/experience"><strong>{t(profile.experience ?? '—')}</strong><span>{t("Years of experience")}</span></Link>
     </div>
+    {editing && <HelperIdentityEditor profile={profile} onCancel={onEdit} onSave={onSave} />}
   </section>;
 }
 
@@ -115,15 +120,23 @@ export default function HelperAccountProfile() {
   const app = useApp();
   const location = useLocation();
   const [editing, setEditing] = useState(location.state?.editProfile === true);
+  const [editingDetails, setEditingDetails] = useState(false);
   const profile = app.workflow.helper;
   const bookings = getHelperBookings(app.bookings, profile);
-  const openEditor = () => setEditing(true);
+  const saveIdentity = changes => {
+    app.setWorkflow(current => updateProfessionalProfile(current, changes, '/assets/home-avatar.svg'));
+    setEditing(false);
+    app.setToast('Profile saved');
+  };
 
   return <main className="helper-account-profile" aria-label={t("Helper profile")}>
-    <ProfileIdentity profile={profile} bookings={bookings} onEdit={openEditor} editing={editing} />
+    <ProfileIdentity profile={profile} bookings={bookings} onEdit={() => setEditing(value=>!value)} editing={editing} onSave={saveIdentity} />
     <ProfileVerification profile={profile} />
     <ProfileRates app={app} profile={profile} />
-    <ProfileDetails profile={profile} phone={app.workflow.phone} onEdit={openEditor} />
+    <ProfileDetails profile={profile} phone={app.workflow.phone} onEdit={() => {
+      setEditing(false);
+      setEditingDetails(true);
+    }} />
     <section className="helper-profile-card" aria-labelledby="helper-settings-title">
       <div className="helper-profile-section-heading"><h2 id="helper-settings-title">{t("Professional profile")}</h2></div>
       <div className="helper-profile-links">{profileLinks.map(([title, subtitle, icon, path]) => <Link key={path} to={path}>
@@ -136,6 +149,6 @@ export default function HelperAccountProfile() {
       <Link to="/roles"><span>{t("Switch account type")}</span><BrandIcon name="chevron" /></Link>
       <button type="button" className="helper-profile-logout" onClick={app.logout}><span>{t("Log out")}</span><BrandIcon name="exit" /></button>
     </div>
-    {editing && <ProfileEditor data={profile} role="helper" onClose={() => setEditing(false)} />}
+    {editingDetails && <ProfileEditor data={profile} role="helper" entryField="email" onClose={() => setEditingDetails(false)} />}
   </main>;
 }

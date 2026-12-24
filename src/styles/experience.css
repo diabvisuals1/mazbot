@@ -89,28 +89,26 @@
 [data-node-id="2051:2426"] [data-node-id="2051:2429"]{z-index:2}
 [data-node-id="2051:2426"] .gardener-art{
   position:absolute;
-  left:0;
-  top:-31px;
-  width:131px;
-  height:136px;
+  inset: 4px 8px auto;
+  height:110px;
   z-index:1;
   pointer-events:none;
 }
 [data-node-id="2051:2426"] .gardener-can{
   position:absolute;
-  left:3px;
+  left:2px;
   top:0;
-  width:116px;
-  height:141px;
+  width:calc(100% - 12px);
+  height:105px;
   object-fit:contain;
   filter:drop-shadow(0 4px 5px #00202724);
 }
 [data-node-id="2051:2426"] .gardener-drops{
   position:absolute;
-  left:112px;
-  top:110px;
-  width:12px;
-  height:36px;
+  right:1px;
+  top:78px;
+  width:9px;
+  height:25px;
   transform:rotate(-7deg);
   opacity:.94;
 }

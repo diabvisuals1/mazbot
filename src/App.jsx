@@ -30,6 +30,7 @@ import Navigation from "./components/Navigation.jsx";
 import Dialog from "./components/Dialog.jsx";
 import LanguageSheet from "./components/LanguageSheet.jsx";
 import FilterSheet from "./components/FilterSheet.jsx";
+import FloatingAssistant from './components/FloatingAssistant.jsx';
 import { Button } from "./components/Primitives.jsx";
 import {
   Booking,
@@ -37,10 +38,10 @@ import {
   Account,
   Conversation,
   Cart,
-  CategoryPage,
 } from "./pages/JourneyPages.jsx";
 import config from "./data/controls.json";
 import catalog from "./data/catalog.json";
+import { cameraOfferId, storeProducts, storeProductsById } from './data/storeCatalog.js';
 const AccountProfile = lazy(() => import('./pages/AccountProfile.jsx'));
 const AuthPages = lazy(() => import("./pages/AuthPages.jsx"));
 const FlowPages = lazy(() => import("./pages/FlowPages.jsx"));
@@ -68,8 +69,6 @@ const Chats = lazy(() => import("./pages/Screen2051_2475.jsx"));
 const AllChats = lazy(() => import("./pages/Screen2051_2607.jsx"));
 const StoreCategories = lazy(() => import('./pages/StoreCategories.jsx'));
 const Store = lazy(() => import("./pages/StorePage.jsx"));
-const Mobility = lazy(() => import("./pages/Screen2051_2892.jsx"));
-const Equipment = lazy(() => import("./pages/Screen2051_3069.jsx"));
 const Product = lazy(() => import("./pages/ProductPage.jsx"));
 const Monitoring = lazy(() => import("./pages/MonitoringPage.jsx"));
 const AssistantChat = lazy(() => import("./pages/AssistantChat.jsx"));
@@ -98,17 +97,10 @@ const screens = [
   ["/chats", "2051:2475", 812, Chats],
   ["/chats/all", "2051:2607", 900, AllChats],
   ["/store", "2051:2752", 1254, Store],
-  ["/store/mobility", "2051:2892", 1254, Mobility],
-  ["/store/monitoring", "2051:3069", 1254, Equipment],
   ["/store/product", "2051:3241", 1254, Product],
 ];
-const fixedArtboards = new Set(['2051:1878','2051:2267','2051:2475','2051:2607','2051:2892','2051:3069']);
-const defaultProduct = {
-  key: "Monitoring Camera",
-  name: "Monitoring Camera",
-  price: 300,
-  image: "/assets/c4d8a.png",
-};
+const fixedArtboards = new Set(['2051:1878','2051:2267','2051:2475','2051:2607']);
+const defaultProduct = storeProductsById.get(cameraOfferId);
 export default function App({ launchVariant }) {
   const location = useLocation();
   const [launching, setLaunching] = useState(launchVariant != null);
@@ -280,12 +272,17 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
     "/assets/b2a63.png",
   );
   const [helperPrice, setHelperPrice] = usePersistent("helper-price", 475);
-  const [product, setProduct] = usePersistent("product", defaultProduct);
+  const [selectedProduct, setProduct] = usePersistent("product", defaultProduct);
+  const productId = location.pathname === '/store/product' ? new URLSearchParams(location.search).get('item') : null;
+  const product = storeProductsById.get(productId || selectedProduct.id)
+    ?? storeProducts.find(item => item.key === selectedProduct.key)
+    ?? defaultProduct;
   const [quantity, setQuantity] = useState(1);
-  useEffect(() => {
-    if (product.name === 'Monitoring Camera' && product.price !== 300) setProduct(p=>({...p,price:300}));
-  }, [product.name, product.price, setProduct]);
   const [addons, setAddons] = useState([]);
+  useEffect(() => {
+    setQuantity(1);
+    setAddons([]);
+  }, [productId]);
   const [category, setCategory] = useState("");
   const [savedOnly, setSavedOnly] = useState(false);
   const [onlineOnly, setOnlineOnly] = useState(false);
@@ -335,7 +332,7 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
           )
         : [...old, { ...item, quantity: q }];
     });
-    setToast(item.name + " added to cart");
+    setToast(t(item.name) + ' · ' + t('Added to cart'));
   }
   function updateCart(key, delta) {
     setCart((old) =>
@@ -406,15 +403,20 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
         break;
       }
       case "product": {
-        const p = catalog.products[c.card] || defaultProduct;
-        setProduct(p.name === "Monitoring Camera" ? defaultProduct : p);
+        const p = storeProductsById.get(c.card) || defaultProduct;
+        setProduct(p);
         setQuantity(1);
         setAddons([]);
-        navigate("/store/product");
+        navigate("/store/product?item=" + encodeURIComponent(p.id));
+        break;
+      }
+      case "store-add": {
+        const p = storeProductsById.get(c.card);
+        if (p) addCart(p);
         break;
       }
       case "buy": {
-        const p = catalog.products[c.card] || { ...defaultProduct, price: 300 };
+        const p = storeProductsById.get(c.card) || defaultProduct;
         addCart(p);
         navigate("/cart");
         break;
@@ -632,7 +634,7 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
                   <Route path="/schedule" element={<FlowPages />} />
                   <Route path="/flow/team-message/:id" element={<Conversation key={location.pathname} channelType="team" />} />
                   {isHelper && <Route path="/flow/message/:id" element={<Conversation key={location.pathname + location.search} channelType="company-booking" />} />}
-                  <Route path="/onboarding/*" element={<AuthPages/>}/>{authPaths.filter(path=>!path.startsWith('/onboarding')).map(path=><Route key={path} path={path} element={<AuthPages/>}/>)}
+                  <Route path="/onboarding/*" element={<AuthPages/>}/>{authPaths.filter(path=>!path.startsWith('/onboarding')).map(path=><Route key={path} path={path} element={<AuthPages launching={launching}/>}/>)}
                   {["/complete-profile","/roles","/flow/*","/helper/*","/company/*","/checkout","/orders","/orders/:id"].map(path=><Route key={path} path={path} element={<FlowPages/>}/>)}
                   <Route path="/account" element={<AccountProfile />} />
                   <Route path="/monitoring" element={<Monitoring />} />
@@ -646,14 +648,10 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
                     element={<Conversation key={isHelper ? location.search : "conversation"} />}
                   />
                   <Route path="/store/categories" element={<StoreCategories/>}/><Route path="/cart" element={<Cart />} />
-                  <Route
-                    path="/store/nursing"
-                    element={<CategoryPage name="Nursing supplies" />}
-                  />
-                  <Route
-                    path="/store/cleaning"
-                    element={<CategoryPage name="Cleaning supplies" />}
-                  />
+                  <Route path="/store/monitoring" element={<Store sectionId="Monitoring" />} />
+                  <Route path="/store/mobility" element={<Store sectionId="Mobility" />} />
+                  <Route path="/store/nursing" element={<Store sectionId="Nursing" />} />
+                  <Route path="/store/cleaning" element={<Store sectionId="Cleaning" />} />
                   <Route
                     path="*"
                     element={
@@ -670,6 +668,7 @@ function Workspace({ workflow, setWorkflow, bookings, setBookings, profile, setP
         </div>
         {location.pathname === "/chats" && !isHelperInbox && <ChatExpandedSheet app={app} expanded={chatListExpanded} onExpandedChange={setChatListExpanded} />}
         {!cameraPreview && !isFilters && !focusedMessages && !isWithdrawalPath(location.pathname) && !(workflow.role==='company' && isFocusedCompanyPath(location.pathname)) && ![...authPaths,"/complete-profile","/roles"].includes(location.pathname) && <Navigation arabic={arabic} />}
+        <FloatingAssistant />
         <AnimatePresence>{isFilters && <FilterSheet key="helper-filters" />}</AnimatePresence>
         <AnimatePresence>
           {toast && (
@@ -880,7 +879,7 @@ function ModalContent({ modal, app, close }) {
       <ul className="favorite-list">
         {app.saved.map((key) => (
           <li key={key}>
-            {t(catalog.products[key]?.name ||
+            {t(storeProductsById.get(key)?.name ||
               catalog.helpers[key]?.name ||
               helperDirectory.find(h=>h.id===key)?.name ||
               app.workflow.team.find(h=>h.id===key)?.name ||

@@ -169,7 +169,7 @@ export function Schedule() {
         {!app.bookings.length && (
           <p className="empty">{t("Your new requests will appear here.")}</p>
         )}
-        <Button onClick={() => navigate("/services")}>{t("Find a helper")}</Button>
+        <Button className="btn find-helper-cta" onClick={() => navigate("/services")}>{t("Find a helper")}</Button>
       </main>
     </>
   );
@@ -400,12 +400,4 @@ export function Cart() {
       </main>
     </>
   );
-}
-
-export function CategoryPage({ name }) {
- const app=useApp(), navigate=useNavigate();
- const items=name==='Nursing supplies'
- ? [{key:'Blood pressure monitor',name:'Blood pressure monitor',price:300,image:'/assets/8edef.png',description:'Monitor blood pressure at home'}]
- : [{key:'Cleaning spray bottle',name:'Cleaning spray bottle',price:150,image:'/assets/4d9d1.png',description:'A refillable spray bottle for everyday home cleaning'}];
- return <><Header title={t(name)}/><main className="new-content"><h2>{t(name)}</h2>{items.map(item=><article className="category-product" key={item.key}><img src={item.image} alt={t(item.name)}/><h3>{t(item.name)}</h3><p>{t("EGP ")}{t(item.price)}</p><Button onClick={()=>{app.setProduct(item);app.setQuantity(1);app.setAddons([]);navigate('/store/product');}}>{t("View product")}</Button></article>)}<Button secondary onClick={()=>navigate('/store')}>{t("Back to store")}</Button></main></>;
 }

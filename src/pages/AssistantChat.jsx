@@ -4,17 +4,30 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '../context/ScreenContext.jsx';
 import '../styles/assistant-chat.css';
-import { getAssistantReply, restoreAssistantMessages } from '../data/assistant.js';
+import { agentArtwork, getAssistantReply, restoreAssistantMessages } from '../data/assistant.js';
 import { getLanguage } from '../data/language.js';
+import { roleRouteRedirect } from '../data/roleAccess.js';
 
-const STORAGE = 'mazbot:home-assistant-chat:v1';
-const MASCOT = '/assets/05d09.png';
-const suggestions = [
+const MASCOT = agentArtwork;
+const ownerSuggestions = [
   { icon: 'spark', title: 'Home check-in', question: 'Give me a home check-in', tone: 'mint' },
   { icon: 'helper', title: 'Helper update', question: 'What is my helper doing?', tone: 'peach' },
   { icon: 'camera', title: 'Camera status', question: 'Are all my cameras connected?', tone: 'white' },
   { icon: 'heart', title: 'Find my match', question: 'Help me find the right helper', tone: 'white' },
 ];
+const workspaceSuggestions = {
+  helper: [
+    { title: 'Your schedule', question: 'Show my schedule', icon: 'helper', tone: 'mint' },
+    { title: 'Earnings', question: 'Show my earnings', icon: 'spark', tone: 'peach' },
+    { title: 'Messages', question: 'Show my messages', icon: 'heart', tone: 'white' },
+  ],
+  company: [
+    { title: 'Booking Requests', question: 'Show my booking requests', icon: 'spark', tone: 'mint' },
+    { title: 'My Helpers', question: 'Show my team', icon: 'helper', tone: 'peach' },
+    { title: 'Company Messages', question: 'Show my messages', icon: 'heart', tone: 'white' },
+  ],
+  guest: [{ title: 'Choose your role', question: 'Help me get started', icon: 'helper', tone: 'mint' }],
+};
 
 function Icon({ name, ...props }) {
   const paths = {
@@ -30,17 +43,23 @@ function Icon({ name, ...props }) {
   return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" data-directional-icon={name === 'arrow' ? '' : undefined} aria-hidden="true" {...props}>{paths[name] || paths.spark}</svg>;
 }
 
-function readMessages(app) {
-  try { return restoreAssistantMessages(JSON.parse(localStorage.getItem(STORAGE)), app); }
+function readMessages(app, storageKey) {
+  try { return restoreAssistantMessages(JSON.parse(localStorage.getItem(storageKey)), app); }
   catch { return []; }
 }
 
-export default function AssistantChat() {
+export default function AssistantChat({ scope, onNavigate }) {
   const app = useApp(), navigate = useNavigate(), location = useLocation(), reduced = useReducedMotion();
+  const persona = scope || app.workflow.role;
+  const isOwner = persona === 'owner';
+  const account = isOwner ? app.profile : app.workflow[persona];
+  const storageKey = 'mazbot:assistant-chat:v2:' + persona + ':' + (account?.id ?? 'local');
+  const assistantContext = { ...app, assistantScope: persona };
+  const suggestions = isOwner ? ownerSuggestions : workspaceSuggestions[persona] || workspaceSuggestions.guest;
   const [messages, setMessages] = useState(() => {
-    const saved = readMessages(app), pending = saved.at(-1);
+    const saved = readMessages(assistantContext, storageKey), pending = saved.at(-1);
     // Complete a local reply if navigation interrupted its presentation delay.
-    return pending?.role === 'user' ? [...saved, { id: pending.id + '-reply', role: 'assistant', ...getAssistantReply(pending.text, app) }].slice(-40) : saved;
+    return pending?.role === 'user' ? [...saved, { id: pending.id + '-reply', role: 'assistant', ...getAssistantReply(pending.text, assistantContext) }].slice(-40) : saved;
   });
   const [draft, setDraft] = useState(() => typeof location.state?.prompt === 'string' ? location.state.prompt.slice(0, 600) : '');
   const [thinking, setThinking] = useState(false);
@@ -48,13 +67,13 @@ export default function AssistantChat() {
   const [showLatest, setShowLatest] = useState(false);
   const [keyboardOpen, setKeyboardOpen] = useState(false);
   const listRef = useRef(null), fieldRef = useRef(null), timerRef = useRef(null), clearRef = useRef(null), cancelRef = useRef(null), busyRef = useRef(false), dialogWasOpen = useRef(false);
-  const devices = app.workflow.devices || [], online = devices.filter(d => d.online).length;
+  const devices = isOwner ? app.workflow.devices || [] : [], online = devices.filter(d => d.online).length;
   const locale = getLanguage().code;
 
-  useEffect(() => { try { localStorage.setItem(STORAGE, JSON.stringify(messages)); } catch {} }, [messages]);
+  useEffect(() => { try { localStorage.setItem(storageKey, JSON.stringify(messages)); } catch {} }, [messages, storageKey]);
   useEffect(() => {
     setMessages(current => current.some(message => message.role === 'assistant' && (message.locale || 'en') !== locale)
-      ? restoreAssistantMessages(current, app) : current);
+      ? restoreAssistantMessages(current, assistantContext) : current);
   }, [locale]);
   useEffect(() => { if (typeof location.state?.prompt === 'string') setDraft(location.state.prompt.slice(0, 600)); }, [location.key]);
   useEffect(() => () => { clearTimeout(timerRef.current); busyRef.current = false; }, []);
@@ -111,28 +130,36 @@ export default function AssistantChat() {
     setMessages(old => [...old, { id, role: 'user', text: question }].slice(-40));
     setDraft(''); setThinking(true); setShowLatest(false);
     timerRef.current = setTimeout(() => {
-      setMessages(old => [...old, { id: id + '-reply', role: 'assistant', ...getAssistantReply(question, app) }].slice(-40));
+      setMessages(old => [...old, { id: id + '-reply', role: 'assistant', ...getAssistantReply(question, assistantContext) }].slice(-40));
       setThinking(false); busyRef.current = false;
     }, reduced ? 200 : 650);
+  }
+  function follow(to) {
+    if (roleRouteRedirect(new URL(to, 'https://mazbot.local'), app.workflow, app.bookings)) return;
+    onNavigate?.();
+    navigate(to);
   }
   function dismissClear() { setConfirmClear(false); }
   function clearChat() { clearTimeout(timerRef.current); busyRef.current = false; setThinking(false); setMessages([]); setShowLatest(false); setDraft(''); dismissClear(); }
 
-  return <main className="assistant-chat" data-keyboard-open={keyboardOpen ? 'true' : undefined} aria-label={t("Mazbot home assistant")}>
-    <div className="assistant-toolbar" inert={confirmClear} aria-hidden={confirmClear || undefined}><span className="assistant-identity"><Icon name="spark" width="12" height="12"/>{t("Mazbot AI")}</span><span className="assistant-private">{t("Just you & Mazbot")}</span><button ref={clearRef} type="button" aria-label={t("Start a new conversation")} disabled={!messages.length} onClick={() => setConfirmClear(true)}><Icon name="reset"/></button></div>
+  return <main className="assistant-chat" data-keyboard-open={keyboardOpen ? 'true' : undefined} aria-label={t('AI ASSISTANT')}>
+    {(!onNavigate || messages.length > 0) && <div className="assistant-toolbar" inert={confirmClear} aria-hidden={confirmClear || undefined}>
+      {!onNavigate && <span className="assistant-identity"><Icon name="spark" width="12" height="12"/>{t("Mazbot AI")}</span>}
+      <button ref={clearRef} type="button" aria-label={t("Start a new conversation")} disabled={!messages.length} onClick={() => setConfirmClear(true)}><Icon name="reset"/></button>
+    </div>}
     <div className="assistant-transcript" inert={confirmClear} aria-hidden={confirmClear || undefined} ref={listRef} onScroll={e => { const el = e.currentTarget; setShowLatest(el.scrollHeight - el.scrollTop - el.clientHeight > 100); }}>
       {messages.length === 0 ? <div className="assistant-welcome">
-        <section className="assistant-intro"><div className="assistant-intro-copy"><span>{t("YOUR HOME, IN THE KNOW")}</span><h2>{t("A little peace")}<br/>{t("of mind.")}</h2><p>{t("Ask away.")}<br/>{t("I’m here for your home.")}</p></div><div className="assistant-mascot-halo" aria-hidden="true"/><motion.img className="assistant-mascot" src={MASCOT} alt={t("Mazbot, your friendly home assistant")} animate={reduced ? {} : { y: [0, -5, 0], rotate: [0, -2, 0] }} transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}/><span className="assistant-spark" aria-hidden="true">✦</span></section>
-        <button className="assistant-home-context" onClick={() => send('Give me a home check-in')}><span className="assistant-context-icon"><Icon name="camera"/></span><span><strong>{t("Your home, at a glance")}</strong><small>{online}{t(" of ")}{t(devices.length)}{t(" cameras online ")}<span>·</span>{t(" Your home")}</small></span><Icon name="arrow"/></button>
+        <section className="assistant-intro"><div className="assistant-intro-copy"><span>{t('Mazbot AI')}</span><h2>{t('How can I help?')}</h2><p>{t('Ask me about Mazbot.')}</p></div><div className="assistant-mascot-halo" aria-hidden="true"/><motion.img className="assistant-mascot" src={MASCOT} alt="" animate={reduced ? {} : { y: [0, -5, 0], rotate: [0, -2, 0] }} transition={{ duration: 4, repeat: Infinity, ease: 'easeInOut' }}/></section>
+        {isOwner && <button className="assistant-home-context" onClick={() => send('Give me a home check-in')}><span className="assistant-context-icon"><Icon name="camera"/></span><span><strong>{t("Your home, at a glance")}</strong><small>{t(online)}{t(" of ")}{t(devices.length)}{t(" cameras online ")}<span>·</span>{t(" Your home")}</small></span><Icon name="arrow"/></button>}
         <div className="assistant-suggestion-heading"><h3>{t("Where shall we start?")}</h3><span>{t("Made for your day")}</span></div>
         <div className="assistant-suggestions">{suggestions.map(item => <motion.button key={item.title} className={'assistant-suggestion ' + item.tone} whileTap={reduced ? undefined : { scale: .97 }} onClick={() => send(item.question)}><Icon name={item.icon}/><span>{t(item.title)}</span><Icon name="arrow" width="16" height="16"/></motion.button>)}</div>
       </div> : <>
-        <p className="assistant-conversation-date">{t("Your home conversation")}</p>
+        <p className="assistant-conversation-date">{t('Conversation')}</p>
         <div className="assistant-message-list" role="log" aria-label={t("Conversation")} aria-live="polite" aria-relevant="additions">
           {messages.map(message => <motion.article key={message.id} className={'assistant-message is-' + message.role} initial={reduced ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: .22 }}>
-            {message.role === 'assistant' && <div className="assistant-author"><img src={MASCOT} alt=""/><span>Mazbot <small>{t("YOUR HOME COMPANION")}</small></span></div>}
+            {message.role === 'assistant' && <div className="assistant-author"><img src={MASCOT} alt=""/><span>Mazbot</span></div>}
             <div className="assistant-bubble">{message.role === 'assistant' && message.tag && <span className="assistant-answer-label"><Icon name="spark" width="13" height="13"/>{t(message.tag)}</span>}<p dir="auto">{message.text}</p></div>
-            {!!message.actions?.length && <div className="assistant-answer-actions">{message.actions.map(action => <button key={action.to} onClick={() => navigate(action.to)}><span className="assistant-action-icon"><Icon name={action.icon}/></span><span><strong>{t(action.label)}</strong><small>{t(action.detail)}</small></span><Icon name="arrow" width="17" height="17"/></button>)}</div>}
+            {!!message.actions?.length && <div className="assistant-answer-actions">{message.actions.map(action => <button key={action.to} onClick={() => follow(action.to)}><span className="assistant-action-icon"><Icon name={action.icon}/></span><span><strong>{t(action.label)}</strong><small>{t(action.detail)}</small></span><Icon name="arrow" width="17" height="17"/></button>)}</div>}
           </motion.article>)}
           {thinking && <div className="assistant-thinking" role="status"><img src={MASCOT} alt=""/><span>{t("Putting it together")}<span className="assistant-thinking-dots"><i/><i/><i/></span></span></div>}
         </div>
@@ -140,7 +167,7 @@ export default function AssistantChat() {
       </>}
     </div>
     {showLatest && messages.length > 0 && <button className="assistant-latest" inert={confirmClear} aria-hidden={confirmClear || undefined} onClick={() => { listRef.current?.scrollTo({ top: listRef.current.scrollHeight, behavior: reduced ? 'instant' : 'smooth' }); setShowLatest(false); }}>{t("Latest message ")}<span>↓</span></button>}
-    <form className="assistant-composer" inert={confirmClear} aria-hidden={confirmClear || undefined} onSubmit={e => { e.preventDefault(); send(); }}><div className="assistant-input-wrap"><textarea ref={fieldRef} aria-label={t("Message Mazbot")} placeholder={t("Ask me about your home…")} value={draft} maxLength={600} rows={1} enterKeyHint="send" onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }} /><motion.button type="submit" aria-label={t(thinking ? 'Preparing answer' : 'Send message')} disabled={!draft.trim() || thinking} whileTap={reduced ? undefined : { scale: .9 }}><Icon name="send"/></motion.button></div>{draft.length > 500 && <span className="assistant-character-count">{t(draft.length)}/600</span>}</form>
-    <AnimatePresence>{confirmClear && <motion.div className="assistant-confirm-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={dismissClear}><section role="alertdialog" aria-modal="true" aria-labelledby="assistant-reset-title" aria-describedby="assistant-reset-description" className="assistant-confirm" onClick={e => e.stopPropagation()} onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); dismissClear(); } if (e.key === 'Tab') { const buttons = [...e.currentTarget.querySelectorAll('button')]; const current = buttons.indexOf(document.activeElement); e.preventDefault(); buttons[(current + (e.shiftKey ? buttons.length - 1 : 1)) % buttons.length]?.focus(); } }}><img src={MASCOT} alt=""/><h2 id="assistant-reset-title">{t("A fresh conversation?")}</h2><p id="assistant-reset-description">{t("This conversation will be cleared. Ready for a fresh start?")}</p><button onClick={clearChat}>{t("Start fresh ")}<Icon name="spark"/></button><button ref={cancelRef} className="assistant-confirm-cancel" onClick={dismissClear}>{t("Keep this conversation")}</button></section></motion.div>}</AnimatePresence>
+    <form className="assistant-composer" inert={confirmClear} aria-hidden={confirmClear || undefined} onSubmit={e => { e.preventDefault(); send(); }}><div className="assistant-input-wrap"><textarea ref={fieldRef} aria-label={t("Message Mazbot")} placeholder={t("Ask me about Mazbot…")} value={draft} maxLength={600} rows={1} enterKeyHint="send" onChange={e => setDraft(e.target.value)} onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); } }} /><motion.button type="submit" aria-label={t(thinking ? 'Preparing answer' : 'Send message')} disabled={!draft.trim() || thinking} whileTap={reduced ? undefined : { scale: .9 }}><Icon name="send"/></motion.button></div>{draft.length > 500 && <span className="assistant-character-count">{t(draft.length)}/600</span>}</form>
+    <AnimatePresence>{confirmClear && <motion.div className="assistant-confirm-backdrop" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={dismissClear}><section role="alertdialog" aria-modal="true" aria-labelledby="assistant-reset-title" aria-describedby="assistant-reset-description" className="assistant-confirm" onClick={e => e.stopPropagation()} onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); dismissClear(); } if (e.key === 'Tab') { const buttons = [...e.currentTarget.querySelectorAll('button')]; const current = buttons.indexOf(document.activeElement); e.preventDefault(); buttons[(current + (e.shiftKey ? buttons.length - 1 : 1)) % buttons.length]?.focus(); } }}><img src={MASCOT} alt=""/><h2 id="assistant-reset-title">{t("A fresh conversation?")}</h2><p id="assistant-reset-description">{t("This conversation will be cleared. Ready for a fresh start?")}</p><button onClick={clearChat}>{t("Start fresh ")}<Icon name="spark"/></button><button ref={cancelRef} className="assistant-confirm-cancel" onClick={dismissClear}>{t("Keep this conversation")}</button></section></motion.div>}</AnimatePresence>
   </main>;
 }

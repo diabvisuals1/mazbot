@@ -2,7 +2,7 @@ import { asciiDigits, inlineDirection, t } from "../data/messages.js";
 import React,{useEffect,useRef,useState} from 'react';
 import {useLocation,useNavigate} from 'react-router-dom';
 import {useApp} from '../context/ScreenContext.jsx';
-import Welcome from './auth/2140-2420.jsx';
+import SplashScreen from './auth/SplashScreen.jsx';
 import On1 from './auth/2140-2443.jsx';
 import On2 from './auth/2140-2527.jsx';
 import On3 from './auth/2140-2563.jsx';
@@ -13,10 +13,10 @@ import Verify from './auth/2140-2666.jsx';
 import '../styles/auth-design.css';
 import '../styles/auth.css';
 
-const screens={'/start':[Welcome,2420],'/onboarding':[On1,2443],'/onboarding/2':[On2,2527],'/onboarding/3':[On3,2563],'/auth':[Login,2704],'/signup':[Signup,2616],'/forgot-password':[Forgot,2756],'/verify':[Verify,2666]};
+const screens={'/start':[SplashScreen,2420],'/onboarding':[On1,2443],'/onboarding/2':[On2,2527],'/onboarding/3':[On3,2563],'/auth':[Login,2704],'/signup':[Signup,2616],'/forgot-password':[Forgot,2756],'/verify':[Verify,2666]};
 export const authPaths=Object.keys(screens);
-export default function AuthPages(){const {pathname}=useLocation();return <AuthScreen key={pathname.startsWith('/onboarding')?'onboarding':pathname} page={pathname}/>;}
-function AuthScreen({page}){
+export default function AuthPages({ launching = false }){const {pathname}=useLocation();return <AuthScreen key={pathname.startsWith('/onboarding')?'onboarding':pathname} page={pathname} launching={launching}/>;}
+function AuthScreen({page, launching}){
  const app=useApp(),go=useNavigate(),host=useRef(null);
  const [showPassword,setShowPassword]=useState(false),[digits,setDigits]=useState(Array(6).fill('')),[seconds,setSeconds]=useState(29),[dialog,setDialog]=useState(''),[error,setError]=useState('');
  const [Screen,id]=screens[page]||screens['/start'];
@@ -44,5 +44,5 @@ function AuthScreen({page}){
   app.setToast('Verification code: 123456');go('/verify');
  }
  const ui={page,root:`2140:${id}`,phone:app.workflow.phone,go,submit,showPassword,togglePassword:()=>setShowPassword(s=>!s),digits,changeDigit,keyDigit,pasteCode,seconds,setDialog,resend:()=>{setSeconds(29);app.setToast('Verification code: 123456');}};
- return <main className="auth-page" ref={host} onPointerDown={swipeStart} onPointerUp={swipeEnd} onPointerCancel={()=>{swipe.current=null}}>{t(page.startsWith('/onboarding')?Screen({ui}):<Screen ui={ui}/>)}{error&&<div className="auth-error" role="alert"><span>{t(error)}</span><button onClick={()=>setError('')} aria-label={t("Dismiss error")}>×</button></div>}{dialog&&<div className="auth-dialog-backdrop"><section className="auth-dialog" role="dialog" aria-modal="true" aria-label={t(dialog==='reset'?'Reset password':'Terms and privacy')}><button className="auth-dialog-close" onClick={()=>setDialog('')} aria-label={t("Close")}>×</button>{dialog==='terms'?<><h2>{t("Terms & Privacy Policy")}</h2><p>{t("Keep your contact details up to date. You can edit your profile, service preferences and account settings from Profile.")}</p><button className="auth-dialog-action" onClick={()=>setDialog('')}>{t("Back to sign up")}</button></>:<form onSubmit={e=>{e.preventDefault();patch({authIntent:null,verified:true});app.setToast('Ready to sign in.');go('/auth');}}><h2>{t("Choose a new password")}</h2><label>{t("New password")}<input type="password" name="password" autoComplete="new-password" minLength={6} required/></label><p>{t("Use at least 6 characters.")}</p><button className="auth-dialog-action" type="submit">{t("Return to login")}</button></form>}</section></div>}</main>;
+ return <main className="auth-page" ref={host} onPointerDown={swipeStart} onPointerUp={swipeEnd} onPointerCancel={()=>{swipe.current=null}}>{t(page.startsWith('/onboarding')?Screen({ui}):<Screen ui={ui} active={!launching}/>)}{error&&<div className="auth-error" role="alert"><span>{t(error)}</span><button onClick={()=>setError('')} aria-label={t("Dismiss error")}>×</button></div>}{dialog&&<div className="auth-dialog-backdrop"><section className="auth-dialog" role="dialog" aria-modal="true" aria-label={t(dialog==='reset'?'Reset password':'Terms and privacy')}><button className="auth-dialog-close" onClick={()=>setDialog('')} aria-label={t("Close")}>×</button>{dialog==='terms'?<><h2>{t("Terms & Privacy Policy")}</h2><p>{t("Keep your contact details up to date. You can edit your profile, service preferences and account settings from Profile.")}</p><button className="auth-dialog-action" onClick={()=>setDialog('')}>{t("Back to sign up")}</button></>:<form onSubmit={e=>{e.preventDefault();patch({authIntent:null,verified:true});app.setToast('Ready to sign in.');go('/auth');}}><h2>{t("Choose a new password")}</h2><label>{t("New password")}<input type="password" name="password" autoComplete="new-password" minLength={6} required/></label><p>{t("Use at least 6 characters.")}</p><button className="auth-dialog-action" type="submit">{t("Return to login")}</button></form>}</section></div>}</main>;
 }

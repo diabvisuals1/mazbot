@@ -2,7 +2,7 @@ import { bookingHelperPortrait } from './helperPortrait.js';
 
 const fallbackVisit = {
   helperName: 'Souad Ibrahim', image: '/assets/e91be.png', service: 'Cleaning',
-  status: 'In progress', startLabel: '10:05 AM', endLabel: '11:30 AM',
+  status: 'In progress', startLabel: '11:30 AM', endLabel: '1:30 PM',
   roomId: 'living', roomName: 'Living Room', activity: 'Tidying the living room',
   isDemo: true, bookingId: null, progressIndex: 3, dateLabel: '', sourceLabel: 'Sample visit',
 };

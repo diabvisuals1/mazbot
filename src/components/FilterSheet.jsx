@@ -6,12 +6,23 @@ import { motion, useDragControls, useReducedMotion } from "motion/react";
 import { useApp } from "../context/ScreenContext.jsx";
 import { Button, Field } from "./Primitives.jsx";
 import { services, localDate, discoveryHelpers, matchesHelper, normalizeService } from "../data/workflow.js";
+import { canDiscoverHelper, nationalityKey } from "../data/helperDashboard.js";
 export default function FilterSheet() {
   const ref = useRef(null),dragControls=useDragControls(),reduced=useReducedMotion();
   const app = useApp();
   const navigate = useNavigate();
   const [draft, setDraft] = useState(app.filters);
-  const matches=discoveryHelpers(app.workflow).filter(h=>matchesHelper(h,draft) &&
+  const directory = discoveryHelpers(app.workflow);
+  const nationalities = new Map();
+  for (const helper of directory) {
+    const key = nationalityKey(helper.nationality);
+    if (key && canDiscoverHelper(helper) && helper.active !== false && !nationalities.has(key)) {
+      nationalities.set(key, helper.nationality.trim());
+    }
+  }
+  const nationality = nationalityKey(draft.nationality);
+  if (nationality && !nationalities.has(nationality)) nationalities.set(nationality, draft.nationality);
+  const matches=directory.filter(h=>matchesHelper(h,draft) &&
     (!draft.date || !draft.time || app.checkAppointment({helper:h.name,helperId:h.id},draft,h))).length;
   const set = (key, value) => setDraft((v) => ({ ...v, [key]: value }));
   useEffect(() => {
@@ -136,6 +147,15 @@ export default function FilterSheet() {
               value={draft.budget}
               onChange={(e) => set("budget", +e.target.value)}
             />
+          </label>
+          <label className="field">
+            <span>{t('Nationality')}</span>
+            <select value={nationality} onChange={event => set('nationality', event.target.value)}>
+              <option value="">{t('Any nationality')}</option>
+              {[...nationalities].sort((a, b) => t(a[1]).localeCompare(t(b[1]))).map(([key, label]) =>
+                <option key={key} value={key}>{t(label)}</option>
+              )}
+            </select>
           </label>
           <label className="field">
             <span>{t("Minimum rating")}</span>

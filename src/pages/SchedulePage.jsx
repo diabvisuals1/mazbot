@@ -213,7 +213,7 @@ function ScheduleEmpty({ helper, work, showRequests }) {
     <p>{t(helper ? (unavailable ? 'You’re unavailable on this day.' : 'Your confirmed bookings will appear here.') : 'Your upcoming services will appear here.')}</p>
     {helper && unavailable ? <Link className="schedule-action" to="/helper/rates">{t("Manage Availability")}</Link>
       : helper ? <button className="schedule-action" type="button" onClick={showRequests}>{t("View Requests")}</button>
-        : <Link className="schedule-action" to="/services">{t("Find a Helper")}</Link>}
+        : <Link className="schedule-action schedule-action--find" to="/services">{t("Find a Helper")}</Link>}
   </section>;
 }
 

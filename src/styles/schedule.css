@@ -482,6 +482,8 @@
   font-weight: 800;
 }
 
+.schedule-action--find { background: var(--peach); color: var(--dark-petrol); }
+
 @media (prefers-reduced-motion: reduce) {
   .schedule-gap-chevron { transition: none; }
 }

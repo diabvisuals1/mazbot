@@ -1808,4 +1808,275 @@ Method|الطريقة
 Clean the kitchen counters and dust the living room.|نضّف رخامة المطبخ وامسح تراب غرفة المعيشة.
 Requests for your team will appear here.|طلبات فريقك هتظهر هنا.
 Try a different status to see more requests.|جرّب حالة مختلفة عشان تشوف طلبات أكتر.
+Monitoring equipment for babies, older adults and home safety.|معدات لمتابعة الأطفال وكبار السن وأمان البيت.
+Monitoring group|نوع المراقبة
+Find the right equipment|اختار المعدات المناسبة
+Show results|اعرض النتائج
+Monitoring products|منتجات المراقبة
+More monitoring equipment|معدات مراقبة تانية
+Featured picks|منتجات مختارة
+Best price|أفضل سعر
+Baby Care|رعاية الأطفال
+Elderly Care|رعاية كبار السن
+Home Safety|أمان البيت
+Baby Video Monitor|كاميرا مراقبة الأطفال
+Audio Baby Monitor|جهاز مراقبة الأطفال بالصوت
+Smart Baby Sock|شراب ذكي للأطفال
+Baby Breathing Monitor|جهاز متابعة تنفّس الأطفال
+Smart Nursery Thermometer|ترمومتر ذكي لغرفة الطفل
+Baby Sleep Tracker|جهاز متابعة نوم الطفل
+Emergency SOS Button|زر استغاثة للطوارئ
+Fall Detection Watch|ساعة رصد السقوط
+GPS Tracking Bracelet|إسورة تتبّع GPS
+Bed Exit Alarm|جهاز تنبيه عند مغادرة السرير
+Wireless Caregiver Pager|جهاز نداء لاسلكي لمقدّم الرعاية
+Smart Medication Dispenser|موزّع أدوية ذكي
+SOS Smartwatch|ساعة ذكية للاستغاثة
+Smart Door Sensor|حسّاس باب ذكي
+Motion Sensor|حسّاس حركة
+Motion Detector|كاشف حركة
+Water Leak Detector|حسّاس تسرّب المياه
+Smoke Detector|كاشف دخان
+Smart Doorbell|جرس باب ذكي
+Smart Door Lock|قفل باب ذكي
+Part of the MAZBOT monitoring equipment collection.|من مجموعة معدات المراقبة في مظبوط.
+Check the full product specifications before purchasing.|راجع مواصفات المنتج بالكامل قبل الشراء.
+Added to cart|اتضاف للسلة
+Wheelchairs & transport|الكراسي المتحركة والتنقّل
+Walking aids|وسائل المساعدة على المشي
+Accessibility equipment|تجهيزات سهولة الوصول
+Bathroom assistance|مساعدات الحمّام
+Bed & transfer assistance|مساعدات السرير والانتقال
+Wheelchair accessories|إكسسوارات الكراسي المتحركة
+Mobility aid type|نوع وسيلة الحركة
+More mobility aids|وسائل حركة تانية
+Shop by type|تسوّق حسب النوع
+Support for everyday movement|دعم للحركة كل يوم
+View wheelchair|شوف الكرسي المتحرك
+Manual Wheelchair|كرسي متحرك يدوي
+Electric Wheelchair|كرسي متحرك كهربائي
+Folding Wheelchair|كرسي متحرك قابل للطي
+Transport Chair|كرسي نقل
+Mobility Scooter|سكوتر مساعد على الحركة
+Standard Walker|مشاية ثابتة
+Rollator Walker with Seat|مشاية بعجل ومقعد
+Folding Walking Cane|عصاية مشي قابلة للطي
+Quad Cane|عصاية مشي بأربع قواعد
+Underarm Crutches|عكازات تحت الإبط
+Forearm Crutches|عكازات الساعد
+Portable Wheelchair Ramp|منحدر متنقّل للكراسي المتحركة
+Threshold Ramp|منحدر لعتبة الباب
+Stair Lift|كرسي صعود السلم
+Adjustable Grab Bars|مقابض مساعدة قابلة للتعديل
+Doorway Support Handles|مقابض مساعدة عند الباب
+Shower Chair|كرسي للاستحمام
+Bath Transfer Bench|مقعد للانتقال لحوض الاستحمام
+Raised Toilet Seat|مقعد مرحاض مرتفع
+Commode Chair|كرسي مرحاض متنقّل
+Toilet Safety Frame|إطار دعم للمرحاض
+Bed Safety Rail|حاجز أمان للسرير
+Bed Safety Rails|حواجز أمان للسرير
+Patient Transfer Belt|حزام للمساعدة في نقل المريض
+Patient Lifting Hoist|رافعة لنقل المريض
+Transfer Board|لوح للمساعدة على الانتقال
+Swivel Seat Cushion|وسادة مقعد دوّارة
+Standing Assistance Frame|إطار للمساعدة على الوقوف
+Pressure Relief Cushion|وسادة لتخفيف الضغط
+Wheelchair Storage Bag|حقيبة تخزين للكرسي المتحرك
+Adjustable Footrests|مساند قدم قابلة للتعديل
+Wheelchair Tray|صينية للكرسي المتحرك
+Wheelchair Cup Holder|حامل أكواب للكرسي المتحرك
+Make everyday access easier|سهّل الحركة اليومية
+A ramp for planning easier access around the home. Check the entrance and available space to find a suitable fit.|منحدر يسهّل الوصول للبيت. راجع مقاسات المدخل والمساحة المتاحة قبل الاختيار.
+Home access|دخول البيت
+Entrance planning|تجهيز المدخل
+Confirm dimensions, load capacity, material and suitability for your mobility equipment before purchasing.|اتأكد من المقاسات والحمولة والخامة وإن المنحدر مناسب لمعدات الحركة عندك قبل الشراء.
+Part of the MAZBOT mobility aids collection.|من مجموعة وسائل المساعدة على الحركة في مظبوط.
+A smarter home|بيت أذكى
+Mobility|مساعدات الحركة
+Any nationality|أي جنسية
+Egyptian|مصرية
+Room setup|تجهيز الغرفة
+Private room available|غرفة خاصة متاحة
+Room to be arranged|الغرفة لسه هتتجهّز
+Room details (optional)|تفاصيل الغرفة (اختياري)
+Bed, storage or bathroom access|السرير أو مساحة التخزين أو الوصول للحمّام
+Cleaning tools|أدوات التنضيف
+Mops & floor cleaning|مماسح وتنضيف الأرضيات
+Cleaning equipment|أجهزة التنضيف
+Cleaning products|منظفات
+Laundry & fabric care|الغسيل والعناية بالأقمشة
+Protective supplies|مستلزمات الحماية
+Cleaning organization|تنظيم أدوات التنضيف
+Cleaning kits|أطقم التنضيف
+Cleaning supply type|نوع مستلزمات التنضيف
+More cleaning supplies|مستلزمات تنضيف تانية
+A cleaner home starts here|بيتك أنضف من هنا
+View cleaning kit|شوف طقم التنضيف
+Part of the MAZBOT cleaning supplies collection.|من مجموعة مستلزمات التنضيف في مظبوط.
+Microfiber Cloth Set|طقم فوط مايكروفايبر
+Cleaning Sponge Set|طقم إسفنج للتنضيف
+Scrubbing Brush|فرشة للفرك
+Floor Squeegee|مسّاحة أرضيات
+Broom and Dustpan Set|طقم مكنسة وجاروف
+Extendable Feather Duster|منفضة تراب بذراع قابلة للتمديد
+Window Cleaning Kit|طقم تنضيف الشبابيك
+Spin Mop and Bucket|ممسحة دوّارة بجردل
+Spray Mop|ممسحة ببخاخ
+Flat Microfiber Mop|ممسحة مسطّحة مايكروفايبر
+Steam Mop|ممسحة بالبخار
+Floor Scrubbing Brush|فرشة لفرك الأرضيات
+Collapsible Cleaning Bucket|جردل تنضيف قابل للطي
+Cordless Vacuum Cleaner|مكنسة كهربائية لاسلكية
+Robot Vacuum Cleaner|مكنسة روبوت
+Handheld Vacuum Cleaner|مكنسة كهربائية يدوية
+Carpet Cleaning Machine|ماكينة تنضيف السجاد
+Portable Steam Cleaner|جهاز تنضيف متنقّل بالبخار
+Electric Scrubbing Brush|فرشة فرك كهربائية
+Mattress Vacuum Cleaner|مكنسة كهربائية للمراتب
+Multipurpose Cleaner|منظف متعدد الاستخدامات
+Glass Cleaner|منظف الزجاج
+Floor Cleaner|منظف الأرضيات
+Kitchen Degreaser|مزيل دهون المطبخ
+Bathroom Cleaner|منظف الحمّام
+Disinfectant Spray|بخاخ مطهّر
+Furniture Polish|ملمّع الأثاث
+Carpet Stain Remover|مزيل بقع السجاد
+Laundry Detergent|منظف غسيل
+Fabric Softener|منعّم الأقمشة
+Laundry Basket|سلّة غسيل
+Folding Drying Rack|منشر غسيل قابل للطي
+Garment Steamer|مكواة بخار للملابس
+Lint Roller|رول إزالة الوبر
+Rubber Cleaning Gloves|جوانتيات تنضيف مطّاط
+Waterproof Cleaning Apron|مريلة تنضيف مقاومة للمياه
+Disposable Face Masks|كمّامات للاستخدام مرة واحدة
+Disposable Shoe Covers|أغطية أحذية للاستخدام مرة واحدة
+Protective Goggles|نظّارة حماية
+Cleaning Supply Caddy|حامل أدوات التنضيف
+Professional Cleaning Trolley|عربة أدوات تنضيف احترافية
+Refillable Spray Bottle|بخاخ قابل لإعادة التعبئة
+Wall-Mounted Mop Holder|حامل مماسح للحيطة
+Waste Sorting Bin|سلّة لفرز المخلفات
+Garbage Bag Rolls|رولات أكياس قمامة
+Basic Cleaning Kit|طقم التنضيف الأساسي
+Deep Cleaning Kit|طقم التنضيف العميق
+Kitchen Cleaning Kit|طقم تنضيف المطبخ
+Bathroom Cleaning Kit|طقم تنضيف الحمّام
+Move-In Cleaning Kit|طقم تنضيف البيت الجديد
+Professional Housekeeping Kit|طقم تنضيف منزلي احترافي
+Medical equipment|أجهزة طبية
+Nursing essentials|أساسيات التمريض
+First aid & wound care|الإسعافات الأولية والعناية بالجروح
+Patient & elderly care|رعاية المرضى وكبار السن
+Bedside equipment|معدات بجانب السرير
+Nursing uniforms|زي التمريض
+Nursing supply type|نوع مستلزمات التمريض
+More nursing supplies|مستلزمات تمريض تانية
+Everyday care essentials|أساسيات الرعاية اليومية
+View nursing bag|شوف شنطة التمريض
+Part of the MAZBOT nursing supplies collection.|من مجموعة مستلزمات التمريض في مظبوط.
+Stethoscope|سماعة طبيب
+Digital Blood Pressure Monitor|جهاز قياس الضغط الرقمي
+Digital Thermometer|ترمومتر رقمي
+Infrared Forehead Thermometer|ترمومتر للجبهة بالأشعة تحت الحمراء
+Pulse Oximeter|جهاز قياس نسبة الأكسجين في الدم
+Blood Glucose Meter|جهاز قياس سكر الدم
+Nebulizer|جهاز جلسات الاستنشاق
+Oxygen Concentrator|جهاز تركيز الأكسجين
+Professional Nursing Bag|شنطة تمريض احترافية
+Medical Scissors|مقص طبي
+Medical Penlight|كشاف طبي صغير
+Medicine Organizer|منظّم أدوية
+Pill Cutter|قطّاعة أقراص
+Medical Instrument Tray|صينية أدوات طبية
+First Aid Kit|شنطة إسعافات أولية
+Sterile Gauze Pads|قطع شاش معقّمة
+Adhesive Bandages|لاصقات جروح
+Elastic Bandages|أربطة ضاغطة مرنة
+Medical Tape|شريط لاصق طبي
+Antiseptic Wipes|مناديل مطهّرة
+Wound Dressing Kit|طقم غيار جروح
+Disposable Medical Gloves|قفازات طبية للاستخدام مرة واحدة
+Surgical Masks|كمّامات جراحية
+Face Shield|واقي الوجه
+Disposable Medical Gown|رداء طبي للاستخدام مرة واحدة
+Hand Sanitizer|معقّم اليدين
+Adult Diapers|حفاضات للكبار
+Disposable Underpads|مفارش ماصّة للاستخدام مرة واحدة
+Waterproof Mattress Protector|واقي مرتبة مقاوم للمياه
+Patient Cleansing Wipes|مناديل لتنظيف المرضى
+Bedpan|وعاء قضاء الحاجة للسرير
+Portable Urinal|مبولة متنقّلة
+Medical Wedge Pillow|وسادة إسناد طبية مائلة
+Adjustable Medical Bed|سرير طبي قابل للتعديل
+Overbed Table|طاولة فوق السرير
+Pressure Relief Air Mattress|مرتبة هوائية لتخفيف الضغط
+IV Stand|حامل محاليل
+Patient Call Button|زر نداء المريض
+Nursing Scrubs|طقم تمريض
+Nursing Shoes|أحذية تمريض
+Care essentials for home|أساسيات الرعاية في البيت
+Home care kit|طقم الرعاية المنزلية
+Personal care equipment|معدات العناية الشخصية
+A blood pressure monitor for your home care kit. Review the available product image and choose the quantity you need.|جهاز قياس ضغط لطقم الرعاية المنزلية. شوف صورة المنتج واختار الكمية المناسبة.
+Confirm the model, cuff size, validation information and included accessories before purchasing. Follow the manufacturer’s instructions for use.|راجع الموديل ومقاس الكُفّة وبيانات التحقق والملحقات قبل الشراء. اتبع تعليمات الشركة المصنّعة.
+Second name|اسم العيلة
+Gender|النوع
+Female|أنثى
+Male|ذكر
+Cancel editing|إلغاء التعديل
+Select role|اختار المهنة
+Choose how your role looks|اختار شخصية لمهنتك
+Showing female characters|الشخصيات النسائية
+Showing male characters|الشخصيات الرجالية
+Choose a gender to see characters.|اختار النوع عشان تشوف الشخصيات.
+Baby sitter|جليسة أطفال
+Service visit|زيارة الخدمة
+Visit actions|إجراءات الزيارة
+Explore rooms|استكشف الغرف
+The booking does not include live room activity.|الحجز ده مفيهوش متابعة مباشرة للغرف.
+Arrived at 11:30 AM|وصلت الساعة ١١:٣٠ ص
+No cameras added|مفيش كاميرات مضافة
+Choose your character|اختار شخصيتك
+Choose a profile picture|اختار صورة بروفايل
+Open earnings|افتح الأرباح
+Review earnings and payments|راجع الأرباح والمدفوعات
+Open company requests|افتح طلبات الشركة
+Review and assign booking requests|راجع الطلبات وعيّن المساعدين
+Open your team|افتح فريقك
+Profiles and availability|البروفايلات والإتاحة
+Open company messages|افتح رسائل الشركة
+Reopen your conversations|ارجع لمحادثاتك
+Get help using Mazbot|خد مساعدة في استخدام مظبوط
+Find the right Mazbot workspace|اختار الحساب المناسب ليك
+I can explain how to get started with Mazbot and choose the right account type.|أقدر أساعدك تبدأ مع مظبوط وتختار نوع الحساب المناسب.
+Open the Safety Center for help with a booking or account issue.|افتح مركز الأمان لو محتاج مساعدة في حجز أو في حسابك.
+Open your company inbox to see your conversations.|افتح رسائل الشركة عشان تشوف محادثاتك.
+Check your team for helper profiles and availability.|افتح فريقك عشان تشوف بروفايلات المساعدين ومواعيد إتاحتهم.
+Review incoming requests or check the company schedule.|راجع الطلبات الجديدة أو شوف جدول الشركة.
+I can help you find your team, booking requests, messages and schedule.|أقدر أساعدك تلاقي فريقك والطلبات والرسايل والجدول.
+Open Earnings to review your payments and available balance.|افتح الأرباح عشان تراجع المدفوعات والرصيد المتاح.
+Open Messages to see conversations for your work.|افتح الرسايل عشان تشوف محادثات الشغل.
+Open your profile to manage your information, rates and availability.|افتح بروفايلك عشان تعدّل بياناتك وأسعارك ومواعيد إتاحتك.
+Open your schedule to see your bookings and upcoming visits.|افتح الجدول عشان تشوف حجوزاتك وزياراتك الجاية.
+I can help you find your bookings, messages, earnings and profile settings.|أقدر أساعدك تلاقي حجوزاتك ورسايلك وأرباحك وإعدادات البروفايل.
+Open the store to browse products, or check your orders from your profile.|افتح المتجر عشان تتصفح المنتجات أو راجع طلباتك من البروفايل.
+Open your profile to manage account details and language.|افتح البروفايل عشان تعدّل بيانات الحساب واللغة.
+I can help you find services, review bookings and cameras, or navigate the store and your profile.|أقدر أساعدك تلاقي خدمة أو تراجع الحجوزات والكاميرات أو تفتح المتجر وبروفايلك.
+Ask me about Mazbot.|اسألني عن مظبوط.
+Ask me about Mazbot…|اسألني عن مظبوط…
+How can I help?|أقدر أساعدك إزاي؟
+First name|الاسم الأول
+Upload photo|ارفع صورة
+Make it yours|خلّي حسابك بطابعك
+Choose a gender and a profile picture.|اختار النوع وصورة لحسابك.
+Profile picture|صورة الحساب
+Change role|غيّر نوع الحساب
+Casual portrait|صورة بملابس كاجوال
+Nurse portrait|صورة التمريض
+Caregiver portrait|صورة مقدم الرعاية
+Gardener portrait|صورة البستاني
+Business portrait|صورة بملابس رسمية
+Chef portrait|صورة الشيف
 `;

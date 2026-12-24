@@ -147,6 +147,8 @@ export function serviceRate(helper, service) {
 }
 export const canDiscoverHelper = helper => !helper.companyId || (helper.published === true && verificationState(helper.verification) === 'Verified');
 
+export const nationalityKey = value => String(value ?? '').trim().normalize('NFC').toLowerCase();
+
 export function publicHelperProfile(helper) {
   const { id, name, image, services, price, serviceRates, days, workWindow, unavailableDates,
     availableDates, availabilityType, leavePeriods, unavailableUntil, travelBufferMinutes, serviceAreas, experience, bio, location, rating, active, jobs, languages,
@@ -163,6 +165,7 @@ export function matchesHelper(h, filters) {
   const days = h.days || [0,1,2,3,4,5,6];
   const budget = filters.budget == null || filters.budget === '' ? Infinity : Number(filters.budget);
   return canDiscoverHelper(h) && h.active !== false && coversServiceArea(h,filters.address) && (h.services || []).some(entry => normalizeService(entry) === service) &&
+    (!nationalityKey(filters.nationality) || nationalityKey(h.nationality) === nationalityKey(filters.nationality)) &&
     price <= budget && price >= Number(filters.minBudget || 0) && Number(h.rating || 0) >= Number(filters.rating || 0) &&
     (h.availabilityType === 'dates' || !filters.days?.length || filters.days.every(day => days.includes(day))) &&
     (!filters.date || (parseDate(filters.date) &&

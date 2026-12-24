@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mazbot – loading</title>
+<style>
+  :root {
+    --petrol:      #163643;  /* background */
+    --petrol-dark: #0e2630;  /* empty bar track */
+    --cream:       #f0e8df;  /* bottle + filled bar */
+    --mint:        #a6e3d7;  /* spray mist */
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--petrol);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, sans-serif;
+  }
+
+  .loader {
+    position: relative;
+    width: min(300px, 72vw);
+    padding-top: 190px;            /* room for the jump + flip */
+  }
+  .rail { position: relative; }
+
+  /* ---------- bar ---------- */
+  .bar {
+    display: block;
+    width: 100%;
+    height: 14px;
+    overflow: visible;
+  }
+  .bar path { fill: none; stroke-width: 14; stroke-linecap: round; }
+  .bar .track { stroke: var(--petrol-dark); }
+  .bar .fill  { stroke: var(--cream); }
+
+  /* ---------- bottle ---------- */
+  .bottle {
+    position: absolute;
+    left: 50%;
+    bottom: 100%;                  /* sits on top of the bar, centred */
+    width: 54px;
+    height: 100px;
+    margin-left: -27px;
+    transform-origin: 50% 55%;     /* flips around its middle */
+    will-change: transform;
+  }
+  .bottle svg {
+    width: 100%; height: 100%;
+    display: block; overflow: visible;
+    transform-origin: 50% 100%;    /* squash/stretch from the feet */
+  }
+  #trigger { transform-box: fill-box; transform-origin: 30% 0%; }
+
+  canvas.mist {
+    position: absolute;
+    pointer-events: none;
+  }
+
+  .pct {
+    margin-top: 18px;
+    text-align: center;
+    color: var(--cream);
+    opacity: .7;
+    font-size: 13px;
+    letter-spacing: .12em;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body>
+
+<div class="loader" id="loader" role="progressbar" aria-label="Loading mazbot" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+  <canvas class="mist" id="mist"></canvas>
+
+  <div class="rail">
+    <div class="bottle" id="bottle">
+      <svg id="bottleSvg" viewBox="40 110 264 490" aria-hidden="true">
+        <defs>
+          <!-- white = bottle, black = see-through gaps (like the icon) -->
+          <mask id="bodyMask" maskUnits="userSpaceOnUse" x="0" y="0" width="400" height="620">
+            <rect x="0" y="0" width="400" height="620" fill="#000"/>
+            <!-- liquid -->
+            <path fill="#fff" d="M68 410 H232 C252 440 268 466 268 500 V572 Q268 596 244 596 H86 Q62 596 62 572 V452 Q62 428 68 410 Z"/>
+            <!-- walls -->
+            <path d="M113 292 C94 330 79 372 73 414" stroke="#fff" stroke-width="18" fill="none"/>
+            <path d="M179 292 C179 334 204 368 226 414" stroke="#fff" stroke-width="16" fill="none"/>
+            <!-- dip tube: solid above the liquid, a gap inside it -->
+            <rect x="140" y="292" width="16" height="120" fill="#fff"/>
+            <path d="M163 408 V530" stroke="#000" stroke-width="15" stroke-linecap="round"/>
+          </mask>
+        </defs>
+
+        <g fill="var(--cream)">
+          <!-- body -->
+          <rect x="40" y="290" width="240" height="310" mask="url(#bodyMask)"/>
+          <!-- collar ring -->
+          <rect x="108" y="258" width="80" height="18" rx="2"/>
+          <!-- head -->
+          <path d="M118 116 H258 Q266 116 266 124 V170 Q266 178 258 178 H222 L190 214 V242 H108 V222 Q108 212 98 212 H52 Q41 212 48 203 L111 120 Q114 116 118 116 Z"/>
+          <!-- nozzle -->
+          <rect x="284" y="124" width="16" height="46" rx="4"/>
+          <!-- trigger -->
+          <path id="trigger" d="M212 196 H228 L243 226 V252 Q243 263 233 256 L208 233 Q204 229 204 223 V204 Q204 196 212 196 Z"/>
+        </g>
+        <!-- invisible markers used to aim the spray -->
+        <circle id="tip"  cx="304" cy="147" r="0.5" fill="none"/>
+        <circle id="tip2" cx="324" cy="147" r="0.5" fill="none"/>
+      </svg>
+    </div>
+
+    <!-- the bar is a curve so it can bend like a trampoline -->
+    <svg class="bar" id="bar" aria-hidden="true">
+      <path class="track" id="track"/>
+      <path class="fill"  id="fill" pathLength="100"/>
+    </svg>
+  </div>
+  <div class="pct" id="pct">0%</div>
+</div>
+
+<script>
+(() => {
+  const css  = getComputedStyle(document.documentElement);
+  const MINT = css.getPropertyValue('--mint').trim();
+
+  const loader  = document.getElementById('loader');
+  const fill    = document.getElementById('fill');
+  const track   = document.getElementById('track');
+  const bar     = document.getElementById('bar');
+
+  // ---- bendy bar: a spring that the bottle pushes down ----
+  const BAR_STIFF = 320, BAR_DAMP = 11;   // springiness / how fast the wobble dies
+  let bend = 0, bendV = 0;                // px the middle of the bar is pushed down
+  function drawBar() {
+    const W = bar.clientWidth, r = 7;
+    // quadratic curve: ends fixed, middle dips by `bend`
+    const d = `M${r} ${r} Q${W / 2} ${r + bend * 2} ${W - r} ${r}`;
+    track.setAttribute('d', d);
+    fill.setAttribute('d', d);
+  }
+  const bottle  = document.getElementById('bottle');
+  const svg     = document.getElementById('bottleSvg');
+  const trigger = document.getElementById('trigger');
+  const tip     = document.getElementById('tip');
+  const tip2    = document.getElementById('tip2');
+  const pctEl   = document.getElementById('pct');
+  const canvas  = document.getElementById('mist');
+  const ctx     = canvas.getContext('2d');
+
+  const arabic = new URLSearchParams(location.search).get('lang') === 'ar';
+  if (arabic) {
+    document.documentElement.lang = 'ar';
+    loader.setAttribute('aria-label', 'جاري تحميل مظبوط');
+  }
+  const percentFormat = new Intl.NumberFormat(arabic ? 'ar-EG' : 'en', { style: 'percent' });
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---- tuning ----
+  const CYCLE   = 1500;   // ms for one crouch → jump → flip → spray → land
+  const JUMP_H  = 105;    // px
+
+  // timeline (fractions of CYCLE)
+  const T_TAKEOFF = 0.14;   // crouch until here
+  const T_LAND    = 0.84;   // airborne until here
+  const T_FLIP0   = 0.17, T_FLIP1 = 0.47;   // backflip
+  const T_SPRAY0  = 0.47, T_SPRAY1 = 0.64;  // spray while upright near the top
+
+  // ---- mist canvas, larger than the loader so spray is never clipped ----
+  const PAD = 140;
+  function sizeCanvas() {
+    const w = loader.clientWidth + PAD * 2, h = loader.clientHeight + PAD * 2;
+    const dpr = devicePixelRatio || 1;
+    Object.assign(canvas.style, { left: -PAD + 'px', top: -PAD + 'px', width: w + 'px', height: h + 'px' });
+    canvas.width = w * dpr; canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  sizeCanvas();
+  addEventListener('resize', sizeCanvas);
+
+  // ---- progress: demo by default, or drive it with mazbotLoader.setProgress(0-100) ----
+  let target = 0, shown = 0, external = false, demoT = 0;
+  window.mazbotLoader = {
+    setProgress(p) { external = true; target = Math.max(0, Math.min(100, p)); },
+  };
+  function demoProgress(dt) {
+    demoT += dt;
+    const t = (demoT % 7000) / 7000;
+    const k = [[0,0],[.18,28],[.30,34],[.48,61],[.60,66],[.80,92],[.88,100],[1,100]];
+    for (let i = 1; i < k.length; i++) if (t <= k[i][0]) {
+      const a = k[i-1], b = k[i], u = (t - a[0]) / (b[0] - a[0]);
+      return a[1] + (b[1] - a[1]) * (u < .5 ? 2*u*u : 1 - (-2*u + 2) ** 2 / 2);
+    }
+    return 100;
+  }
+
+  // ---- easing ----
+  const clamp01 = v => Math.max(0, Math.min(1, v));
+  const easeInOut = u => u < .5 ? 4*u*u*u : 1 - (-2*u + 2) ** 3 / 2;
+
+  // ---- mist particles ----
+  const parts = [];
+  function emit(count) {
+    const c  = canvas.getBoundingClientRect();
+    const a  = tip.getBoundingClientRect(), b = tip2.getBoundingClientRect();
+    const x  = a.left + a.width / 2 - c.left, y = a.top + a.height / 2 - c.top;
+    const dir = Math.atan2((b.top - a.top), (b.left - a.left));   // nozzle direction
+    for (let i = 0; i < count; i++) {
+      const ang = dir + (Math.random() - .5) * 0.75;
+      const sp  = 110 + Math.random() * 150;
+      parts.push({ x, y, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
+                   r: 0.8 + Math.random() * 1.9, life: 0, max: 420 + Math.random() * 380 });
+    }
+  }
+  function drawParts(dt) {
+    const s = dt / 1000;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = MINT;
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i];
+      p.life += dt;
+      if (p.life >= p.max) { parts.splice(i, 1); continue; }
+      const drag = Math.pow(0.03, s);
+      p.vx *= drag;
+      p.vy = p.vy * drag + 22 * s;
+      p.x += p.vx * s; p.y += p.vy * s;
+      const u = p.life / p.max;
+      ctx.globalAlpha = (1 - u) * Math.min(1, u * 10);
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r * (1 + u), 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // ---- main loop ----
+  let last = performance.now(), t = 0;
+  function frame(now) {
+    const dt = Math.min(50, now - last); last = now;
+
+    // bar
+    if (!external) target = demoProgress(dt);
+    shown += (target - shown) * (1 - Math.pow(0.0001, dt / 1000));
+    fill.style.strokeDasharray = `${shown} 200`;
+    fill.style.opacity = shown < 0.5 ? 0 : 1;
+    pctEl.textContent = percentFormat.format(shown / 100);
+    loader.setAttribute('aria-valuenow', Math.round(shown));
+    if (window.parent !== window && !external && shown >= 99.5) {
+      window.parent.postMessage('mazbot:loader-complete', '*');
+      return;
+    }
+
+    // bottle
+    let y = 0, rot = 0, sx = 1, sy = 1, trig = 0, grounded = true;
+    if (!reduce) {
+      const prevU = t / CYCLE;
+      t = (t + dt) % CYCLE;
+      const u = t / CYCLE;
+
+      if (u < T_TAKEOFF) {                         // crouch before the jump
+        const k = Math.sin(u / T_TAKEOFF * Math.PI / 2);
+        sy = 1 - 0.22 * k; sx = 1 + 0.14 * k;
+      } else if (u < T_LAND) {                     // airborne
+        grounded = false;
+        const a = (u - T_TAKEOFF) / (T_LAND - T_TAKEOFF);
+        y = -JUMP_H * 4 * a * (1 - a);
+        const stretch = Math.max(0, 1 - a * 5) + Math.max(0, (a - 0.85) * 6.6);
+        sy = 1 + 0.12 * stretch; sx = 1 - 0.07 * stretch;
+        rot = -360 * easeInOut(clamp01((u - T_FLIP0) / (T_FLIP1 - T_FLIP0)));   // backflip
+
+        if (u > T_SPRAY0 && u < T_SPRAY1) {        // squeeze the trigger and spray
+          const s = (u - T_SPRAY0) / (T_SPRAY1 - T_SPRAY0);
+          trig = Math.sin(s * Math.PI);
+          if (s > 0.12 && s < 0.75) emit(3);
+        }
+      } else {                                     // land and settle
+        if (prevU < T_LAND) bendV += 140;          // thump on landing
+        const k = (u - T_LAND) / (1 - T_LAND);
+        const squash = Math.sin(k * Math.PI) * (1 - k * 0.4);
+        sy = 1 - 0.24 * squash; sx = 1 + 0.16 * squash;
+      }
+    }
+
+    // bar spring: pushed down while the bottle stands on it, springs back when it leaves
+    const push = grounded ? 3 + 75 * (1 - sy) : 0;
+    for (let i = 0, h = dt / 1000 / 4; i < 4; i++) {
+      bendV += (-BAR_STIFF * (bend - push) - BAR_DAMP * bendV) * h;
+      bend  += bendV * h;
+    }
+    drawBar();
+    if (grounded) y += bend;                       // feet stay on the bent bar
+
+    bottle.style.transform = `translateY(${y}px) rotate(${rot}deg)`;
+    svg.style.transform    = `scale(${sx}, ${sy})`;
+    trigger.style.transform = `rotate(${-14 * trig}deg)`;
+
+    drawParts(dt);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

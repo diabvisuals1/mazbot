@@ -57,12 +57,12 @@
 .owner-profile-visit > span > span { color: var(--persona-ink-muted); font-size: 11px; line-height: 1.4; }
 .owner-profile-visit > svg { width: 15px; height: 15px; }
 .owner-profile-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-.owner-profile-tiles > :is(a, button) { display: grid; justify-content: stretch; gap: 4px; min-width: 0; padding: 11px 12px; border-radius: 18px; background: var(--low-mint); text-align: start; }
-.owner-profile-tiles > a { background: var(--mint); }
+.owner-profile-tiles > :is(a, button) { display: grid; justify-content: stretch; gap: 4px; min-width: 0; padding: 11px 12px; border-radius: 18px; background: var(--petrol); color: white; text-align: start; }
+.owner-profile-tiles > a { background: var(--dark-petrol); color: white; }
 .owner-profile-tiles > :is(a, button) > span { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
 .owner-profile-tiles svg { width: 17px; height: 17px; }
 .owner-profile-tiles strong { font-size: 13px; }
-.owner-profile-tiles small { font-size: 11px; color: var(--persona-ink-muted); }
+.owner-profile-tiles small { font-size: 11px; color: var(--mint); }
 .owner-profile-recent { padding-inline: 10px; }
 .owner-profile-recent a { display: grid; grid-template-columns: 36px minmax(0, 1fr) 13px; gap: 8px; align-items: center; min-height: 58px; }
 .owner-profile-recent a + a { border-top: 1px solid var(--persona-line); }

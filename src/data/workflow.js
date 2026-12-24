@@ -29,7 +29,11 @@ export const helperDirectory = [
 
 export function discoveryHelpers(workflow) {
   const team = workflow.team || [];
-  const featured = topHelpers.map(helper => team.find(member => member.id === helper.id) || helper);
+  const featured = topHelpers.map(helper => {
+    const member = team.find(entry => entry.id === helper.id);
+    if (!member) return helper;
+    return Object.hasOwn(member, 'nationality') ? member : { ...member, nationality: helper.nationality };
+  });
   const extra = team.filter(member => !topHelpers.some(helper => helper.id === member.id) &&
     !(member.id === registeredHelperId && workflow.helper?.sample && !member.companyId));
   return [...featured, ...extra];

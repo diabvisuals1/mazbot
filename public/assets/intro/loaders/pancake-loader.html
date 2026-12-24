@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mazbot – pancake loading</title>
+<style>
+  :root {
+    --petrol:      #163643;  /* background */
+    --petrol-dark: #0e2630;  /* empty bar track + pan */
+    --cream:       #f0e8df;  /* pancake, filled bar */
+    --mint:        #a6e3d7;  /* steam */
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--petrol);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, sans-serif;
+  }
+
+  .loader {
+    position: relative;
+    width: min(300px, 72vw);
+    padding-top: 230px;            /* room for the pancake's flight */
+  }
+  .rail { position: relative; }
+
+  /* ---------- bendy bar ---------- */
+  .bar { display: block; width: 100%; height: 14px; overflow: visible; }
+  .bar path { fill: none; stroke-width: 14; stroke-linecap: round; }
+  .bar .track { stroke: var(--petrol-dark); }
+  .bar .fill  { stroke: var(--cream); }
+
+  /* ---------- pan + pancake ---------- */
+  .cook {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    width: 252px;
+    height: 108px;
+    margin-left: -121.5px;         /* puts the pan's middle over the bar's middle */
+    overflow: visible;
+    will-change: transform;
+  }
+  .steam path { fill: none; stroke: var(--mint); stroke-width: 6; stroke-linecap: round; }
+
+  .pct {
+    margin-top: 18px;
+    text-align: center;
+    color: var(--cream);
+    opacity: .7;
+    font-size: 13px;
+    letter-spacing: .12em;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body>
+
+<div class="loader" id="loader" role="progressbar" aria-label="Loading mazbot" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+  <div class="rail">
+    <svg class="cook" id="cook" viewBox="-20 20 280 120" aria-hidden="true">
+      <!-- steam curls (fade in and rise after each catch) -->
+      <g class="steam">
+        <path id="s0" d="M97 76 q5 5 0 10 q-3 3 -2 8"/>
+        <path id="s1" d="M117 76 q5 5 0 10 q-3 3 -2 8"/>
+        <path id="s2" d="M136 76 q5 5 0 10 q-3 3 -2 8"/>
+      </g>
+
+      <!-- the pan pivots at its handle grip -->
+      <g id="panGroup">
+        <g transform="translate(53.5 88)" fill="var(--petrol-dark)">
+          <!-- body -->
+          <path d="M3.5 20 H119 Q121 20 121 23 V29 Q121 52 98 52 H25 Q2 52 2 29 V22 Q2 20 3.5 20 Z"/>
+          <!-- shaft -->
+          <path d="M117 20.5 L139 16.5 L140 24 L120 27.5 Z"/>
+          <!-- grip -->
+          <path d="M145.5 18 L188.5 9.5" stroke="var(--petrol-dark)" stroke-width="17" stroke-linecap="round"/>
+        </g>
+      </g>
+
+      <!-- pancake (moves on its own once tossed) -->
+      <g id="pancake">
+        <g id="pcInner">
+          <ellipse cx="0" cy="2.8" rx="38" ry="6.6" fill="var(--cream)"/>
+          <ellipse cx="0" cy="0" rx="36.5" ry="5.8" fill="var(--cream)" stroke="var(--petrol)" stroke-opacity=".45" stroke-width="1.3"/>
+        </g>
+      </g>
+    </svg>
+
+    <svg class="bar" id="bar" aria-hidden="true">
+      <path class="track" id="track"/>
+      <path class="fill"  id="fill" pathLength="100"/>
+    </svg>
+  </div>
+  <div class="pct" id="pct">0%</div>
+</div>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const loader = $('loader'), cook = $('cook'), panGroup = $('panGroup');
+  const pancake = $('pancake'), pcInner = $('pcInner');
+  const curls = [$('s0'), $('s1'), $('s2')];
+  const bar = $('bar'), track = $('track'), fill = $('fill'), pctEl = $('pct');
+  const arabic = new URLSearchParams(location.search).get('lang') === 'ar';
+  if (arabic) {
+    document.documentElement.lang = 'ar';
+    loader.setAttribute('aria-label', 'جاري تحميل مظبوط');
+  }
+  const percentFormat = new Intl.NumberFormat(arabic ? 'ar-EG' : 'en', { style: 'percent' });
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---- tuning ----
+  const CYCLE  = 1900;               // ms per toss
+  const FLIGHT = 125;                // how high the pancake goes (svg units)
+  const GRIP   = { x: 220, y: 101 }; // the pan pivots around its handle
+  const REST   = { x: 115, y: 102 }; // pancake centre when lying in the pan
+  // timeline (fractions of CYCLE)
+  const T_DIP = 0.12, T_TOSS = 0.20, T_BACK = 0.36;   // pan: dip, flick up, return
+  const T_LAUNCH = 0.17, T_CATCH = 0.78;               // pancake airborne between these
+  const STEAM = 0.17;                                   // how long the steam lasts after a catch
+
+  // ---- bendy bar ----
+  const BAR_STIFF = 320, BAR_DAMP = 11;
+  let bend = 0, bendV = 0;
+  function drawBar() {
+    const W = bar.clientWidth, r = 7;
+    const d = `M${r} ${r} Q${W / 2} ${r + bend * 2} ${W - r} ${r}`;
+    track.setAttribute('d', d); fill.setAttribute('d', d);
+  }
+
+  // ---- progress: demo by default, or drive it with mazbotLoader.setProgress(0-100) ----
+  let target = 0, shown = 0, external = false, demoT = 0;
+  window.mazbotLoader = { setProgress(p) { external = true; target = Math.max(0, Math.min(100, p)); } };
+  function demoProgress(dt) {
+    demoT += dt;
+    const t = (demoT % 7600) / 7600;
+    const k = [[0,0],[.18,28],[.30,34],[.48,61],[.60,66],[.80,92],[.88,100],[1,100]];
+    for (let i = 1; i < k.length; i++) if (t <= k[i][0]) {
+      const a = k[i-1], b = k[i], u = (t - a[0]) / (b[0] - a[0]);
+      return a[1] + (b[1] - a[1]) * (u < .5 ? 2*u*u : 1 - (-2*u + 2) ** 2 / 2);
+    }
+    return 100;
+  }
+
+  const clamp01 = v => Math.max(0, Math.min(1, v));
+  const easeOut = u => 1 - (1 - u) ** 3;
+  const easeInOut = u => u < .5 ? 4*u*u*u : 1 - (-2*u + 2) ** 3 / 2;
+  const rad = d => d * Math.PI / 180;
+
+  // where the pancake sits in the pan for a given pan pose (lift py, tilt pr; positive pr lifts the far rim)
+  function restPoint(py, pr) {
+    const a = rad(pr), dx = REST.x - GRIP.x, dy = REST.y - GRIP.y;
+    return { x: GRIP.x + dx * Math.cos(a) - dy * Math.sin(a), y: GRIP.y + dx * Math.sin(a) + dy * Math.cos(a) + py };
+  }
+
+  // ---- main loop ----
+  let last = performance.now(), t = 0;
+  function frame(now) {
+    const dt = Math.min(50, now - last); last = now;
+
+    // bar fill
+    if (!external) target = demoProgress(dt);
+    shown += (target - shown) * (1 - Math.pow(0.0001, dt / 1000));
+    fill.style.strokeDasharray = `${shown} 200`;
+    fill.style.opacity = shown < 0.5 ? 0 : 1;
+    pctEl.textContent = percentFormat.format(shown / 100);
+    loader.setAttribute('aria-valuenow', Math.round(shown));
+    if (window.parent !== window && !external && shown >= 99.5) {
+      window.parent.postMessage('mazbot:loader-complete', '*');
+      return;
+    }
+
+    let py = 0, pr = 0, push = 3;
+    let cx = REST.x, cy = REST.y, cr = 0, flipSY = 1, squashX = 1, squashY = 1;
+    let u = 0;
+
+    if (!reduce) {
+      const prevU = t / CYCLE;
+      t = (t + dt) % CYCLE;
+      u = t / CYCLE;
+
+      // --- pan ---
+      if (u < T_DIP) {                                  // wind-up: pan sinks, bar sags
+        const k = Math.sin(u / T_DIP * Math.PI / 2);
+        py = 4 * k; pr = -4 * k; push = 3 + 9 * k;
+      } else if (u < T_TOSS) {                          // flick up
+        const k = easeOut((u - T_DIP) / (T_TOSS - T_DIP));
+        py = 4 - 14 * k; pr = -4 + 16 * k; push = 3 - 3 * k;
+      } else if (u < T_BACK) {                          // settle back to rest
+        const k = easeInOut((u - T_TOSS) / (T_BACK - T_TOSS));
+        py = -10 * (1 - k); pr = 12 * (1 - k); push = 3 * k;
+      } else if (u >= T_CATCH) {                        // catch: pan gives a little
+        const k = (u - T_CATCH) / (1 - T_CATCH);
+        const g = Math.sin(k * Math.PI) * (1 - k * 0.5);
+        py = 5 * g; pr = -3 * g; push = 3 + 10 * g;
+      }
+
+      // --- pancake ---
+      const rp = restPoint(py, pr);
+      if (u < T_LAUNCH) {                               // riding in the pan
+        cx = rp.x; cy = rp.y; cr = pr;
+      } else if (u < T_CATCH) {                         // airborne: arc up, flip over, come down
+        const a = (u - T_LAUNCH) / (T_CATCH - T_LAUNCH);
+        const start = restPoint(-2, 2), end = restPoint(0, 0);
+        cx = start.x + (end.x - start.x) * a - 8 * Math.sin(a * Math.PI);
+        cy = start.y + (end.y - start.y) * a - FLIGHT * 4 * a * (1 - a);
+        const spin = easeInOut(clamp01((a - 0.08) / 0.8));
+        flipSY = Math.cos(spin * Math.PI * 2);          // full flip, seen edge-on mid-way
+        cr = 10 * Math.sin(spin * Math.PI * 2);
+        squashY = 1 + 0.08 * Math.sin(a * Math.PI);
+      } else {                                          // landed: squash and settle
+        const k = (u - T_CATCH) / (1 - T_CATCH);
+        const g = Math.sin(k * Math.PI) * (1 - k * 0.5);
+        cx = rp.x; cy = rp.y + 1.5 * g; cr = pr;
+        squashX = 1 + 0.12 * g; squashY = 1 - 0.35 * g;
+        if (prevU < T_CATCH) bendV += 150;              // thump on the bar
+      }
+    }
+
+    // steam curls: rise and fade after each catch, one after another
+    const since = ((u - T_CATCH) + 1) % 1;              // time since the last catch (fraction of cycle)
+    curls.forEach((c, i) => {
+      const s = clamp01((since - 0.01 - i * 0.015) / STEAM);
+      const on = reduce ? 0 : Math.sin(s * Math.PI);
+      c.style.opacity = s > 0 && s < 1 ? on : 0;
+      c.setAttribute('transform', `translate(0 ${-16 * s})`);
+    });
+
+    // bar spring, then everything rides on the bent bar
+    for (let i = 0, h = dt / 1000 / 4; i < 4; i++) {
+      bendV += (-BAR_STIFF * (bend - push) - BAR_DAMP * bendV) * h;
+      bend += bendV * h;
+    }
+    drawBar();
+    cook.style.transform = `translateY(${bend}px)`;
+
+    panGroup.setAttribute('transform', `translate(0 ${py}) rotate(${pr} ${GRIP.x} ${GRIP.y})`);
+    pancake.setAttribute('transform', `translate(${cx} ${cy}) rotate(${cr})`);
+    pcInner.setAttribute('transform', `scale(${squashX} ${flipSY * squashY})`);
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

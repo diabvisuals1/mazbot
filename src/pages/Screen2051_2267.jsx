@@ -1,7 +1,6 @@
 import { t } from "../data/messages.js";
 import { displayLocale } from "../data/language.js";
 import {TopHelpers} from '../components/HelperCard.jsx';
-import {AssistantEntry} from './BookingForm.jsx';
 import React from "react";
 import { useScreen } from "../context/ScreenContext.jsx";
 const imgImage118 = "/assets/e91be.png";
@@ -10,7 +9,7 @@ const imgImage128 = "/assets/8526c.png";
 const imgImage129 = "/assets/867ad.png";
 const imgImage130 = "/assets/6ceb4.png";
 const imgImage131 = "/assets/6a1c3.png";
-const imgImage120 = "/assets/4d9d1.png";
+const imgImage120 = "/assets/cleaning-bucket.webp";
 const imgImage132 = "/assets/a130b.png";
 const imgImage124 = "/assets/bc4a7.png";
 const imgImage144 = "/assets/service-nurse.png";
@@ -639,7 +638,6 @@ export default function CategoriesHomeOwner() {
           </button>
         </div>
       </div>
-    <div className="services-assistant"><AssistantEntry/></div>
 </div>
   );
 }

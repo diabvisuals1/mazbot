@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mazbot – watering loading</title>
+<style>
+  :root {
+    --petrol:      #163643;  /* background */
+    --petrol-dark: #0e2630;  /* empty bar track, soil + plant */
+    --cream:       #f0e8df;  /* watering can, filled bar */
+    --mint:        #a6e3d7;  /* water */
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--petrol);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, sans-serif;
+  }
+
+  .loader {
+    position: relative;
+    width: min(300px, 72vw);
+    padding-top: 200px;
+  }
+  .rail { position: relative; }
+
+  /* ---------- bendy bar ---------- */
+  .bar { display: block; width: 100%; height: 14px; overflow: visible; }
+  .bar path { fill: none; stroke-width: 14; stroke-linecap: round; }
+  .bar .track { stroke: var(--petrol-dark); }
+  .bar .fill  { stroke: var(--cream); }
+
+  /* ---------- garden scene ---------- */
+  .garden {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    width: 185px;
+    height: 180px;
+    margin-left: -38.8px;          /* puts the soil's middle over the bar's middle */
+    overflow: visible;
+    will-change: transform;
+  }
+
+  .pct {
+    margin-top: 18px;
+    text-align: center;
+    color: var(--cream);
+    opacity: .7;
+    font-size: 13px;
+    letter-spacing: .12em;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body>
+
+<div class="loader" id="loader" role="progressbar" aria-label="Loading mazbot" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+  <div class="rail">
+    <svg class="garden" id="garden" viewBox="130 100 525 510" aria-hidden="true">
+      <!-- plant (grows from the soil with progress) -->
+      <g id="plant" fill="var(--petrol-dark)">
+        <rect x="232" y="486" width="16" height="60"/>
+        <path d="M141 386 H205 C228 392 240 420 240 470 V490 C185 490 140 460 137 400 V390 Q137 386 141 386 Z"/>
+        <path d="M339 386 H275 C252 392 240 420 240 470 V490 C295 490 340 460 343 400 V390 Q343 386 339 386 Z"/>
+        <!-- leaf veins cut out in the background colour -->
+        <path d="M188 438 L238 486 L288 438" fill="none" stroke="var(--petrol)" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+
+      <!-- soil -->
+      <path fill="var(--petrol-dark)" d="M144 608 Q136 608 138 600 C152 558 192 532 240 532 C288 532 328 558 342 600 Q344 608 336 608 Z"/>
+
+      <!-- water drops live here -->
+      <g id="drops" fill="var(--mint)"></g>
+
+      <!-- watering can -->
+      <g id="can" fill="var(--cream)">
+        <!-- handle -->
+        <path d="M522 140 L545 115 Q556 104 568 114 L628 172 Q640 186 628 202 L612 218" fill="none" stroke="var(--cream)" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- body -->
+        <polygon points="493,130 393,230 512,372 635,252" stroke="var(--cream)" stroke-width="22" stroke-linejoin="round"/>
+        <!-- spout -->
+        <polygon points="412,268 450,344 352,304 352,272"/>
+        <!-- rose (sprinkler head) -->
+        <path d="M298 243 Q350 245 353 298 Q350 351 298 353 Q296 353 296 349 V247 Q296 243 298 243 Z"/>
+      </g>
+    </svg>
+
+    <svg class="bar" id="bar" aria-hidden="true">
+      <path class="track" id="track"/>
+      <path class="fill"  id="fill" pathLength="100"/>
+    </svg>
+  </div>
+  <div class="pct" id="pct">0%</div>
+</div>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const loader = $('loader'), garden = $('garden'), plant = $('plant'), can = $('can'), dropsG = $('drops');
+  const bar = $('bar'), track = $('track'), fill = $('fill'), pctEl = $('pct');
+  const arabic = new URLSearchParams(location.search).get('lang') === 'ar';
+  if (arabic) {
+    document.documentElement.lang = 'ar';
+    loader.setAttribute('aria-label', 'جاري تحميل مظبوط');
+  }
+  const percentFormat = new Intl.NumberFormat(arabic ? 'ar-EG' : 'en', { style: 'percent' });
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const NS = 'http://www.w3.org/2000/svg';
+
+  // ---- tuning (svg units) ----
+  const CYCLE   = 2200;                 // ms per pour
+  const PIVOT   = { x: 560, y: 220 };   // the can tilts around its handle
+  const ROSE    = { x: 296, y: 298 };   // where water leaves the spout (can at rest pose)
+  const SOIL_Y  = 540;                  // drops vanish when they reach the soil
+  const T_TIP = 0.18, T_POUR1 = 0.70, T_BACK = 0.88;   // tip forward, pour, tip back
+
+  // ---- bendy bar ----
+  const BAR_STIFF = 320, BAR_DAMP = 11;
+  let bend = 0, bendV = 0;
+  function drawBar() {
+    const W = bar.clientWidth, r = 7;
+    const d = `M${r} ${r} Q${W / 2} ${r + bend * 2} ${W - r} ${r}`;
+    track.setAttribute('d', d); fill.setAttribute('d', d);
+  }
+
+  // ---- progress: demo by default, or drive it with mazbotLoader.setProgress(0-100) ----
+  let target = 0, shown = 0, external = false, demoT = 0;
+  window.mazbotLoader = { setProgress(p) { external = true; target = Math.max(0, Math.min(100, p)); } };
+  function demoProgress(dt) {
+    demoT += dt;
+    const t = (demoT % 9000) / 9000;
+    const k = [[0,0],[.18,28],[.30,34],[.48,61],[.60,66],[.80,92],[.86,100],[1,100]];
+    for (let i = 1; i < k.length; i++) if (t <= k[i][0]) {
+      const a = k[i-1], b = k[i], u = (t - a[0]) / (b[0] - a[0]);
+      return a[1] + (b[1] - a[1]) * (u < .5 ? 2*u*u : 1 - (-2*u + 2) ** 2 / 2);
+    }
+    return 100;
+  }
+
+  const clamp01 = v => Math.max(0, Math.min(1, v));
+  const easeInOut = u => u < .5 ? 4*u*u*u : 1 - (-2*u + 2) ** 3 / 2;
+  const rad = d => d * Math.PI / 180;
+
+  // ---- water drops (a small pool of svg circles) ----
+  const pool = [], live = [];
+  for (let i = 0; i < 70; i++) {
+    const c = document.createElementNS(NS, 'circle');
+    c.setAttribute('r', 0); dropsG.appendChild(c); pool.push(c);
+  }
+  function emit(rose, angle) {
+    const c = pool.pop(); if (!c) return;
+    // spread across the rose's face, sprayed out and down to the left
+    const off = (Math.random() - .5) * 90;
+    const a = rad(angle);
+    const x = rose.x - Math.sin(a) * off * 0.2 - 6, y = rose.y + Math.cos(a) * off;
+    const sp = 70 + Math.random() * 200;
+    live.push({ c, x, y, vx: -sp, vy: 40 + Math.random() * 60, r: 9 + Math.random() * 3 });
+  }
+  function stepDrops(dt) {
+    const s = dt / 1000;
+    for (let i = live.length - 1; i >= 0; i--) {
+      const d = live[i];
+      d.vy += 900 * s; d.vx *= Math.pow(0.35, s);
+      d.x += d.vx * s; d.y += d.vy * s;
+      if (d.y > SOIL_Y || d.x < 140) {               // soaked into the soil
+        d.c.setAttribute('r', 0); pool.push(d.c); live.splice(i, 1);
+        bendV += 4;                                   // each drop nudges the bar
+        continue;
+      }
+      d.c.setAttribute('cx', d.x.toFixed(1));
+      d.c.setAttribute('cy', d.y.toFixed(1));
+      d.c.setAttribute('r', d.r);
+    }
+  }
+
+  // rotate a point around the can's pivot
+  function aroundPivot(p, deg, dy) {
+    const a = rad(deg), dx = p.x - PIVOT.x, dyy = p.y - PIVOT.y;
+    return { x: PIVOT.x + dx * Math.cos(a) - dyy * Math.sin(a), y: PIVOT.y + dx * Math.sin(a) + dyy * Math.cos(a) + dy };
+  }
+
+  // ---- main loop ----
+  let last = performance.now(), t = 0, emitAcc = 0;
+  function frame(now) {
+    const dt = Math.min(50, now - last); last = now;
+
+    // bar fill
+    if (!external) target = demoProgress(dt);
+    shown += (target - shown) * (1 - Math.pow(0.0001, dt / 1000));
+    fill.style.strokeDasharray = `${shown} 200`;
+    fill.style.opacity = shown < 0.5 ? 0 : 1;
+    pctEl.textContent = percentFormat.format(shown / 100);
+    loader.setAttribute('aria-valuenow', Math.round(shown));
+    if (window.parent !== window && !external && shown >= 99.5) {
+      window.parent.postMessage('mazbot:loader-complete', '*');
+      return;
+    }
+
+    // plant grows with progress, swaying a little
+    const g = 0.12 + 0.88 * (1 - (1 - shown / 100) ** 2);
+    const sway = reduce ? 0 : Math.sin(now / 520) * 2.5 * g;
+    plant.setAttribute('transform', `translate(240 546) rotate(${sway}) scale(${g}) translate(-240 -546)`);
+
+    // can: tip forward to pour, hold, tip back, gentle float
+    let tilt = -14, bob = 0;
+    if (!reduce) {
+      t = (t + dt) % CYCLE;
+      const u = t / CYCLE;
+      if (u < T_TIP)        tilt = -14 + 14 * easeInOut(u / T_TIP);
+      else if (u < T_BACK)  tilt = 0 + 3 * Math.sin((u - T_TIP) / (T_BACK - T_TIP) * Math.PI * 3);
+      else                  tilt = -14 * easeInOut((u - T_BACK) / (1 - T_BACK));
+      bob = Math.sin(now / 380) * 5;
+
+      if (u > T_TIP * 0.8 && u < T_POUR1 + 0.08) {   // pouring
+        emitAcc += dt;
+        const rose = aroundPivot(ROSE, tilt, bob);
+        while (emitAcc > 34) { emitAcc -= 34; emit(rose, tilt); }
+      }
+    } else {
+      tilt = 0;
+    }
+    can.setAttribute('transform', `translate(0 ${bob}) rotate(${tilt} ${PIVOT.x} ${PIVOT.y})`);
+    stepDrops(dt);
+
+    // bar spring: the soil rests on it, the drops tap it
+    for (let i = 0, h = dt / 1000 / 4; i < 4; i++) {
+      bendV += (-BAR_STIFF * (bend - 3) - BAR_DAMP * bendV) * h;
+      bend += bendV * h;
+    }
+    drawBar();
+    garden.style.transform = `translateY(${bend}px)`;
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

@@ -10,5 +10,7 @@ const profiles = [
 
 export const featuredHelpers = profiles.map(([id, legacyId, name, file, services, location, experience, rating, price]) => ({
   id, legacyId, name, image: '/assets/' + file, services, location, experience, rating, price,
+  // Nationality here is fictional seed data for the demo profiles.
+  nationality: 'Egyptian',
   days: [0, 1, 2, 3, 4, 5, 6],
 }));

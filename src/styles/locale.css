@@ -53,37 +53,6 @@ html[dir="rtl"] .monitor-ai-card > img {
   width: min(132px, 100%);
 }
 
-html[dir="rtl"] .monitor-ai-cta {
-  font-size: clamp(13px, 4.1vw, 17px);
-  letter-spacing: 0;
-}
-
-html[dir="rtl"] .monitor-ai-cta > span {
-  width: 22px;
-  height: 22px;
-}
-
-html[dir="rtl"] .monitor-visit-avatar {
-  inset-block-start: 69px;
-  width: min(90px, 47%);
-  height: auto;
-  aspect-ratio: 1;
-}
-
-html[dir="rtl"] .monitor-cameras-card > div {
-  inline-size: 60%;
-  text-align: start;
-}
-
-html[dir="rtl"] .monitor-cameras-card h2 {
-  font-size: clamp(19px, 5.3vw, 24px);
-  letter-spacing: 0;
-}
-
-html[dir="rtl"] .monitor-cameras-card > img {
-  max-inline-size: 42%;
-}
-
 html[dir="rtl"] .assistant-intro-copy {
   inline-size: 55%;
 }

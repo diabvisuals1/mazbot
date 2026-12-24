@@ -36,3 +36,10 @@
 .onboarding-back{display:grid;place-items:center}
 .onboarding-dots{overflow:hidden}
 .onboarding-dot-track{position:absolute;display:flex;align-items:center;justify-content:center;gap:13px;height:44px}
+
+.splash-screen { width: 100%; height: 100%; background: #163643; }
+.phone-frame .device:has(.splash-screen)::after { background: transparent; }
+.phone-frame.phone-frame--handset .route-view:has(.splash-screen) { height: 100%; min-height: 0; background: #163643; }
+.phone-frame.phone-frame--handset .route-content:has(.splash-screen) { height: 100%; }
+.phone-frame.phone-frame--handset .auth-page:has(.splash-screen) { width: 100%; height: 100%; zoom: 1; }
+.phone-frame .device:has(.splash-screen) > .phone-status { color: white; }

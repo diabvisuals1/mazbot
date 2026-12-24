@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mazbot – wheelchair loading</title>
+<style>
+  :root {
+    --petrol:      #163643;  /* background */
+    --petrol-dark: #0e2630;  /* empty bar track + wheels */
+    --cream:       #f0e8df;  /* wheelchair frame, filled bar */
+    --mint:        #a6e3d7;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--petrol);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    font-family: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, sans-serif;
+  }
+
+  .loader {
+    position: relative;
+    width: min(300px, 72vw);
+    padding-top: 90px;
+  }
+  .rail { position: relative; }
+
+  /* ---------- bendy bar ---------- */
+  .bar { display: block; width: 100%; height: 14px; overflow: visible; }
+  .bar path { fill: none; stroke-width: 14; stroke-linecap: round; stroke-linejoin: round; }
+  .bar .track { stroke: var(--petrol-dark); }
+  .bar .fill  { stroke: var(--cream); }
+
+  /* ---------- car ---------- */
+  .car {
+    position: absolute;
+    left: 0;
+    bottom: 100%;
+    width: 64px;
+    height: 64px;
+    transform-origin: 50% 100%;
+    will-change: transform;
+    overflow: visible;
+  }
+
+  .pct {
+    margin-top: 18px;
+    text-align: center;
+    color: var(--cream);
+    opacity: .7;
+    font-size: 13px;
+    letter-spacing: .12em;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body>
+
+<div class="loader" id="loader" role="progressbar" aria-label="Loading mazbot" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+  <div class="rail">
+    <svg class="car" id="car" viewBox="140 130 1030 1032" aria-hidden="true">
+      <!-- frame (bobs a little) -->
+      <g id="body" fill="var(--cream)">
+        <!-- push handle + backrest -->
+        <path d="M175 135 H345 Q410 135 415 210 L455 605 Q395 597 335 605 L298 198 H180 Q147 198 147 167 Q147 135 175 135 Z"/>
+        <!-- armrest -->
+        <path d="M500 450 H715 Q813 450 813 550 V630" fill="none" stroke="var(--cream)" stroke-width="60"/>
+        <!-- seat -->
+        <path d="M613 690 H893 Q985 690 985 780 V808 H687 Q665 740 613 690 Z"/>
+        <!-- caster post -->
+        <rect x="784" y="800" width="60" height="153"/>
+        <!-- leg rest -->
+        <path d="M953 790 L1035 1068 H1140" fill="none" stroke="var(--cream)" stroke-width="58" stroke-linejoin="round" stroke-linecap="round"/>
+      </g>
+
+      <!-- wheels -->
+      <g id="w0" fill="var(--petrol-dark)">
+        <circle cx="394" cy="910" r="200" fill="none" stroke="var(--petrol-dark)" stroke-width="100"/>
+        <circle cx="394" cy="910" r="90" fill="var(--cream)"/>
+      </g>
+      <g id="w1" fill="var(--petrol-dark)">
+        <circle cx="814" cy="1085" r="75" fill="var(--cream)"/>
+      </g>
+    </svg>
+
+    <svg class="bar" id="bar" aria-hidden="true">
+      <path class="track" id="track"/>
+      <path class="fill"  id="fill" pathLength="100"/>
+    </svg>
+  </div>
+  <div class="pct" id="pct">0%</div>
+</div>
+
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const loader = $('loader'), car = $('car'), body = $('body'), w0 = $('w0'), w1 = $('w1');
+  const bar = $('bar'), track = $('track'), fill = $('fill'), pctEl = $('pct');
+  const arabic = new URLSearchParams(location.search).get('lang') === 'ar';
+  if (arabic) {
+    document.documentElement.lang = 'ar';
+    loader.setAttribute('aria-label', 'جاري تحميل مظبوط');
+  }
+  const percentFormat = new Intl.NumberFormat(arabic ? 'ar-EG' : 'en', { style: 'percent' });
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---- car geometry (svg units → px) ----
+  const VB_X = 140, VB_W = 1030;
+  const WHEEL = [{ x: 394, y: 910 }, { x: 814, y: 1085 }];   // big wheel, caster
+  const WHEEL_R = 250;
+  const HOP_EVERY = 1700, HOP_MS = 360, HOP_H = 9;   // little hop now and then
+
+  // ---- bendy bar: dips under the car wherever it is ----
+  const BAR_STIFF = 300, BAR_DAMP = 10;
+  let bend = 0, bendV = 0, carX = 0;
+  const R = 7;
+  // how far the bar is pushed down at X (px), for the car's current position
+  function dip(X, W) {
+    const span = W * 0.24, d = (X - carX) / span;
+    return bend * Math.exp(-d * d) * Math.sin(Math.PI * Math.min(1, Math.max(0, X / W)));
+  }
+  function drawBar() {
+    const W = bar.clientWidth, n = 48;
+    let d = '';
+    for (let i = 0; i <= n; i++) {
+      const X = R + (W - 2 * R) * i / n;
+      d += (i ? ' L' : 'M') + X.toFixed(2) + ' ' + (R + dip(X, W)).toFixed(2);
+    }
+    track.setAttribute('d', d); fill.setAttribute('d', d);
+  }
+
+  // ---- progress: demo by default, or drive it with mazbotLoader.setProgress(0-100) ----
+  let target = 0, shown = 0, external = false, demoT = 0, fadeIn = 1;
+  window.mazbotLoader = { setProgress(p) { external = true; target = Math.max(0, Math.min(100, p)); } };
+  function demoProgress(dt) {
+    demoT += dt;
+    const t = (demoT % 8000) / 8000;
+    const k = [[0,0],[.18,28],[.30,34],[.48,61],[.60,66],[.80,92],[.88,100],[1,100]];
+    for (let i = 1; i < k.length; i++) if (t <= k[i][0]) {
+      const a = k[i-1], b = k[i], u = (t - a[0]) / (b[0] - a[0]);
+      return a[1] + (b[1] - a[1]) * (u < .5 ? 2*u*u : 1 - (-2*u + 2) ** 2 / 2);
+    }
+    return 100;
+  }
+
+  // ---- main loop ----
+  let last = performance.now(), hopT = 0, wheelAng = 0, prevX = null;
+  function frame(now) {
+    const dt = Math.min(50, now - last); last = now;
+
+    // bar fill (a restart snaps the car back to the start and fades it in)
+    if (!external) target = demoProgress(dt);
+    if (target < shown - 20) { shown = target; fadeIn = 0; prevX = null; }
+    shown += (target - shown) * (1 - Math.pow(0.0001, dt / 1000));
+    fadeIn = Math.min(1, fadeIn + dt / 300);
+    fill.style.strokeDasharray = `${shown} 200`;
+    fill.style.opacity = shown < 0.5 ? 0 : 1;
+    pctEl.textContent = percentFormat.format(shown / 100);
+    loader.setAttribute('aria-valuenow', Math.round(shown));
+    if (window.parent !== window && !external && shown >= 99.5) {
+      window.parent.postMessage('mazbot:loader-complete', '*');
+      return;
+    }
+
+    // car rides the leading edge of the fill
+    const W = bar.clientWidth, cw = car.clientWidth, s = cw / VB_W;
+    carX = Math.max(cw / 2, Math.min(W - cw / 2, W * shown / 100));
+    const dx = prevX === null ? 0 : carX - prevX; prevX = carX;
+
+    // wheels roll by the distance travelled
+    wheelAng += dx / (WHEEL_R * s) * 180 / Math.PI;
+    WHEEL.forEach((w, i) => (i ? w1 : w0).setAttribute('transform', `rotate(${wheelAng} ${w.x} ${w.y})`));
+
+    // little hop + suspension wobble
+    let hop = 0, bob = 0, push = 4;
+    if (!reduce) {
+      const prevHop = hopT;
+      hopT = (hopT + dt) % HOP_EVERY;
+      if (hopT < HOP_MS) { const k = hopT / HOP_MS; hop = -HOP_H * 4 * k * (1 - k); push = 0; }
+      if (prevHop < HOP_MS && hopT >= HOP_MS) bendV += 90;      // landing thump
+      bob = Math.sin(now / 90) * 0.6 * Math.min(1, Math.abs(dx) * 2) + (hopT < HOP_MS + 200 && hopT >= HOP_MS ? Math.sin((hopT - HOP_MS) / 200 * Math.PI) * 2.5 : 0);
+    }
+
+    // bar spring
+    for (let i = 0, h = dt / 1000 / 4; i < 4; i++) {
+      bendV += (-BAR_STIFF * (bend - push) - BAR_DAMP * bendV) * h;
+      bend += bendV * h;
+    }
+    drawBar();
+
+    // sit the car on the bent bar, tilted to match the slope under its wheels
+    const rearX = carX - cw / 2 + (WHEEL[0].x - VB_X) * s, frontX = carX - cw / 2 + (WHEEL[1].x - VB_X) * s;
+    const yr = dip(rearX, W), yf = dip(frontX, W);
+    const tilt = Math.atan2(yf - yr, frontX - rearX) * 180 / Math.PI;
+    car.style.transform = `translate(${carX - cw / 2}px, ${(yr + yf) / 2 + hop}px) rotate(${tilt}deg)`;
+    car.style.opacity = fadeIn;
+    body.setAttribute('transform', `translate(0 ${bob / s})`);
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>

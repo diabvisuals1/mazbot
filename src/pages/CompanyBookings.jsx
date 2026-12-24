@@ -1,4 +1,5 @@
 import { t } from "../data/messages.js";
+import LiveInRoomDetails from '../components/LiveInRoomDetails.jsx';
 import { displayLocale } from "../data/language.js";
 import React, { useState } from 'react';
 import { Link, Navigate, useLocation, useSearchParams } from 'react-router-dom';
@@ -168,6 +169,7 @@ export function CompanyBookingDetail({ id, request = false }) {
       <div><dt>{t("Duration")}</dt><dd>{t(booking.requirements?.hours??booking.hours??'To confirm')} {t(booking.requirements?.hours||booking.hours?'hours':'')}</dd></div>
       <div><dt>{t("Location")}</dt><dd>{t(booking.address||'To confirm')}</dd></div><div><dt>{t("Service value")}</dt><dd>{t(money(booking.price))}</dd></div></dl>
       {booking.notes&&<><h3>{t("Requirements")}</h3><p className="company-booking-notes">{t(booking.notes)}</p></>}
+      <LiveInRoomDetails requirements={booking.requirements} />
       {booking.proposal&&<><h3>{t("Proposed Changes")}</h3><TermsComparison booking={booking}/></>}
       <p>{stage}{t(nextAction&&' · '+nextAction)}</p>
     </section>

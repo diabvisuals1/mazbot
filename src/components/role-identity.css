@@ -1,0 +1,18 @@
+.role-identity { display: grid; gap: 16px; }
+.role-identity .role-intro { padding-block-end: 2px; }
+.role-identity fieldset { min-inline-size: 0; padding: 12px; border-radius: 20px; background: var(--cream); }
+.role-identity legend { padding: 0 5px; font-size: 13px; font-weight: 800; }
+.role-gender-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.role-gender-options > button {
+  min-block-size: 44px;
+  border-radius: 16px;
+  background: white;
+  font-size: 13px;
+  font-weight: 800;
+}
+.role-gender-options > button[aria-pressed="true"] { background: var(--petrol); color: white; }
+.role-portrait-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.role-portrait-options > button { display: block; aspect-ratio: 1; border: 2px solid transparent; border-radius: 17px; overflow: hidden; }
+.role-portrait-options > button[aria-pressed="true"] { border-color: var(--petrol); }
+.role-portrait-options img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 27%; }
+.role-gender-options > button:focus-visible,.role-portrait-options > button:focus-visible { outline: 2px solid var(--petrol); outline-offset: 3px; }

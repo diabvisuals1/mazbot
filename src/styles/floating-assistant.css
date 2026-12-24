@@ -1,0 +1,53 @@
+.floating-assistant {
+  position: absolute;
+  z-index: 32;
+  inset-inline-end: max(16px, env(safe-area-inset-right, 0px));
+  inset-block-end: var(--phone-nav-clearance, 108px);
+  display: grid;
+  width: 54px;
+  height: 54px;
+  place-items: center;
+  border-radius: 50%;
+  background: transparent;
+  filter: drop-shadow(0 4px 7px #00202760);
+}
+
+[dir="rtl"] .floating-assistant {
+  inset-inline-end: max(16px, env(safe-area-inset-left, 0px));
+}
+
+.assistant-orb { position: relative; display: grid; width: 54px; height: 54px; place-items: center; }
+.assistant-orb img { grid-area: 1 / 1; width: 100%; height: 100%; object-fit: contain; }
+.assistant-orb img + img { opacity: 0; }
+.device:not(:has(> :is(.bottom-nav,.persona-nav))) > .floating-assistant { inset-block-end: max(24px, env(safe-area-inset-bottom, 0px)); }
+.floating-assistant:focus-visible { outline: 2px solid var(--peach); outline-offset: 3px; }
+.device:has([role="dialog"]):not(:has(.assistant-popover)) > .floating-assistant { visibility: hidden; }
+.phone-frame .device:has(> .floating-assistant + :is(.bottom-nav,.persona-nav), > :is(.bottom-nav,.persona-nav) ~ .floating-assistant) .route-view {
+  padding-block-end: calc(var(--phone-nav-clearance, 108px) + 54px);
+}
+
+.floating-assistant-layer > .store-sheet-backdrop { z-index: 230; }
+.floating-assistant-layer .assistant-popover {
+  display: flex;
+  flex-direction: column;
+  block-size: min(670px, 85%);
+  padding: 0;
+  overflow: hidden;
+  background: white;
+}
+.floating-assistant-layer .assistant-popover .dialog-title { padding: 12px 16px 0; }
+.assistant-popover > .assistant-chat { flex: 1; height: auto; }
+.floating-assistant-layer .store-sheet-backdrop:has(.assistant-chat[data-keyboard-open="true"]) {
+  padding-block-end: var(--assistant-keyboard-inset, 0px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .assistant-orb { animation: assistant-orb-bob 6s ease-in-out infinite; }
+  .assistant-orb img:first-child { animation: assistant-orb-rest 6s steps(1) infinite; }
+  .assistant-orb img:nth-child(2) { animation: assistant-orb-wink 6s steps(1) infinite; }
+  .assistant-orb img:nth-child(3) { animation: assistant-orb-delight 6s steps(1) infinite; }
+  @keyframes assistant-orb-bob { 0%, 100% { transform: translateY(0); } 33% { transform: translateY(-3px) rotate(-4deg); } 66% { transform: translateY(-1px) rotate(4deg); } }
+  @keyframes assistant-orb-rest { 0%, 100% { opacity: 1; } 33.333% { opacity: 0; } }
+  @keyframes assistant-orb-wink { 0%, 66.666% { opacity: 0; } 33.333% { opacity: 1; } }
+  @keyframes assistant-orb-delight { 0%, 100% { opacity: 0; } 66.666% { opacity: 1; } }
+}

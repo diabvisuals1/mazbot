@@ -1,0 +1,368 @@
+.store-page .store-section-title > a {
+  color: var(--petrol);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.store-page .store-categories > :is(button, a) {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px 2px 8px;
+  border: 2px solid transparent;
+  border-radius: 21px;
+  background: var(--mint) !important;
+  color: var(--dark-petrol);
+  font-size: clamp(8px, 2.4vw, 10px);
+  font-weight: 800;
+  line-height: 1.18;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.store-page .store-categories > :is(button, a) > span {
+  display: grid;
+  width: 100%;
+  height: 46px;
+  place-items: center;
+  margin: 0;
+  border: 0;
+  background: transparent;
+}
+
+.store-page .store-categories img {
+  width: min(54px, 100%);
+  height: 46px;
+}
+
+.store-page .store-categories > :nth-child(2) {
+  background: var(--dark-petrol) !important;
+  color: var(--cream);
+}
+
+.store-page .store-categories > :nth-child(3) { background: var(--low-peach) !important; }
+.store-page .store-categories > :nth-child(4) { background: var(--peach) !important; }
+.store-page .store-categories > button[aria-pressed="true"] { border-color: var(--petrol); }
+
+.store-monitoring-offer {
+  display: grid;
+  grid-template-columns: 1fr minmax(0, .9fr);
+  align-items: center;
+  min-height: 155px;
+  padding: 16px;
+  border-radius: 26px;
+  background: var(--dark-petrol);
+  color: var(--cream);
+}
+
+.store-monitoring-offer > div {
+  display: grid;
+  justify-items: start;
+  align-content: center;
+  gap: 6px;
+}
+
+.store-monitoring-offer span {
+  padding: 3px 9px;
+  border-radius: 12px;
+  background: var(--peach);
+  color: var(--dark-petrol);
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.store-monitoring-offer h2 {
+  font-size: clamp(18px, 5vw, 23px);
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.store-monitoring-offer strong { font-size: 13px; }
+
+.store-monitoring-offer button {
+  min-height: 38px;
+  padding: 6px 12px;
+  border: 1px solid var(--mint);
+  border-radius: 18px;
+  color: var(--mint);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.store-monitoring-offer img {
+  width: 100%;
+  height: 132px;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 9px #0004);
+}
+
+.store-monitoring-groups {
+  display: grid;
+  grid-template-columns: .7fr repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-block-start: 16px;
+}
+
+.store-monitoring-groups > button {
+  min-height: 44px;
+  padding: 5px 4px;
+  border-radius: 16px;
+  background: var(--cream);
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.store-monitoring-groups > button[aria-pressed="true"] {
+  background: var(--petrol);
+  color: var(--cream);
+}
+
+.store-product[data-group="baby-care"] .store-product-image { background: var(--low-peach); }
+.store-product[data-group="elderly-care"] .store-product-image { background: #e2d3e8; }
+.store-product[data-group="home-safety"] .store-product-image { background: var(--mint); }
+
+.store-product[data-group] .store-product-image img { mix-blend-mode: normal; }
+.store-product[data-group] .store-product-copy small { color: #435f60; }
+
+.store-page button:focus-visible,
+.store-page a:focus-visible {
+  outline: 2px solid var(--petrol);
+  outline-offset: 2px;
+}
+.store-monitoring-offer button:focus-visible { outline-color: var(--mint); }
+
+.store-collection-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 4px;
+  min-height: 164px;
+  padding: 14px;
+  border-radius: 26px;
+  background: var(--mint);
+  color: var(--dark-petrol);
+}
+
+.store-collection-hero h2 {
+  font-size: clamp(18px, 5vw, 24px);
+  font-weight: 800;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.store-collection-hero button {
+  min-height: 40px;
+  margin-block-start: 10px;
+  padding: 6px 10px;
+  border-radius: 20px;
+  background: var(--dark-petrol);
+  color: var(--cream);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.store-collection-hero img {
+  width: 100%;
+  height: 134px;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 5px #00202726);
+}
+
+.store-collection-hero[data-category="Cleaning"] { background: var(--low-peach); }
+.store-collection-hero[data-category="Nursing"] { background: var(--cream); }
+
+.store-collection-types .store-section-title { margin-block: 18px 8px; }
+
+.store-collection-types .store-section-title > button {
+  min-block-size: 38px;
+  min-inline-size: 42px;
+  padding: 4px 10px;
+  border-radius: 18px;
+  background: var(--cream);
+  color: var(--petrol);
+  font-weight: 800;
+}
+
+.store-collection-groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.store-collection-groups > button {
+  min-block-size: 44px;
+  padding: 5px 6px;
+  border-radius: 14px;
+  background: var(--cream);
+  color: var(--dark-petrol);
+  font-size: clamp(9px, 2.6vw, 11px);
+  font-weight: 700;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.store-collection-types button[aria-pressed="true"] {
+  background: var(--petrol);
+  color: var(--cream);
+}
+
+.store-product:is([data-group="wheelchairs-transport"], [data-group="wheelchair-accessories"]) .store-product-image {
+  background: var(--mint);
+}
+
+.store-product:is([data-group="walking-aids"], [data-group="bathroom-assistance"]) .store-product-image {
+  background: var(--cream);
+}
+
+.store-product:is([data-group="accessibility-equipment"], [data-group="bed-transfer"]) .store-product-image {
+  background: var(--low-peach);
+}
+
+.store-product[data-category="Cleaning"] .store-product-image { background: var(--cream); }
+.store-product:is([data-group="mops-floor"], [data-group="cleaning-equipment"], [data-group="cleaning-organization"]) .store-product-image {
+  background: var(--mint);
+}
+.store-product:is([data-group="cleaning-kits"], [data-group="cleaning-products"]) .store-product-image {
+  background: var(--low-peach);
+}
+.store-product[data-category="Nursing"] .store-product-image { background: var(--cream); }
+.store-product:is([data-group="medical-equipment"], [data-group="bedside-equipment"], [data-group="nursing-uniforms"]) .store-product-image {
+  background: var(--mint);
+}
+.store-product:is([data-group="first-aid-wound-care"], [data-group="nursing-essentials"]) .store-product-image {
+  background: var(--low-peach);
+}
+
+.store-page--home .store-search {
+  align-items: center;
+  gap: 7px;
+  padding-inline: 10px 6px;
+}
+
+.store-search > .brand-icon {
+  flex: none;
+  width: 19px;
+  color: #566b6e;
+}
+
+.store-banner--home {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 146px;
+  padding: 12px 14px 6px;
+  border-radius: 24px;
+}
+
+.store-banner--home > div { width: 100%; }
+.store-banner--home h1 {
+  max-inline-size: 8ch;
+  margin-block-end: 10px;
+  font-size: clamp(22px, 6vw, 32px);
+  text-wrap: balance;
+}
+
+.store-banner--home a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  padding-inline: 10px;
+  border-radius: 20px;
+  background: var(--petrol);
+  color: white;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.store-banner--home a .brand-icon { width: 14px; }
+
+.store-banner--home figure {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  height: 132px;
+  margin: 0;
+  isolation: isolate;
+}
+
+.store-banner--home figure::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 5% 6%;
+  border-radius: 50%;
+  background: #fce8d7;
+  content: '';
+}
+
+.store-banner--home figure::after {
+  position: absolute;
+  z-index: -1;
+  inset: auto 2% 2px;
+  height: 28px;
+  border-radius: 50%;
+  border-block-end: 7px solid #dfb28c;
+  background: #f1ccad;
+  content: '';
+}
+
+.store-banner--home figure img {
+  width: 100%;
+  height: 116px;
+  margin-block-end: 10px;
+  object-fit: contain;
+}
+
+.store-page--home .store-section-title { margin-block: 16px 10px; }
+.store-page--home .store-section-title a { display: inline-flex; align-items: center; }
+.store-page--home .store-section-title a .brand-icon { width: 14px; }
+
+.store-page.store-page--home .store-categories > :is(button, a) {
+  justify-content: start;
+  padding: 0;
+  border: 0;
+  background: transparent !important;
+  color: var(--dark-petrol);
+}
+
+.store-page--home .store-categories > :is(button, a) > span {
+  height: 64px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  background: var(--mint);
+}
+
+.store-page--home .store-categories > :nth-child(2) > span { background: var(--dark-petrol); }
+.store-page--home .store-categories > :nth-child(3) > span { background: var(--low-peach); }
+.store-page--home .store-categories > :nth-child(4) > span { background: var(--peach); }
+.store-page--home .store-categories > button[aria-pressed="true"] > span { border-color: var(--petrol); }
+.store-page--home .store-categories img { height: 53px; width: min(58px, 100%); }
+.store-page--home .store-categories b { width: 100%; padding-block: 3px; }
+
+.store-page--home .store-product { position: relative; padding: 4px; border-radius: 18px; }
+.store-page--home .store-product .store-product-image {
+  aspect-ratio: 1.46;
+  border-radius: 14px;
+  background: #f5efe7;
+}
+.store-page--home .store-product-copy { padding: 7px 5px; }
+.store-page--home .store-product-actions { justify-content: flex-end; }
+.store-page--home .store-product-actions button { width: auto; }
+
+.store-product-save .brand-icon { width: 17px; height: 17px; }
+.store-product-save[aria-pressed="true"] { color: #a74b27; }
+.store-page--home .store-product > .store-product-save {
+  position: absolute;
+  inset-block-start: 7px;
+  inset-inline-end: 7px;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+}

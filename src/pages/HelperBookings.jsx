@@ -1,5 +1,6 @@
 import { dateFormatter } from "../data/language.js";
 import { t } from "../data/messages.js";
+import LiveInRoomDetails from '../components/LiveInRoomDetails.jsx';
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
@@ -102,6 +103,7 @@ export function HelperBookingDetail({ id }) {
     {booking.address && <p>{t(booking.address)}</p>}
     {booking.notes && <p className="helper-booking-notes">{t(booking.notes)}</p>}
     {booking.requirements?.workType && <p>{t(booking.requirements.workType)}{t(booking.requirements.duration && ' · ' + booking.requirements.duration)}</p>}
+    <LiveInRoomDetails requirements={booking.requirements} />
     {(booking.requirements?.days || []).length > 0 && <p>{t(booking.requirements.days.map(day => ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][day]).join(' · '))}</p>}
     {booking.trialRequired && <p>{t("Includes a trial service.")}</p>}
   </Card>;

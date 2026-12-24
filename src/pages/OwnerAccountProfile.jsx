@@ -84,7 +84,6 @@ export default function OwnerAccountProfile() {
     <section className="persona-profile-panel persona-profile-account owner-profile-services" aria-label={t("Home services")}>
       <Link to="/services">{t("Find a helper ")}<BrandIcon name="chevron" /></Link>
       <Link to="/monitoring">{t("Home monitoring ")}<BrandIcon name="chevron" /></Link>
-      <Link to="/flow/assistant">{t("Home assistant ")}<BrandIcon name="chevron" /></Link>
     </section>
     <ProfileAccountDetails title={t("Personal details")} description={t(profile.bio)} fields={[
       ['Full name', profile.name], ['Phone', profile.phone || app.workflow.phone], ['Email', profile.email],

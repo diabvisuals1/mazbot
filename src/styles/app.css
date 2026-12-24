@@ -4,7 +4,7 @@
   --peach: #f6905b;
   --low-peach: #f8dfc9;
   --mint: #addedb;
-  --low-mint: #dfe9e1;
+  --low-mint: var(--mint);
   --cream: #f3ebde;
   --motion-fast: 160ms;
   --motion-screen: 320ms;
@@ -880,14 +880,42 @@ a:focus-visible {
   font-weight: 700;
   margin-bottom: 20px;
 }
-/* Keep room for the Services artwork above its cards while preserving horizontal touch scrolling. */
+/* Allow the service cards to scroll while keeping the artwork inside each tile. */
 [data-node-id="2051:2415"] {
   overflow-x: auto !important;
   overflow-y: hidden;
   scrollbar-width: none;
   touch-action: pan-x;
-  padding-block: 40px;
-  margin-block: -40px;
+  scroll-snap-type: x proximity;
+  overscroll-behavior-inline: contain;
+}
+[data-node-id="2051:2415"] > div {
+  width: calc((100% - 16px) / 3);
+  overflow: hidden;
+  scroll-snap-align: start;
+}
+[data-node-id="2051:2415"] > div > div:has(> p) {
+  width: calc(100% - 10px);
+  z-index: 2;
+}
+[data-node-id="2051:2415"] > div > div > p {
+  font-size: 17px;
+  line-height: 1.18;
+  white-space: normal;
+  text-wrap: balance;
+}
+[data-node-id="2051:2420"] {
+  inset: 5px 15px auto;
+  width: auto;
+  height: 113px;
+}
+[data-node-id="2051:2425"] {
+  inset: 52px 8px auto;
+  width: auto;
+  height: 103px;
+}
+[data-node-id="2051:2420"] img, [data-node-id="2051:2425"] img {
+  object-fit: contain !important;
 }
 [data-node-id="2051:2571"] {
   overflow-x: auto !important;
@@ -901,8 +929,9 @@ a:focus-visible {
 }
 [data-node-id="2051:2571"]::-webkit-scrollbar { display: none; }
 [data-node-id="2051:2449"] {
-  background-color: #ff8a3d;
+  background-color: var(--peach);
 }
+.device .btn.find-helper-cta { background: var(--peach); color: var(--dark-petrol); }
 @media (max-width: 420px) {
   #root {
     padding: 0;

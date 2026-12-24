@@ -2928,7 +2928,7 @@
   line-height: 0;
   left: 15px;
   font-size: 7px;
-  color: var(--low-mint, #dfe9e1);
+  color: var(--low-mint);
   text-align: left;
   top: 36px;
   letter-spacing: 0.15px;
@@ -2948,7 +2948,7 @@
   line-height: 0;
   left: 6px;
   font-size: 7px;
-  color: var(--low-mint, #dfe9e1);
+  color: var(--low-mint);
   text-align: left;
   top: 36px;
   letter-spacing: 0.15px;
@@ -2968,7 +2968,7 @@
   line-height: 0;
   left: 8px;
   font-size: 7px;
-  color: var(--low-mint, #dfe9e1);
+  color: var(--low-mint);
   text-align: left;
   top: 36px;
   letter-spacing: 0.15px;
@@ -2988,7 +2988,7 @@
   line-height: 0;
   left: 14px;
   font-size: 7px;
-  color: var(--low-mint, #dfe9e1);
+  color: var(--low-mint);
   text-align: left;
   top: 36px;
   letter-spacing: 0.15px;
@@ -5039,7 +5039,7 @@
 .d4e12f40ee {
   position: absolute;
   border-width: 2px;
-  border-color: var(--low-mint, #dfe9e1);
+  border-color: var(--low-mint);
   border-style: solid;
   height: 44px;
   left: 16px;
@@ -6159,7 +6159,7 @@
 }
 .d6a61829c7 {
   position: absolute;
-  background-color: var(--low-mint, #dfe9e1);
+  background-color: var(--low-mint);
   height: 41px;
   left: 16px;
   border-radius: 15px;
@@ -6168,7 +6168,7 @@
 }
 .dc6cc3121a {
   position: absolute;
-  background-color: var(--low-mint, #dfe9e1);
+  background-color: var(--low-mint);
   height: 41px;
   left: 16px;
   border-radius: 15px;
@@ -6177,7 +6177,7 @@
 }
 .d99d63d659 {
   position: absolute;
-  background-color: var(--low-mint, #dfe9e1);
+  background-color: var(--low-mint);
   height: 41px;
   left: 16px;
   border-radius: 15px;
@@ -6186,7 +6186,7 @@
 }
 .d68379ac28 {
   position: absolute;
-  background-color: var(--low-mint, #dfe9e1);
+  background-color: var(--low-mint);
   height: 41px;
   left: 16px;
   border-radius: 15px;
@@ -6195,7 +6195,7 @@
 }
 .df64b9e618 {
   position: absolute;
-  background-color: var(--low-mint, #dfe9e1);
+  background-color: var(--low-mint);
   height: 41px;
   left: calc(40% + 42px);
   border-radius: 15px;
@@ -6204,7 +6204,7 @@
 }
 .db1c9999f8 {
   position: absolute;
-  background-color: var(--low-mint, #dfe9e1);
+  background-color: var(--low-mint);
   height: 41px;
   left: calc(40% + 42px);
   border-radius: 15px;
@@ -6886,7 +6886,7 @@
 .d53af1ba9e {
   position: absolute;
   border-width: 2px;
-  border-color: var(--low-mint, #dfe9e1);
+  border-color: var(--low-mint);
   border-style: solid;
   height: 44px;
   left: 16px;
@@ -7356,7 +7356,7 @@
 .d7e3710723 {
   position: absolute;
   border-width: 2px;
-  border-color: var(--low-mint, #dfe9e1);
+  border-color: var(--low-mint);
   border-style: solid;
   height: 44px;
   left: 16px;
