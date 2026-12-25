@@ -2086,4 +2086,16 @@ Gardener portrait|صورة البستاني
 Business portrait|صورة بملابس رسمية
 Chef portrait|صورة الشيف
 Profile character|شخصية البروفايل
+Previous month|الشهر اللي فات
+Next month|الشهر الجاي
+Dots mark days with bookings|النقط بتوضح الأيام اللي فيها حجوزات
+Notes & tasks|ملاحظات ومهام
+No tasks yet|مفيش مهام لسه
+Tasks for the day|مهام اليوم
+New task|مهمة جديدة
+Saved on this device|بتتحفظ على الجهاز ده
+Add a task…|ضيف مهمة…
+Remove task|احذف المهمة
+Choose a booking|اختار حجز
+Anything to remember before the visit?|في حاجة تحب تفتكرها قبل الزيارة؟
 `;

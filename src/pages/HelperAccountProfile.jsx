@@ -3,6 +3,7 @@ import { t } from "../data/messages.js";
 import ProfileLanguageSetting from "../components/ProfileLanguageSetting.jsx";
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import { motion, useReducedMotion } from 'motion/react';
 import { BrandIcon, BrandVisual } from '../components/BrandVisual.jsx';
 import HelperAvailability from '../components/HelperAvailability.jsx';
 import HelperIdentityEditor, { HelperIdentityPhoto } from '../components/HelperIdentityEditor.jsx';
@@ -67,6 +68,7 @@ function ProfileRates({ app, profile }) {
 }
 
 function ProfileIdentity({ profile, bookings, onEdit, editing, onSave }) {
+  const reduced = useReducedMotion();
   const name = profile.name || 'Your helper profile';
   const character = profileRoleCharacter(profile.profession, profile.gender);
   const completed = bookings.filter(booking => ['Completed', 'Reviewed'].includes(booking.status)).length;
@@ -82,14 +84,21 @@ function ProfileIdentity({ profile, bookings, onEdit, editing, onSave }) {
         <h2 id="helper-profile-name">{t(name)}</h2>
         <p><BrandIcon name="pin" /> {t(profile.area || 'Add your service area')}</p>
       </div>
-      <button type="button" className="helper-profile-edit" aria-expanded={editing} aria-label={t(editing ? 'Cancel editing' : 'Edit profile')} onClick={onEdit}><BrandIcon name={editing ? 'close' : 'edit'} /></button>
+      <button type="button" className="helper-profile-edit" aria-expanded={editing} aria-controls="helper-profile-edit-panel"
+        aria-label={t(editing ? 'Cancel editing' : 'Edit profile')} onClick={onEdit}><BrandIcon name={editing ? 'close' : 'edit'} /></button>
     </div>
     <div className="helper-profile-stats">
       <Link to="/helper/requests"><strong>{t(requests)}</strong><span>{t("Requests")}</span></Link>
       <Link to="/schedule?tab=Completed"><strong>{t(completed)}</strong><span>{t("Completed")}</span></Link>
       <Link to="/helper/experience"><strong>{t(profile.experience ?? '—')}</strong><span>{t("Years of experience")}</span></Link>
     </div>
-    {editing && <HelperIdentityEditor profile={profile} onCancel={onEdit} onSave={onSave} />}
+    <div id="helper-profile-edit-panel" hidden={!editing}>
+      {editing && <motion.div initial={reduced ? false : { height: 0, opacity: 0 }}
+        animate={{ height: 'auto', opacity: 1 }} transition={{ duration: reduced ? 0 : .28, ease: [.22, 1, .36, 1] }}
+        className="helper-profile-edit-reveal">
+        <HelperIdentityEditor profile={profile} onCancel={onEdit} onSave={onSave} />
+      </motion.div>}
+    </div>
   </section>;
 }
 

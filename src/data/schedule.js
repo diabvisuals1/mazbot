@@ -28,6 +28,26 @@ export function weekStart(key) {
   return shiftDate(key, -((parseDate(key).getDay() + 6) % 7));
 }
 
+export function scheduleMonthStart(key, offset = 0) {
+  const month = parseDate(key);
+  month.setDate(1);
+  month.setMonth(month.getMonth() + offset);
+  return dateKey(month);
+}
+
+export function scheduleMonthDays(key) {
+  const month = scheduleMonthStart(key);
+  const first = parseDate(month);
+  const offset = (first.getDay() + 6) % 7;
+  const last = new Date(first);
+  last.setMonth(first.getMonth() + 1, 0);
+  const cells = Math.ceil((offset + last.getDate()) / 7) * 7;
+  return Array.from({ length: cells }, (_, index) => {
+    const date = shiftDate(month, index - offset);
+    return { date, inMonth: date.slice(0, 7) === month.slice(0, 7) };
+  }).filter(cell => parseDate(cell.date));
+}
+
 export function scheduleView(search, today) {
   const query = new URLSearchParams(search);
   const selected = query.get('date');

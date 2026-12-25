@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   bookingTime, buildScheduleDay, countScheduleBookings, dayBounds, helperWorkHours,
-  parseDate, scheduleGroup, scheduleHistory, scheduleStatus, scheduleView, shiftDate, weekStart,
+  parseDate, scheduleGroup, scheduleHistory, scheduleMonthDays, scheduleMonthStart, scheduleStatus, scheduleView, shiftDate, weekStart,
 } from '../src/data/schedule.js';
 import { getOwnerBookings, updateOwnerProfile } from '../src/data/ownerBookings.js';
 import { getHelperBookings, getServiceEarnings } from '../src/data/helperDashboard.js';
@@ -25,6 +25,16 @@ test('week and date queries survive short months, year boundaries and invalid da
     { date: day, segment: 'requests', filter: 'Completed' });
   assert.deepEqual(scheduleView('?tab=Requests', day), { date: day, segment: 'requests', filter: 'Requests' });
   assert.equal(scheduleView('?date=invalid&tab=unknown', day).date, day);
+});
+
+test('the month calendar includes leap days and adjacent dates in complete Monday-first weeks', () => {
+  const cells = scheduleMonthDays('2028-02-29');
+  assert.equal(cells.length, 35);
+  assert.deepEqual(cells[0], { date: '2028-01-31', inMonth: false });
+  assert.deepEqual(cells.at(-1), { date: '2028-03-05', inMonth: false });
+  assert.equal(cells.filter(cell => cell.inMonth).length, 29);
+  assert.equal(scheduleMonthStart('2026-12-31', 1), '2027-01-01');
+  assert.equal(scheduleMonthStart('2027-01-01', -1), '2026-12-01');
 });
 
 test('owners see only their own bookings and keep legacy records after editing their name', () => {

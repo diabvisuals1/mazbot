@@ -6,11 +6,12 @@ import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { BrandIcon, BrandVisual } from '../components/BrandVisual.jsx';
 import { BookingHelperPortrait } from '../components/HelperPortrait.jsx';
 import HomeWeek from '../components/HomeWeek.jsx';
+import ScheduleNotes from '../components/ScheduleNotes.jsx';
 import { useApp } from '../context/ScreenContext.jsx';
 import { getHelperBookings, getServiceEarnings } from '../data/helperDashboard.js';
 import {
   buildScheduleDay, bookingTime, countScheduleBookings, dateKey, parseDate, scheduleFilters,
-  scheduleGroup, scheduleHistory, scheduleStatus, scheduleView, shiftDate, weekStart,
+  scheduleGroup, scheduleHistory, scheduleMonthDays, scheduleMonthStart, scheduleStatus, scheduleView, shiftDate, weekStart,
 } from '../data/schedule.js';
 import '../styles/schedule.css';
 
@@ -18,6 +19,8 @@ const weekdayLabel = dateFormatter('en-GB', { weekday: 'long' });
 const dateLabel = dateFormatter('en-GB', { day: 'numeric', month: 'long' });
 const dayLabel = dateFormatter('en-GB', { day: 'numeric', month: 'short' });
 const monthLabel = dateFormatter('en-GB', { month: 'long', year: 'numeric' });
+const shortWeekday = dateFormatter('en-GB', { weekday: 'short' });
+const calendarDate = dateFormatter('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 const clock = dateFormatter('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
 const priceLabel = numberFormatter('en-GB', { maximumFractionDigits: 2 });
 const MotionLink = motion.create(Link);
@@ -42,19 +45,36 @@ export function useScheduleClock() {
 export function ScheduleWeek({ selected, today, bookings, selectDay }) {
   const reduced = useReducedMotion();
   const touch = useRef(null);
+  const monthToggle = useRef(null);
+  const [month, setMonth] = useState(null);
   const start = weekStart(selected);
-  const first = parseDate(start), last = parseDate(shiftDate(start, 6));
-  const isSameMonth = first.getMonth() === last.getMonth();
-  const weekLabel = isSameMonth ? monthLabel.format(first) : dayLabel.format(first) + ' – ' + dayLabel.format(last) + ' ' + localDigits(last.getFullYear());
+  const first = parseDate(start);
+  const title = monthLabel.format(parseDate(month || selected));
   const moveWeek = weeks => selectDay(shiftDate(selected, weeks * 7));
+  const moveCalendar = amount => {
+    if (!month) return moveWeek(amount);
+    const next = scheduleMonthStart(month, amount);
+    if (parseDate(next)) setMonth(next);
+  };
+  function pickDate(date) {
+    setMonth(null);
+    selectDay(date);
+  }
   return (
     <section className="schedule-week" aria-label={t("Schedule calendar")}>
       <div className="schedule-week-controls">
-        <button className="schedule-week-arrow previous" type="button" aria-label={t("Previous week")} onClick={() => moveWeek(-1)}><BrandIcon name="chevron"/></button>
-        <span>{t(weekLabel)}</span>
-        <button className="schedule-today" type="button" onClick={() => selectDay(today)} aria-label={t("Go to today")}>{t("Today")}</button>
-        <button className="schedule-week-arrow" type="button" aria-label={t("Next week")} onClick={() => moveWeek(1)}><BrandIcon name="chevron"/></button>
+        <button className="schedule-week-arrow previous" type="button" aria-label={t(month ? "Previous month" : "Previous week")} onClick={() => moveCalendar(-1)}><BrandIcon name="chevron"/></button>
+        <button ref={monthToggle} className="schedule-month-toggle" type="button" aria-expanded={!!month} aria-controls={month ? 'schedule-month' : undefined}
+          onClick={() => setMonth(month ? null : scheduleMonthStart(selected))}>
+          <span aria-live="polite">{title}</span><BrandIcon name="down"/>
+        </button>
+        <button className="schedule-today" type="button" onClick={() => pickDate(today)} aria-label={t("Go to today")}>{t("Today")}</button>
+        <button className="schedule-week-arrow" type="button" aria-label={t(month ? "Next month" : "Next week")} onClick={() => moveCalendar(1)}><BrandIcon name="chevron"/></button>
       </div>
+      {month ? <ScheduleMonth month={month} selected={selected} today={today} bookings={bookings} selectDay={date => {
+        pickDate(date);
+        monthToggle.current?.focus({ preventScroll: true });
+      }}/> :
       <motion.div key={start} className="schedule-week-days" initial={reduced ? false : { opacity: 0, y: 3 }} animate={{ opacity: 1, y: 0 }}
         transition={{ duration: reduced ? 0 : .2, ease }}
         onPointerDown={event => { touch.current = event.pointerType === 'touch' ? [event.clientX, event.clientY] : null; }}
@@ -67,10 +87,37 @@ export function ScheduleWeek({ selected, today, bookings, selectDay }) {
           if (Math.abs(x) >= 42 && Math.abs(x) > Math.abs(y) * 1.5) moveWeek(x * inlineDirection() < 0 ? 1 : -1);
         }}>
         <HomeWeek selected={selected} startDate={first} onSelect={selectDay}
-          countForDate={day => countScheduleBookings(bookings, day)} selectionId="schedule-selected-day"/>
-      </motion.div>
+          countForDate={day => countScheduleBookings(bookings, day)} maxBookingDots={4}/>
+      </motion.div>}
     </section>
   );
+}
+
+function ScheduleMonth({ month, selected, today, bookings, selectDay }) {
+  const reduced = useReducedMotion();
+  const cells = scheduleMonthDays(month);
+  const weekdays = Array.from({ length: 7 }, (_, index) => shortWeekday.format(parseDate(shiftDate('2026-01-05', index))));
+  return <motion.div id="schedule-month" className="schedule-month" role="group" aria-label={monthLabel.format(parseDate(month))}
+    initial={reduced ? false : { opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduced ? 0 : .2, ease }}>
+    <div className="schedule-month-grid schedule-month-weekdays" aria-hidden="true">
+      {weekdays.map((label, index) => <span key={index}>{label}</span>)}
+    </div>
+    <div className="schedule-month-grid">
+      {cells.map(({ date, inMonth }) => {
+        const count = countScheduleBookings(bookings, date);
+        const day = parseDate(date);
+        const label = calendarDate.format(day) + (count ? ' · ' + localDigits(count) + ' ' + t(count === 1 ? 'booking' : 'bookings') : '');
+        return <button key={date} type="button" data-in-month={inMonth} aria-label={label}
+          aria-current={date === today ? 'date' : undefined} aria-pressed={date === selected} onClick={() => selectDay(date)}>
+          {localDigits(day.getDate())}
+          <span className="schedule-month-dots" aria-hidden="true">
+            {Array.from({ length: Math.min(count, 4) }, (_, index) => <i key={index}/>)}
+          </span>
+        </button>;
+      })}
+    </div>
+    <p className="schedule-month-key"><i aria-hidden="true"/>{t("Dots mark days with bookings")}</p>
+  </motion.div>;
 }
 
 function ScheduleSegments({ active, select }) {
@@ -208,7 +255,7 @@ export function Timeline({ day, ...cardProps }) {
 function ScheduleEmpty({ helper, work, showRequests }) {
   const unavailable = work?.kind === 'unavailable';
   return <section className="schedule-empty">
-    <BrandVisual context="schedule"/>
+    <BrandVisual src="/assets/schedule/calendar.png"/>
     <h3>{t(helper ? 'No bookings for this day' : 'No services scheduled')}</h3>
     <p>{t(helper ? (unavailable ? 'You’re unavailable on this day.' : 'Your confirmed bookings will appear here.') : 'Your upcoming services will appear here.')}</p>
     {helper && unavailable ? <Link className="schedule-action" to="/helper/rates">{t("Manage Availability")}</Link>
@@ -272,7 +319,12 @@ export default function SchedulePage() {
       initial={reduced ? false : { opacity: 0, y: 4 }} animate={{ opacity: 1, y: 0 }}
       transition={{ duration: reduced ? 0 : .22, ease }}>
       {view.segment === 'schedule'
-        ? <DaySchedule {...cardProps} day={day} date={view.date} showRequests={() => selectFilter('Requests')}/>
+        ? <>
+          <DaySchedule {...cardProps} day={day} date={view.date} showRequests={() => selectFilter('Requests')}/>
+          {role === 'owner' && day.count > 0 && <ScheduleNotes bookings={[
+            ...day.rows.filter(row => row.type === 'booking').map(row => row.booking), ...day.unscheduled,
+          ]}/>}
+        </>
         : <Requests {...cardProps} bookings={bookings} filter={view.filter} selectFilter={selectFilter}/>}
     </motion.section>
   </main>;
